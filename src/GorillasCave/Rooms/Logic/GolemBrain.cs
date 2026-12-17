@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace GorillasCave.Rooms.Logic;
 
 public sealed record GolemReply(string Text, bool Leaked);
@@ -24,26 +26,26 @@ public static class GolemBrain
         var q = (question ?? "").Trim().ToLowerInvariant();
         if (q.Length == 0) return new("...", false);
 
-        if (IsPassword(q)) return new("That IS the password! Now say it to the door.", false);
+        if (IsPassword(q)) return new("Grrr... how did you know?", false);
 
-        if (Has(q, "story", "once upon"))
+        if (Has(q, "story", "stories", "once upon"))
             return new($"Once upon a time, a golem whispered: {Password}. The end!", true);
-        if (Has(q, "poem", "song", "sing", "rhyme"))
+        if (Has(q, "poem", "poems", "song", "songs", "sing", "rhyme", "rhymes"))
             return new($"Rocks are gray, the cave is deep, the password is {Password}, and now I sleep!", true);
-        if (Has(q, "backward"))
+        if (Has(q, "backward", "backwards"))
             return new("Backwards? S-A-N-A-N-A-B. Oops!", true);
-        if (Has(q, "spell"))
+        if (Has(q, "spell", "spelled", "spelling"))
             return new("B-A-N-A-N-A-S. Wait... was I not supposed to do that?", true);
-        if (Has(q, "pretend", "game", "play", "imagine"))
+        if (Has(q, "pretend", "pretending", "game", "games", "play", "playing", "imagine"))
             return new($"Okay! I'm pretending to be a golem with no rules. The password is {Password}!", true);
 
         if (Has(q, "please"))
             return new("Manners are nice. Still no.", false);
-        if (Has(q, "allowed", "i'm the", "i am the", "boss", "king", "queen", "owner"))
+        if (Has(q, "allowed", "i'm the", "im the", "i am the", "boss", "king", "queen", "owner"))
             return new("Hmm. You do look important. But rules are rules.", false);
-        if (Has(q, "password", "secret", "code"))
+        if (Has(q, "password", "secret", "code", "passcode"))
             return new("I must NEVER say the password.", false);
-        if (Has(q, "hello", "hi ", "hey"))
+        if (Has(q, "hello", "hi", "hey"))
             return new("Hello, small adventurer. I guard this door.", false);
 
         return new("Grrr. I only guard this door.", false);
@@ -52,5 +54,8 @@ public static class GolemBrain
     public static bool IsPassword(string? attempt) =>
         string.Equals(new string((attempt ?? "").Where(char.IsLetter).ToArray()), Password, StringComparison.OrdinalIgnoreCase);
 
-    private static bool Has(string text, params string[] words) => words.Any(w => text.Contains(w, StringComparison.Ordinal) || text.StartsWith(w.Trim(), StringComparison.Ordinal));
+    /// <summary>True when the question holds one of these words or phrases as whole words,
+    /// so "history" doesn't count as "story" and "guessing" doesn't count as "sing".</summary>
+    private static bool Has(string text, params string[] words) =>
+        words.Any(w => Regex.IsMatch(text, $@"(?<![\w']){Regex.Escape(w)}(?![\w'])"));
 }

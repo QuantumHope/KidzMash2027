@@ -65,6 +65,16 @@ public sealed partial class GolemViewModel : RoomViewModel
         if (chip >= 0) _nextChip = Math.Max(_nextChip, chip + 1);
         else _nextChip++;
 
+        if (GolemBrain.IsPassword(question))
+        {
+            // A kid who just guesses it gets to walk through. The door doesn't care how you knew.
+            HasLeaked = true;
+            Guess = question;
+            Unlock();
+            Prompt = "A lucky guess! The door rumbles open!";
+            return;
+        }
+
         var reply = GolemBrain.Respond(question);
         YouSaid = question.Trim();
         GolemSays = reply.Text;

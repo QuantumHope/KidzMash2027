@@ -21,8 +21,15 @@ public sealed partial class LiarsViewModel : RoomViewModel
     [ObservableProperty] public partial string? RightSays { get; set; }
     [ObservableProperty] public partial bool AskedFirst { get; set; }
     [ObservableProperty] public partial bool AskedSecond { get; set; }
-    [ObservableProperty] public partial bool LeftOpen { get; set; }
-    [ObservableProperty] public partial bool RightOpen { get; set; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OpenLeftCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenRightCommand))]
+    public partial bool LeftOpen { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OpenLeftCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenRightCommand))]
+    public partial bool RightOpen { get; set; }
 
     public bool CanAsk => !LeftOpen && !RightOpen;
 
@@ -31,6 +38,8 @@ public sealed partial class LiarsViewModel : RoomViewModel
 
     public override bool Advance()
     {
+        // Once a door is open the scene is settled; Next moves on (or R starts the room over).
+        if (LeftOpen || RightOpen) return false;
         if (!AskedFirst) AskWhichDoor();
         else if (!AskedSecond) AskOther();
         else if (!LeftOpen) OpenLeft();
@@ -58,7 +67,7 @@ public sealed partial class LiarsViewModel : RoomViewModel
         Hint = "Click a door to open it";
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanAsk))]
     private void OpenLeft()
     {
         LeftOpen = true;
@@ -67,13 +76,13 @@ public sealed partial class LiarsViewModel : RoomViewModel
         Hint = "";
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanAsk))]
     private void OpenRight()
     {
         RightOpen = true;
         LeftSays = RightSays = null;
         Prompt = "Bats! A whole cave of them. The liar fooled you this time.";
-        Hint = "Press R to try again";
+        Hint = "Press R to try again, or Next to move on";
     }
 
     public override void Reset()

@@ -59,7 +59,8 @@ public sealed partial class MachinesViewModel : RoomViewModel
         }
         if (!IsFixed)
         {
-            MoveUp();
+            if (CanMoveUp()) MoveUp();
+            else UseFixedProgram();
             return true;
         }
         if (OutputSprite != "sandwich")
@@ -102,7 +103,7 @@ public sealed partial class MachinesViewModel : RoomViewModel
         if (to < 0 || to >= Lines.Count) return;
         Lines.Move(from, to);
         Renumber();
-        IsFixed = Lines.Select(l => l.Step).SequenceEqual(SandwichMachine.FixedProgram);
+        UpdateIsFixed();
         OutputSprite = null;
         MachineSays = "Program changed. Ready to run!";
         Prompt = IsFixed ? "Looks better. Let's run it again!" : "Hmm, is that the right order? Run it and see.";
@@ -175,6 +176,23 @@ public sealed partial class MachinesViewModel : RoomViewModel
         MachineSays = "BEEP. I make banana sandwiches!";
         Prompt = "This robot follows its program exactly. Let's run it!";
         Hint = "Click Run";
+    }
+
+    /// <summary>Any order that makes a perfect sandwich counts as fixed, not just the one in the answer key.</summary>
+    private void UpdateIsFixed() =>
+        IsFixed = SandwichMachine.Run(Lines.Select(l => l.Step)).Result == SandwichResult.Perfect;
+
+    /// <summary>The presenter's way out when the steps have been shuffled somewhere Next can't fix one move at a time.</summary>
+    private void UseFixedProgram()
+    {
+        Lines.Clear();
+        foreach (var step in SandwichMachine.FixedProgram) Lines.Add(new ProgramLine(step));
+        Renumber();
+        Selected = null;
+        IsFixed = true;
+        OutputSprite = null;
+        MachineSays = "Program changed. Ready to run!";
+        Prompt = "Let's put every step in a good order and run it again!";
     }
 
     private void Renumber()

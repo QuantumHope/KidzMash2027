@@ -31,6 +31,40 @@ public class RoomConfigTests
         Assert.Equal(["golem"], rooms.Select(r => r.Id));
     }
 
+    [Theory]
+    [InlineData("""{ "rooms": [ { "id": 5 }, { "id": "golem" } ] }""")]
+    [InlineData("""{ "rooms": [ "potions", { "id": "golem" } ] }""")]
+    [InlineData("""{ "rooms": [ { "id": "golem", "name": 3 } ] }""")]
+    public void Odd_values_are_skipped_instead_of_crashing(string json)
+    {
+        var rooms = RoomConfig.Parse(json, []);
+
+        Assert.Contains(rooms, r => r.Id == "golem");
+    }
+
+    [Fact]
+    public void A_top_level_list_falls_back_with_a_warning()
+    {
+        var problems = new List<string>();
+        var rooms = RoomConfig.Parse("""[ { "id": "golem" } ]""", problems);
+
+        Assert.NotEmpty(rooms);
+        Assert.Single(problems);
+    }
+
+    [Theory]
+    [InlineData("\"false\"")]
+    [InlineData("0")]
+    [InlineData("null")]
+    public void Anything_but_true_or_false_switches_a_room_off_with_a_warning(string value)
+    {
+        var problems = new List<string>();
+        var rooms = RoomConfig.Parse($$"""{ "rooms": [ { "id": "bigask", "on": {{value}} }, { "id": "golem" } ] }""", problems);
+
+        Assert.Equal(["golem"], rooms.Select(r => r.Id));
+        Assert.Single(problems);
+    }
+
     [Fact]
     public void A_custom_name_replaces_the_built_in_one()
     {
