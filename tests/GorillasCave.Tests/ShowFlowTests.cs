@@ -1,0 +1,118 @@
+using GorillasCave.Show;
+
+namespace GorillasCave.Tests;
+
+public class ShowFlowTests
+{
+    private static ShowViewModel TwoRoomShow() =>
+        new([new RoomInfo("potions", "Poison Potions", true), new RoomInfo("golem", "Password Golem", true)]) { AnimateWalks = false };
+
+    [Fact]
+    public void Starts_on_the_title_and_next_goes_to_the_map()
+    {
+        var show = TwoRoomShow();
+        Assert.IsType<TitleViewModel>(show.Current);
+
+        show.Next();
+        Assert.IsType<MapViewModel>(show.Current);
+    }
+
+    [Fact]
+    public void From_the_map_you_walk_to_the_first_room_then_go_in()
+    {
+        var show = TwoRoomShow();
+        show.GoTo(1);
+
+        show.Next();
+        var walk = Assert.IsType<WalkViewModel>(show.Current);
+        Assert.Equal(0, walk.Index);
+
+        show.Next();
+        var stage = Assert.IsType<RoomStageViewModel>(show.Current);
+        Assert.Equal(0, stage.Index);
+    }
+
+    [Fact]
+    public void Leaving_the_last_room_reaches_the_finale()
+    {
+        var show = TwoRoomShow();
+        show.JumpToRoom(1);
+
+        show.LeaveRoom();
+
+        Assert.IsType<FinaleViewModel>(show.Current);
+        Assert.True(show.IsDone(1));
+    }
+
+    [Fact]
+    public void Finished_rooms_are_skipped_on_the_map()
+    {
+        var show = TwoRoomShow();
+        show.JumpToRoom(0);
+        show.LeaveRoom();
+
+        Assert.Equal(1, show.NextRoomIndex);
+        Assert.Equal(1, show.CompletedCount);
+    }
+
+    [Fact]
+    public void Restart_clears_progress_and_goes_back_to_the_title()
+    {
+        var show = TwoRoomShow();
+        show.JumpToRoom(0);
+        show.LeaveRoom();
+
+        show.Restart();
+
+        Assert.IsType<TitleViewModel>(show.Current);
+        Assert.Equal(0, show.CompletedCount);
+    }
+
+    [Fact]
+    public void Back_from_the_map_returns_to_the_title()
+    {
+        var show = TwoRoomShow();
+        show.GoTo(1);
+
+        show.Back();
+
+        Assert.IsType<TitleViewModel>(show.Current);
+    }
+
+    [Fact]
+    public void Every_room_in_the_catalog_can_be_built()
+    {
+        int level = 1;
+        foreach (var info in RoomCatalog.DefaultRooms)
+            Assert.NotNull(RoomCatalog.Create(info, level++));
+    }
+}
+
+public class SpriteFileTests
+{
+    public static TheoryData<string> SpriteFiles()
+    {
+        var data = new TheoryData<string>();
+        foreach (var file in Directory.GetFiles(SpriteFolder(), "*.px")) data.Add(Path.GetFileName(file));
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(SpriteFiles))]
+    public void Every_sprite_file_parses(string file)
+    {
+        var sprite = Pixel.PixelSprite.Parse(file, File.ReadAllText(Path.Combine(SpriteFolder(), file)));
+
+        Assert.True(sprite.Width > 0 && sprite.Height > 0);
+        foreach (var row in sprite.Rows)
+            foreach (char c in row)
+                Assert.True(c == '.' || sprite.Palette.ContainsKey(c), $"{file} uses '{c}', which isn't in its palette.");
+    }
+
+    private static string SpriteFolder()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "GorillasCave.slnx"))) dir = dir.Parent;
+        return Path.Combine(dir!.FullName, "src", "GorillasCave", "Assets", "Sprites");
+    }
+}

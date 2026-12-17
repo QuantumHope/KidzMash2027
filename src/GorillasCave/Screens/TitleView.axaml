@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:show="using:GorillasCave.Show"
+             x:Class="GorillasCave.Screens.TitleView"
+             x:DataType="show:TitleViewModel">
+  <Panel>
+    <c:DungeonBackdrop FloorTop="600" Seed="3" />
+    <Canvas>
+      <c:Torch Canvas.Left="90" Canvas.Top="130" />
+      <c:Torch Canvas.Left="1078" Canvas.Top="130" />
+
+      <Border Background="#59000000" Width="110" Height="8" Canvas.Left="76" Canvas.Top="596" />
+      <c:PixelImage Sprite="chest" Scale="6" Canvas.Left="84" Canvas.Top="528" />
+
+      <Border Background="#59000000" Width="230" Height="8" Canvas.Left="990" Canvas.Top="596" />
+      <c:PixelImage Sprite="gorilla_a" Scale="6" FlipX="True" Canvas.Left="960" Canvas.Top="390" />
+
+      <c:Parchment Canvas.Left="250" Canvas.Top="96" Width="700" Padding="28,26">
+        <StackPanel Spacing="14" HorizontalAlignment="Center">
+          <TextBlock Classes="big center" Text="Outwit the" />
+          <c:BlockText Text="GORILLA'S CAVE" PixelSize="8" Shadow="#E8B23A" HorizontalAlignment="Center" />
+          <TextBlock Classes="big center" Text="of Logic and Luck" />
+          <Button Classes="px" Command="{Binding StartCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" Padding="20,8">
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <c:PixelImage Sprite="d20" Scale="3" VerticalAlignment="Center" />
+              <TextBlock Text="Roll to start" FontSize="30" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </c:Parchment>
+    </Canvas>
+
+    <TextBlock Classes="light center" Text="KidzMash 2027" FontSize="28"
+               VerticalAlignment="Bottom" Margin="0,0,0,34" />
+    <TextBlock Classes="light small" Text="Press H for presenter keys" Opacity="0.7"
+               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,32,40" />
+    <TextBlock Classes="light small" Text="{Binding Warnings}" IsVisible="{Binding HasWarnings}" Foreground="#FFC94A"
+               MaxWidth="420" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="32,0,0,24" />
+  </Panel>
+</UserControl>

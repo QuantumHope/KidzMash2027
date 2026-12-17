@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:show="using:GorillasCave.Show"
+        xmlns:c="using:GorillasCave.Controls"
+        x:Class="GorillasCave.MainWindow"
+        x:DataType="show:ShowViewModel"
+        Title="Outwit the Gorilla's Cave"
+        Icon="/Assets/gorilla.ico"
+        Width="1280" Height="720" MinWidth="640" MinHeight="360"
+        WindowStartupLocation="CenterScreen"
+        Background="#120C10">
+  <!-- Everything is laid out on a fixed 1280×720 stage and scaled to fit, so it looks the same on a laptop and a projector. -->
+  <Viewbox Stretch="Uniform">
+    <Panel Width="1280" Height="720" ClipToBounds="True">
+      <ContentControl Content="{Binding Current}" />
+
+      <Panel IsVisible="{Binding IsHelpOpen}" Background="#D0120C10">
+        <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Center" Padding="40,28">
+          <StackPanel Spacing="10">
+            <c:BlockText Text="PRESENTER KEYS" PixelSize="6" HorizontalAlignment="Center" Margin="0,0,0,10" />
+            <Grid ColumnDefinitions="300,460" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" >
+              <Grid.Styles>
+                <Style Selector="TextBlock">
+                  <Setter Property="FontSize" Value="22" />
+                  <Setter Property="Margin" Value="0,3" />
+                </Style>
+              </Grid.Styles>
+              <TextBlock Grid.Row="0" Text="Right, Space, Enter" />
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="Next step, or next room" />
+              <TextBlock Grid.Row="1" Text="Left, Backspace" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="Back a room" />
+              <TextBlock Grid.Row="2" Text="M" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Text="Dungeon map" />
+              <TextBlock Grid.Row="3" Text="1 to 9" />
+              <TextBlock Grid.Row="3" Grid.Column="1" Text="Jump straight to that level" />
+              <TextBlock Grid.Row="4" Text="R" />
+              <TextBlock Grid.Row="4" Grid.Column="1" Text="Start this room over" />
+              <TextBlock Grid.Row="5" Text="Home" />
+              <TextBlock Grid.Row="5" Grid.Column="1" Text="Title screen" />
+              <TextBlock Grid.Row="6" Text="F11 or F" />
+              <TextBlock Grid.Row="6" Grid.Column="1" Text="Full screen on and off" />
+              <TextBlock Grid.Row="7" Text="H or F1" />
+              <TextBlock Grid.Row="7" Grid.Column="1" Text="Show or hide these keys" />
+            </Grid>
+            <TextBlock Classes="small center" Text="Page Up and Page Down work too, for slide clickers." Margin="0,10,0,0" />
+          </StackPanel>
+        </c:Parchment>
+      </Panel>
+    </Panel>
+  </Viewbox>
+</Window>

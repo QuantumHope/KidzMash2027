@@ -1,0 +1,22 @@
+# d20: twenty-sided die
+palette:
+a #2B1D12
+b #8C7A5E
+c #C9B89A
+d #F6EAD0
+pixels:
+.......a.......
+.....aacaa.....
+...aaccbccaa...
+.aacccbdbcccaa.
+accccbdddbcccca
+acccbdddddbccca
+accbdddddddbcca
+acbdddddddddbca
+abdddddddddddba
+abbbbbbbbbbbbba
+acbcccccccccbca
+.aabcccccccbaa.
+...aabcccbaa...
+.....aabaa.....
+.......a.......

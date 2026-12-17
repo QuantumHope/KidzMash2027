@@ -1,0 +1,33 @@
+# robot: helper robot
+palette:
+B #FFD25A
+a #5E5E75
+b #E8B23A
+e #7FF0FF
+k #120C10
+p #C8423A
+s #2B2B3A
+y #FFE27A
+pixels:
+.......kyyk.......
+.......kaak.......
+...kkkkkaakkkkk...
+..kBBBBBBBBBBBBk..
+..kbbbbbbbbbbbbk..
+..kbbssssssssbbk..
+..kbbseesseesbbk..
+..kbbseesseesbbk..
+..kbbssssssssbbk..
+..kbbbbbbbbbbbbk..
+..kbbbbbbbbbbbbk..
+...kkkkaaaakkkk...
+kkkkBBBBBBBBBBkkkk
+baaabbbbbbbbbbaaab
+baaabbppppppbbaaab
+bkkkbbpyppepbbkkkb
+bk.kbbppppppbbk.kb
+k..kbbbbbbbbbbk..k
+...kbbbbbbbbbbk...
+....kaaakkaaak....
+....kaaakkaaak....
+....kaaakkaaak....

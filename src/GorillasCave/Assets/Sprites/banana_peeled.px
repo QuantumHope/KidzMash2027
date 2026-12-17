@@ -1,0 +1,16 @@
+# banana_peeled: peeled banana
+palette:
+b #5E3A1E
+c #FFF2C0
+k #120C10
+y #F5D33A
+pixels:
+..........kbbk
+.........kycyk
+........kycccy
+......kkyccccy
+...kkkyyccccyk
+.kkyyycccccyk.
+kyccccccccyk..
+ycccccccyyk...
+kyyyyyyykk....

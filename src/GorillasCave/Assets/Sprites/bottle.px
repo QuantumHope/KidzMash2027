@@ -1,0 +1,26 @@
+# bottle: potion; recolor s/S = stone, l/L = liquid
+palette:
+L #7FD8C0
+S #FFC08A
+c #9A6A3A
+g #D9D2EA
+k #120C10
+l #4FB8A0
+s #E8833A
+w #F6FFF8
+pixels:
+...kccccck...
+...kccccck...
+...kgggggk...
+....kgggk....
+...kkgggkk...
+..kgggggggk..
+.kglllllllgk.
+kgLLLLLLLLLgk
+kglllllllllgk
+kglwwSSslllgk
+kglwlssslllgk
+kglllssslllgk
+kglllllllllgk
+.kglllllllgk.
+..kkkkkkkkk..

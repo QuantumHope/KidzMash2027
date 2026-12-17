@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:show="using:GorillasCave.Show"
+             x:Class="GorillasCave.Screens.RoomStageView"
+             x:DataType="show:RoomStageViewModel">
+  <Panel>
+    <c:DungeonBackdrop FloorTop="560" Seed="{Binding Index}" />
+    <Canvas>
+      <c:Torch Canvas.Left="6" Canvas.Top="96" />
+      <c:Torch Canvas.Left="1162" Canvas.Top="96" />
+    </Canvas>
+
+    <ContentControl Content="{Binding Room}" />
+
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,14,0,0" Padding="28,14">
+      <c:BlockText Text="{Binding LevelLabel}" PixelSize="5" />
+    </c:Parchment>
+
+    <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Bottom" Margin="32,0,32,24">
+      <Button Classes="px stone" Content="Map" Command="{Binding OpenMapCommand}" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="1" Classes="light center small" Text="{Binding Room.Hint}" VerticalAlignment="Center" Margin="20,0" />
+      <Button Grid.Column="2" Classes="px" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" />
+    </Grid>
+  </Panel>
+</UserControl>

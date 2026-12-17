@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:r="using:GorillasCave.Rooms"
+             x:Class="GorillasCave.Rooms.MachinesView"
+             x:DataType="r:MachinesViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.parch.run /template/ Border#face">
+      <Setter Property="Background" Value="#9FD39A" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1040" Padding="28,12">
+      <TextBlock Classes="prompt" Text="{Binding Prompt}" />
+    </c:Parchment>
+
+    <Canvas>
+      <c:Parchment Canvas.Left="60" Canvas.Top="228" Width="590" Padding="24,14">
+        <StackPanel Spacing="10">
+          <c:BlockText Text="ROBOT PROGRAM" PixelSize="4" />
+          <ItemsControl ItemsSource="{Binding Lines}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="r:ProgramLine">
+                <Button Classes="px parch" Classes.on="{Binding IsSelected}" Classes.run="{Binding IsRunning}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,4"
+                        Command="{Binding $parent[UserControl].((r:MachinesViewModel)DataContext).SelectCommand}"
+                        CommandParameter="{Binding}">
+                  <StackPanel Orientation="Horizontal" Spacing="14">
+                    <c:BlockText Text="{Binding Number}" PixelSize="4" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Text}" FontSize="23" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,6,0,0">
+            <Button Classes="px stone" Content="Move up" Command="{Binding MoveUpCommand}" />
+            <Button Classes="px stone" Content="Move down" Command="{Binding MoveDownCommand}" />
+            <Button Classes="px" Content="Run" Command="{Binding RunCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </c:Parchment>
+
+      <c:Parchment Canvas.Left="700" Canvas.Top="240" Width="440" Padding="20,12">
+        <TextBlock Classes="center" Text="{Binding MachineSays}" FontSize="24" />
+      </c:Parchment>
+      <Border Background="#59000000" Width="230" Height="8" Canvas.Left="752" Canvas.Top="556" />
+      <c:PixelImage Sprite="machine" Scale="7" Canvas.Left="742" Canvas.Top="378" />
+      <c:PixelImage Sprite="{Binding OutputSprite}" Scale="7" Canvas.Left="1010" Canvas.Top="490" IsVisible="{Binding HasOutput}" />
+    </Canvas>
+  </Panel>
+</UserControl>

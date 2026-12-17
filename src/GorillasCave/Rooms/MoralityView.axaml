@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:r="using:GorillasCave.Rooms"
+             x:Class="GorillasCave.Rooms.MoralityView"
+             x:DataType="r:MoralityViewModel">
+  <Panel>
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1040" Padding="28,12">
+      <TextBlock Classes="prompt" Text="{Binding Prompt}" />
+    </c:Parchment>
+
+    <Canvas>
+      <c:Parchment Canvas.Left="60" Canvas.Top="228" Width="560" Padding="24,16">
+        <StackPanel Spacing="10">
+          <c:BlockText Text="ROBOT RULES" PixelSize="4" />
+          <ItemsControl ItemsSource="{Binding Rules}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="r:RuleLine">
+                <Border Padding="8,4" Background="{Binding IsNew, Converter={x:Static r:RoomConverters.NewLineBrush}}">
+                  <TextBlock Text="{Binding Text}" FontSize="23" />
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="px" Content="Run the robot" Command="{Binding RunRobotCommand}" IsVisible="{Binding CanRun}" HorizontalAlignment="Left" />
+          <StackPanel Spacing="8" IsVisible="{Binding CanVote}">
+            <TextBlock Text="Was that okay?" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Button Classes="px parch" Content="{Binding OkayText}" Command="{Binding VoteOkayCommand}" />
+              <Button Classes="px parch" Content="{Binding NotOkayText}" Command="{Binding VoteNotOkayCommand}" />
+              <Button Classes="px stone" Content="Add a rule" Command="{Binding AddRuleCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </c:Parchment>
+
+      <!-- The spider pit and its wobbly bridge (rules 2 and 3). -->
+      <Panel IsVisible="{Binding ScenePit}">
+        <Border Canvas.Left="0" Background="#120C10" Width="260" Height="64" Margin="830,560,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <c:PixelImage Sprite="spider" Scale="4" Margin="860,584,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <c:PixelImage Sprite="spider" Scale="4" Margin="960,596,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <c:PixelImage Sprite="spider" Scale="4" Margin="1030,580,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <Border Background="#7A4E2A" BorderBrush="#2B1D12" BorderThickness="0,4" Width="260" Height="16" Margin="830,552,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+      </Panel>
+
+      <!-- Rule 1: a little bat with its lunch. -->
+      <c:PixelImage Sprite="bat" Scale="5" Canvas.Left="1040" Canvas.Top="420" IsVisible="{Binding SceneBat}" />
+      <c:PixelImage Sprite="banana" Scale="4" Canvas.Left="1050" Canvas.Top="468" IsVisible="{Binding BatHasBanana}" />
+      <c:PixelImage Sprite="banana" Scale="4" Canvas.Left="1110" Canvas.Top="524" IsVisible="{Binding BananaAcrossPit}" />
+
+      <c:PixelImage Sprite="gorilla_a" Scale="3" FlipX="True" Canvas.Left="900" Canvas.Top="456" IsVisible="{Binding GorillaHelps}" />
+
+      <Border Background="#59000000" Width="110" Height="8" Canvas.Left="{Binding RobotX}" Canvas.Top="556" />
+      <c:PixelImage Sprite="robot" Scale="6" Canvas.Left="{Binding RobotX}" Canvas.Top="{Binding RobotY}" />
+      <c:PixelImage Sprite="banana" Scale="3" Canvas.Left="{Binding RobotX}" Canvas.Top="470" Margin="80,0,0,0" IsVisible="{Binding RobotHasBanana}" />
+
+      <c:Parchment Canvas.Left="680" Canvas.Top="320" Padding="16,8" IsVisible="{Binding HasRobotSays}">
+        <TextBlock Text="{Binding RobotSays}" FontSize="22" />
+      </c:Parchment>
+    </Canvas>
+  </Panel>
+</UserControl>

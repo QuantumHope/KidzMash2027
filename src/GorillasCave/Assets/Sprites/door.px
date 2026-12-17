@@ -1,0 +1,39 @@
+# door: closed stone-arch door
+palette:
+A #40405A
+B #6C6C88
+N #C9A13A
+W #5E3A1E
+a #5A5A74
+b #2B2B3A
+n #FFE27A
+v #946238
+w #7A4E2A
+pixels:
+..Aaaaaaaaaaaaaaaa..
+..Aaaaaaaaaaaaaaaa..
+AaaaaaaaaaaaaaaaaaaB
+AaaaaaaaaaaaaaaaaaaB
+AaaaaaaaaaaaaaaaaaaB
+AaavvvvvvvvvvvvvvaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaabbbbbbbbbbbbbbaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWnNwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaabbbbbbbbbbbbbbaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
+AaawwwWwwwWwwWwwwaaB
