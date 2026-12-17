@@ -91,3 +91,7 @@ dotnet run --project tools/GorillasCave.Screenshots -- docs/screens
 Every sprite is a small text file in `src/GorillasCave/Assets/Sprites` (`.px`): a palette of letters, then rows of pixels, with `.` for see-through. The app scales them up with no smoothing. The big headings use a hand-made block font in `Pixel/BlockFont.cs`, and the body text is DotGothic16 (SIL Open Font License, see `Assets/Fonts/OFL-DotGothic16.txt`).
 
 All art in the app is original.
+
+## HopeLab Bench
+
+`hopelab-app.json` tells the HopeLab Bench how to start the Gorilla's Cave demo app (windowed or full screen) and run its tests. Its icon there is `assets/kidzmash-256.png`, rendered from `assets/kidzmash.svg`; after changing the SVG, render the PNG again at 256×256.
