@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:r="using:GorillasCave.Rooms"
+             x:Class="GorillasCave.Rooms.DoorsView"
+             x:DataType="r:DoorsViewModel">
+  <Panel>
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1040" Padding="28,12">
+      <TextBlock Classes="prompt" Text="{Binding Prompt}" />
+    </c:Parchment>
+
+    <StackPanel Orientation="Horizontal" Spacing="30" HorizontalAlignment="Center" VerticalAlignment="Top"
+                Margin="0,232,0,0" IsVisible="{Binding IsChoosing}">
+      <Button Classes="px stone" Content="Stay" Command="{Binding StayCommand}" MinWidth="160" />
+      <Button Classes="px" Content="Switch" Command="{Binding SwitchCommand}" MinWidth="160" />
+    </StackPanel>
+    <Button Classes="px" Content="Play 100 rounds" IsVisible="{Binding CanSimulate}" Command="{Binding SimulateCommand}"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,232,0,0" />
+
+    <ItemsControl ItemsSource="{Binding Doors}" IsVisible="{Binding ShowDoors}"
+                  HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,160">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="150" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="r:DoorSlot">
+          <StackPanel Spacing="8">
+            <c:PixelImage Sprite="star" Scale="4" HorizontalAlignment="Center" Opacity="{Binding IsPicked, Converter={x:Static r:RoomConverters.ShowIf}}" />
+            <Button Classes="bare" Command="{Binding $parent[UserControl].((r:DoorsViewModel)DataContext).PickCommand}"
+                    CommandParameter="{Binding}">
+              <Panel>
+                <c:PixelImage Sprite="{Binding DoorSprite}" Scale="7" />
+                <c:PixelImage Sprite="{Binding Behind}" Scale="5" IsVisible="{Binding IsOpen}"
+                              HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                <c:BlockText Text="{Binding Label}" PixelSize="6" Color="#F1E2BE" Shadow="#120C10"
+                             HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,40,0,0"
+                             IsVisible="{Binding !IsOpen}" />
+              </Panel>
+            </Button>
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <c:Parchment IsVisible="{Binding ShowTally}" HorizontalAlignment="Center" VerticalAlignment="Top"
+                 Margin="0,236,0,0" Width="1000" Padding="32,22">
+      <StackPanel Spacing="18">
+        <TextBlock Classes="center" Text="{Binding RoundsPlayed, StringFormat='Round {0} of 100'}" />
+        <Grid ColumnDefinitions="310,*" RowDefinitions="Auto,Auto" RowSpacing="18">
+          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <c:PixelImage Sprite="gorilla_a" Scale="2" />
+            <TextBlock Text="Always stay" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+            <Border Background="#8A8AA2" BorderBrush="#2B1D12" BorderThickness="4" Height="44" Width="{Binding StayBar}" MinWidth="8" />
+            <TextBlock Text="{Binding StayText}" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <c:PixelImage Sprite="gorilla_b" Scale="2" />
+            <TextBlock Text="Always switch" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="16">
+            <Border Background="#E8B23A" BorderBrush="#2B1D12" BorderThickness="4" Height="44" Width="{Binding SwitchBar}" MinWidth="8" />
+            <TextBlock Text="{Binding SwitchText}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </c:Parchment>
+  </Panel>
+</UserControl>

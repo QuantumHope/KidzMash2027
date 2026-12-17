@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:show="using:GorillasCave.Show"
+             x:Class="GorillasCave.Screens.FinaleView"
+             x:DataType="show:FinaleViewModel">
+  <Panel>
+    <c:DungeonBackdrop FloorTop="600" Seed="11" />
+    <Canvas>
+      <c:Torch Canvas.Left="90" Canvas.Top="130" />
+      <c:Torch Canvas.Left="1078" Canvas.Top="130" />
+      <c:PixelImage Sprite="star" Scale="5" Canvas.Left="60" Canvas.Top="500" />
+      <c:PixelImage Sprite="star" Scale="4" Canvas.Left="420" Canvas.Top="540" />
+      <c:PixelImage Sprite="chest" Scale="7" Canvas.Left="150" Canvas.Top="516" />
+      <c:PixelImage Sprite="banana" Scale="5" Canvas.Left="300" Canvas.Top="555" />
+      <Border Background="#59000000" Width="230" Height="8" Canvas.Left="990" Canvas.Top="596" />
+      <c:PixelImage Sprite="gorilla_a" Scale="6" FlipX="True" Canvas.Left="960" Canvas.Top="390" />
+      <c:Parchment Canvas.Left="250" Canvas.Top="110" Width="700" Padding="28,26">
+        <StackPanel Spacing="16" HorizontalAlignment="Center">
+          <c:BlockText Text="YOU ESCAPED!" PixelSize="8" Shadow="#E8B23A" HorizontalAlignment="Center" />
+          <TextBlock Classes="big center" Text="You outwitted the Gorilla's Cave of Logic and Luck." />
+          <TextBlock Classes="center" Text="Thanks for playing, adventurers!" />
+          <Button Classes="px" Content="Play again" HorizontalAlignment="Center" Margin="0,8,0,0"
+                  Command="{Binding RestartCommand}" />
+        </StackPanel>
+      </c:Parchment>
+    </Canvas>
+    <TextBlock Classes="light center" Text="KidzMash 2027" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,34" />
+  </Panel>
+</UserControl>

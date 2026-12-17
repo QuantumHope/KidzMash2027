@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:r="using:GorillasCave.Rooms"
+             x:Class="GorillasCave.Rooms.LiarsView"
+             x:DataType="r:LiarsViewModel">
+  <Panel>
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1040" Padding="28,12">
+      <TextBlock Classes="prompt" Text="{Binding Prompt}" />
+    </c:Parchment>
+
+    <StackPanel Orientation="Horizontal" Spacing="24" HorizontalAlignment="Center" VerticalAlignment="Top"
+                Margin="0,228,0,0" IsVisible="{Binding CanAsk}">
+      <Button Classes="px parch" Content="Which door is safe?" Command="{Binding AskWhichDoorCommand}" />
+      <Button Classes="px parch" Content="What would the other one say?" Command="{Binding AskOtherCommand}" />
+    </StackPanel>
+
+    <Canvas>
+      <!-- Left door: the safe one. -->
+      <Button Classes="bare" Canvas.Left="230" Canvas.Top="371" Command="{Binding OpenLeftCommand}">
+        <Panel>
+          <c:PixelImage Sprite="door" Scale="7" IsVisible="{Binding !LeftOpen}" />
+          <c:PixelImage Sprite="door_open" Scale="7" IsVisible="{Binding LeftOpen}" />
+          <c:PixelImage Sprite="chest" Scale="5" IsVisible="{Binding LeftOpen}"
+                        HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+        </Panel>
+      </Button>
+      <!-- Right door: bats. -->
+      <Button Classes="bare" Canvas.Left="910" Canvas.Top="371" Command="{Binding OpenRightCommand}">
+        <Panel>
+          <c:PixelImage Sprite="door" Scale="7" IsVisible="{Binding !RightOpen}" />
+          <c:PixelImage Sprite="door_open" Scale="7" IsVisible="{Binding RightOpen}" />
+          <StackPanel IsVisible="{Binding RightOpen}" VerticalAlignment="Center" Spacing="16">
+            <c:PixelImage Sprite="bat" Scale="5" HorizontalAlignment="Left" Margin="14,0,0,0" />
+            <c:PixelImage Sprite="bat" Scale="4" HorizontalAlignment="Right" Margin="0,0,10,0" />
+          </StackPanel>
+        </Panel>
+      </Button>
+
+      <c:PixelImage Sprite="guardian" Scale="6" Canvas.Left="410" Canvas.Top="416" Recolor="{x:Static r:LiarsViewModel.LeftColors}" />
+      <c:PixelImage Sprite="guardian" Scale="6" FlipX="True" Canvas.Left="762" Canvas.Top="416" Recolor="{x:Static r:LiarsViewModel.RightColors}" />
+
+      <c:Parchment Canvas.Left="300" Canvas.Top="306" Width="300" Padding="18,10" IsVisible="{Binding LeftSays, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Classes="center" Text="{Binding LeftSays}" />
+      </c:Parchment>
+      <c:Parchment Canvas.Left="680" Canvas.Top="306" Width="300" Padding="18,10" IsVisible="{Binding RightSays, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Classes="center" Text="{Binding RightSays}" />
+      </c:Parchment>
+    </Canvas>
+  </Panel>
+</UserControl>

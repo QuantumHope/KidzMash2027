@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:show="using:GorillasCave.Show"
+             x:Class="GorillasCave.Screens.MapView"
+             x:DataType="show:MapViewModel">
+  <Panel>
+    <c:DungeonBackdrop FloorTop="720" Deep="True" Stalactites="False" />
+    <StackPanel HorizontalAlignment="Center" Margin="0,26,0,0" Spacing="10">
+      <c:BlockText Text="THE DUNGEON MAP" PixelSize="7" Color="#F1E2BE" Shadow="#120C10" HorizontalAlignment="Center" />
+      <TextBlock Classes="light center" Text="{Binding Subtitle}" />
+    </StackPanel>
+    <Canvas>
+      <c:Parchment Canvas.Left="50" Canvas.Top="160" Width="1180" Height="440" />
+      <Canvas Name="MapCanvas" />
+      <Button Classes="px stone" Content="Title" Canvas.Left="50" Canvas.Top="628"
+              Command="{Binding Show.GoToTitleCommand}" />
+      <Button Classes="px" Content="{Binding EnterText}" Canvas.Right="50" Canvas.Top="622"
+              Command="{Binding EnterCommand}" />
+    </Canvas>
+  </Panel>
+</UserControl>

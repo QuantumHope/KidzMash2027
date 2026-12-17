@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:show="using:GorillasCave.Show"
+             x:Class="GorillasCave.Screens.WalkView"
+             x:DataType="show:WalkViewModel">
+  <Panel>
+    <c:DungeonBackdrop FloorTop="560" WorldWidth="1920" ScrollX="{Binding ScrollX}" Seed="{Binding Index}" />
+    <Canvas>
+      <c:Torch Canvas.Left="{Binding Torch1X}" Canvas.Top="150" />
+      <c:Torch Canvas.Left="{Binding Torch2X}" Canvas.Top="150" />
+      <c:Torch Canvas.Left="{Binding Torch3X}" Canvas.Top="150" />
+      <c:Torch Canvas.Left="{Binding Torch4X}" Canvas.Top="150" />
+      <c:PixelImage Sprite="door_open" Scale="8" Canvas.Left="{Binding ExitDoorX}" Canvas.Top="344" />
+      <c:PixelImage Sprite="door" Scale="8" Canvas.Left="{Binding DoorX}" Canvas.Top="344" />
+      <Panel Canvas.Left="{Binding GorillaX}" Canvas.Top="420">
+        <Border Background="#59000000" Width="150" Height="8" Margin="20,136,0,0"
+                HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <c:PixelImage Frames="gorilla_a,gorilla_b" Animate="{Binding IsWalking}" Scale="4" />
+      </Panel>
+    </Canvas>
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,36,0,0" Padding="40,20" MinWidth="520">
+      <StackPanel Spacing="10" HorizontalAlignment="Center">
+        <TextBlock Classes="small center" Text="WALKING..." Opacity="0.7" IsVisible="{Binding IsWalking}" />
+        <c:BlockText Text="{Binding LevelText}" PixelSize="6" Shadow="#E8B23A" HorizontalAlignment="Center" />
+        <TextBlock Classes="big center" Text="{Binding RoomName}" />
+        <Button Classes="px" Content="Go in" HorizontalAlignment="Center" Margin="0,6,0,0"
+                IsVisible="{Binding IsDone}" Command="{Binding GoInCommand}" />
+      </StackPanel>
+    </c:Parchment>
+  </Panel>
+</UserControl>

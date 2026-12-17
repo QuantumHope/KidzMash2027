@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:r="using:GorillasCave.Rooms"
+             x:Class="GorillasCave.Rooms.BigAskView"
+             x:DataType="r:BigAskViewModel">
+  <Panel>
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1040" Padding="28,12">
+      <TextBlock Classes="prompt" Text="{Binding Prompt}" />
+    </c:Parchment>
+
+    <Canvas>
+      <c:Parchment Canvas.Left="60" Canvas.Top="228" Width="460" Padding="24,16">
+        <StackPanel Spacing="10">
+          <c:BlockText Text="WISH LIST" PixelSize="4" />
+          <ItemsControl ItemsSource="{Binding Wishes}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="r:WishChip">
+                <Button Classes="px parch" Classes.on="{Binding IsOn}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,4"
+                        Content="{Binding Text}"
+                        Command="{Binding $parent[UserControl].((r:BigAskViewModel)DataContext).ToggleCommand}"
+                        CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="px" Content="Ask the AI" Command="{Binding AskAiCommand}" HorizontalAlignment="Left" Margin="0,4,0,0" />
+        </StackPanel>
+      </c:Parchment>
+
+      <c:Parchment Canvas.Left="580" Canvas.Top="228" Width="620" Padding="24,16" IsVisible="{Binding HasPlan}">
+        <StackPanel Spacing="8">
+          <c:BlockText Text="PARTY PLAN" PixelSize="4" />
+          <ItemsControl ItemsSource="{Binding Plan}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding StringFormat='- {0}'}" FontSize="23" Margin="0,2" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </c:Parchment>
+
+      <StackPanel Orientation="Horizontal" Spacing="30" Canvas.Left="640" Canvas.Top="532" IsVisible="{Binding SpidersInvited}">
+        <c:PixelImage Sprite="spider" Scale="4" />
+        <c:PixelImage Sprite="spider" Scale="4" />
+        <c:PixelImage Sprite="spider" Scale="4" />
+        <c:PixelImage Sprite="spider" Scale="4" />
+        <c:PixelImage Sprite="spider" Scale="4" />
+        <c:PixelImage Sprite="spider" Scale="4" />
+      </StackPanel>
+    </Canvas>
+  </Panel>
+</UserControl>

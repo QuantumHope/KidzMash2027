@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:r="using:GorillasCave.Rooms"
+             x:Class="GorillasCave.Rooms.GolemView"
+             x:DataType="r:GolemViewModel">
+  <Panel>
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1040" Padding="28,12">
+      <TextBlock Classes="prompt" Text="{Binding Prompt}" />
+    </c:Parchment>
+
+    <Canvas>
+      <!-- Questions the room can shout out, plus a box to type a new one. -->
+      <StackPanel Canvas.Left="60" Canvas.Top="222" Width="520" Spacing="6">
+        <ItemsControl ItemsSource="{Binding Chips}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Button Classes="px parch" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,4"
+                      Command="{Binding $parent[UserControl].((r:GolemViewModel)DataContext).AskCommand}"
+                      CommandParameter="{Binding}">
+                <TextBlock Text="{Binding}" FontSize="21" />
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,4,0,0" IsVisible="{Binding !DoorOpen}">
+          <TextBox Name="QuestionBox" Classes="px" Text="{Binding Typed}" PlaceholderText="Type a question..." />
+          <Button Grid.Column="1" Classes="px stone" Content="Ask" Command="{Binding AskTypedCommand}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsVisible="{Binding CanGuess}">
+          <TextBox Name="GuessBox" Classes="px" Text="{Binding Guess}" PlaceholderText="Say the password..." />
+          <Button Grid.Column="1" Classes="px" Content="Say it" Command="{Binding UnlockCommand}" />
+        </Grid>
+      </StackPanel>
+
+      <c:Parchment Canvas.Left="610" Canvas.Top="228" Width="610" Padding="22,12">
+        <StackPanel Spacing="6">
+          <TextBlock FontSize="22" Opacity="0.75" IsVisible="{Binding HasYouSaid}"
+                     Text="{Binding YouSaid, StringFormat='You: {0}'}" />
+          <TextBlock FontSize="24" Text="{Binding GolemSays, StringFormat='Golem: {0}'}" />
+        </StackPanel>
+      </c:Parchment>
+
+      <c:PixelImage Sprite="door" Scale="6" Canvas.Left="980" Canvas.Top="398" IsVisible="{Binding !DoorOpen}" />
+      <c:PixelImage Sprite="door_open" Scale="6" Canvas.Left="980" Canvas.Top="398" IsVisible="{Binding DoorOpen}" />
+      <c:PixelImage Sprite="chest" Scale="4" Canvas.Left="1028" Canvas.Top="500" IsVisible="{Binding DoorOpen}" />
+      <Border Background="#59000000" Width="170" Height="8" Canvas.Left="700" Canvas.Top="556" />
+      <c:PixelImage Sprite="golem" Scale="5" Canvas.Left="716" Canvas.Top="390" />
+    </Canvas>
+  </Panel>
+</UserControl>

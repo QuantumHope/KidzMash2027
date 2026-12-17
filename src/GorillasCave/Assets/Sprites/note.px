@@ -1,0 +1,13 @@
+# note: music note
+palette:
+N #B8F0E0
+k #120C10
+n #7FD8C0
+pixels:
+..knnnnn
+..knNNNn
+..knkkkn
+.kknkkkn
+knnnknnn
+nnnnnnnn
+knnkknnk

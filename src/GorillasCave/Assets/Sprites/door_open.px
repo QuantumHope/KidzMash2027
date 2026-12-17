@@ -1,0 +1,37 @@
+# door_open: open door, dark inside
+palette:
+A #40405A
+B #6C6C88
+W #5E3A1E
+a #5A5A74
+w #7A4E2A
+x #120C10
+y #2A1C18
+pixels:
+..Aaaaaaaaaaaaaaaa..
+..Aaaaaaaaaaaaaaaa..
+AaaaaaaaaaaaaaaaaaaB
+AaaaaaaaaaaaaaaaaaaB
+AaaaaaaaaaaaaaaaaaaB
+AaayyyyyyyyyyyyyyaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB
+AaayxxxxxxxxxxWwwaaB

@@ -1,0 +1,43 @@
+# machine: banana sandwich machine
+palette:
+B #6FA4E8
+C #8A8AA2
+G #6FCF5A
+S #1E3A2A
+b #3E7CC8
+c #5E5E75
+d #2A4E80
+e #6FCF5A
+f #8A8AA2
+g #E8B23A
+k #120C10
+r #FF5A5A
+s #2B2B3A
+y #FFE27A
+pixels:
+...........kffffffffffk...........
+...........kffffffffffk...........
+............kkffffffkk............
+.............kffffffk.............
+..kkkkkkkkkkkkffffffkkkkkkkkkkkk..
+.kBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBk.
+.kbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbk.
+.kbbbssssssssssbbbbbbbbbbbbbbbbbk.
+.kbbbsSSSSSSSSsbbbbrrbbyybbGGbbbk.
+.kbbbsSeeSSeeSsbbbbrrbbyybbGGbbbk.
+.kbbbsSeeSSeeSsbbbbbbbbbbbbbbbbbk.
+.kbbbsSSSSSSSSsbbbbbbbbbbbbbbbbbk.
+.kbbbsSSeeeeSSsbbbbdffdddddddbbbk.
+.kbbbssssssssssbbbbdffdddddddbbbk.
+.kbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbk.
+.kbbbbggggbbbbbbbbbbbbbbggggbbbbk.
+kkdddggggggddddddddddddggggggdddkk
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+cccccccccccccccccccccccccccccccccc
+kkkkgggddgggkkkkkkkkkkgggddgggkkkk
+...kggggggggk........kggggggggk...
+....kggggggk..........kggggggk....
+.....kggggk............kggggk.....
