@@ -1,0 +1,33 @@
+{
+  "launch": [
+    {
+      "name": "Gorilla's Cave",
+      "command": ["dotnet", "run", "--project", "src/GorillasCave"],
+      "default": true,
+      "exclusive": true,
+      "requires": [".NET SDK"]
+    },
+    {
+      "name": "Gorilla's Cave full screen",
+      "command": ["dotnet", "run", "--project", "src/GorillasCave", "--", "--fullscreen"],
+      "exclusive": true,
+      "requires": [".NET SDK"]
+    },
+    {
+      "name": "Tests",
+      "command": ["dotnet", "test", "--solution", "GorillasCave.slnx"],
+      "kind": "task",
+      "requires": [".NET SDK"]
+    }
+  ],
+  "prerequisites": [
+    {
+      "name": ".NET SDK",
+      "tool": "dotnet",
+      "minVersion": "10.0.100",
+      "why": "The demo app targets .NET 10",
+      "docs": "https://dotnet.microsoft.com/download/dotnet/10.0",
+      "install": { "windows": ["winget", "install", "--id", "Microsoft.DotNet.SDK.10", "--exact"] }
+    }
+  ]
+}
