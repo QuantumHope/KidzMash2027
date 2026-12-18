@@ -134,7 +134,9 @@ public sealed partial class ShowViewModel : ObservableObject
     [RelayCommand]
     public void ResetRoom()
     {
-        if (Current is RoomStageViewModel stage) stage.Room.Reset();
+        if (Current is not RoomStageViewModel stage) return;
+        stage.Room.Reset();
+        stage.Calm();
     }
 
     [RelayCommand]
@@ -144,15 +146,18 @@ public sealed partial class ShowViewModel : ObservableObject
     public void ToggleSound()
     {
         Sound.Muted = !Sound.Muted;
-        ShowToast(Sound.Muted ? "Sound off" : $"Sound on · {VolumePercent}%");
+        ShowToast(!Sound.HasOutput ? NoSpeakers : Sound.Muted ? "Sound off" : $"Sound on · {VolumePercent}%");
     }
+
+    /// <summary>What the S, minus and plus keys say when the app found nothing to play sound through.</summary>
+    public const string NoSpeakers = "No speakers found";
 
     /// <summary>The minus and plus keys: volume in steps of 10%. Turning it up also unmutes.</summary>
     public void ChangeVolume(int steps)
     {
         Sound.Volume = Math.Round(Math.Clamp(Sound.Volume + steps * 0.1, 0, 1), 1);
         if (steps > 0) Sound.Muted = false;
-        ShowToast(Sound.Muted ? $"Sound off · {VolumePercent}%" : $"Volume {VolumePercent}%");
+        ShowToast(!Sound.HasOutput ? NoSpeakers : Sound.Muted ? $"Sound off · {VolumePercent}%" : $"Volume {VolumePercent}%");
         if (!Sound.Muted) Sound.Play(Cue.Blip);
     }
 
@@ -175,6 +180,7 @@ public sealed partial class ShowViewModel : ObservableObject
     public void Restart()
     {
         foreach (var room in Rooms) room.Reset();
+        foreach (var stage in _stages) stage.Calm();
         _done.Clear();
         GoTo(0);
     }
@@ -182,12 +188,16 @@ public sealed partial class ShowViewModel : ObservableObject
     public void GoTo(int position)
     {
         position = Math.Clamp(position, 0, FinalePosition);
-        if (Current is WalkViewModel oldWalk) oldWalk.Stop();
+        var previous = Current;
+        if (previous is WalkViewModel oldWalk) oldWalk.Stop();
+        // A gorilla still mid-cheer would replay that cheer the next time the room is shown.
+        if (previous is RoomStageViewModel oldStage) oldStage.Calm();
         Position = position;
 
         if (position == 0) Current = Title;
         else if (position == 1) Current = new MapViewModel(this);
-        else if (position == FinalePosition) Current = new FinaleViewModel(this);
+        // The treasure room already ends on a fanfare, so the finale doesn't cheer over it.
+        else if (position == FinalePosition) Current = new FinaleViewModel(this, cheer: previous is not RoomStageViewModel { Room: GorillasCave.Rooms.TreasureViewModel });
         else
         {
             int room = (position - 2) / 2;

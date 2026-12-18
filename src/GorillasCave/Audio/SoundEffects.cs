@@ -10,6 +10,9 @@ public interface ISoundPlayer
 
     /// <summary>0 to 1. The minus and plus keys step it.</summary>
     double Volume { get; set; }
+
+    /// <summary>False when no speakers were found, so the S key can say so instead of claiming the sound is on.</summary>
+    bool HasOutput => true;
 }
 
 /// <summary>Plays nothing. The default, so tests and screenshots stay silent.</summary>

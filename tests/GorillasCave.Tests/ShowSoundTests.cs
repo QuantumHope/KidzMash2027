@@ -12,6 +12,7 @@ internal sealed class RecordingPlayer : ISoundPlayer
     public List<Cue> Played { get; } = [];
     public bool Muted { get; set; }
     public double Volume { get; set; } = 0.6;
+    public bool HasOutput { get; set; } = true;
     public void Play(Cue cue) => Played.Add(cue);
 }
 
@@ -24,6 +25,7 @@ public class ShowSoundTests
         {
             AnimateWalks = false,
         };
+        show.JumpToRoom(0); // rooms only make sound while they're on screen
         return (show, sound);
     }
 
@@ -94,6 +96,59 @@ public class ShowSoundTests
 
         Assert.IsType<FinaleViewModel>(show.Current);
         Assert.Contains(Cue.Cheer, sound.Played);
+    }
+
+    [Fact]
+    public void A_room_left_mid_reveal_finishes_quietly()
+    {
+        var (show, sound) = ShowWith("potions", "liars");
+        var room = (PotionsViewModel)show.Rooms[0];
+        show.OpenMap();
+        sound.Played.Clear();
+
+        room.DrinkCommand.Execute(room.Bottles.First(b => b.IsSafest));
+
+        Assert.Empty(sound.Played);
+        Assert.Equal(GorillaMood.Idle, show.Stage(0).Mood);
+    }
+
+    [Fact]
+    public void Leaving_a_room_calms_the_gorilla_so_coming_back_doesnt_replay_the_cheer()
+    {
+        var (show, _) = ShowWith("potions", "liars");
+        var room = (PotionsViewModel)show.Rooms[0];
+        room.DrinkCommand.Execute(room.Bottles.First(b => b.IsSafest));
+        Assert.Equal(GorillaMood.Cheer, show.Stage(0).Mood);
+
+        show.JumpToRoom(1);
+        show.JumpToRoom(0);
+
+        Assert.Equal(GorillaMood.Idle, show.Stage(0).Mood);
+    }
+
+    [Fact]
+    public void The_finale_doesnt_cheer_over_the_treasure_fanfare()
+    {
+        var (show, sound) = ShowWith("treasure");
+        while (show.Rooms[0].Advance()) { }
+        Assert.Equal(Cue.Treasure, sound.Played[^1]);
+
+        show.Next();
+
+        Assert.IsType<FinaleViewModel>(show.Current);
+        Assert.Equal(Cue.Treasure, sound.Played[^1]);
+    }
+
+    [Fact]
+    public void S_says_so_when_there_are_no_speakers()
+    {
+        var (show, sound) = ShowWith("potions");
+        sound.HasOutput = false;
+
+        show.ToggleSound();
+        Assert.Equal(ShowViewModel.NoSpeakers, show.Toast);
+        show.ChangeVolume(1);
+        Assert.Equal(ShowViewModel.NoSpeakers, show.Toast);
     }
 
     [Fact]
@@ -234,6 +289,7 @@ public class EntranceAndTreasureTests
         var show = new ShowViewModel(
             [new RoomInfo("entrance", "Cave Entrance", true), new RoomInfo("potions", "Poison Potions", true), new RoomInfo("liars", "Two Guardians", true)],
             sound: sound);
+        show.JumpToRoom(0);
         var entrance = (EntranceViewModel)show.Rooms[0];
 
         Assert.Equal("Welcome, adventurers!", entrance.Headline);
@@ -261,6 +317,7 @@ public class EntranceAndTreasureTests
     {
         var sound = new RecordingPlayer();
         var show = new ShowViewModel([new RoomInfo("treasure", "Treasure Room", true)], sound: sound);
+        show.JumpToRoom(0);
         var room = (TreasureViewModel)show.Rooms[0];
 
         Assert.Equal("chest", room.ChestSprite);

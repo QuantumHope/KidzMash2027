@@ -211,8 +211,13 @@ public sealed partial class RoomStageViewModel : ObservableObject
         _ => GorillaMood.Idle,
     };
 
+    /// <summary>Back to standing still, so the room shows a calm gorilla the next time it's on screen.</summary>
+    public void Calm() => Mood = GorillaMood.Idle;
+
     private void OnCued(Cue cue)
     {
+        // A room's timer can still be running after the presenter jumps away; it finishes quietly.
+        if (!ReferenceEquals(Show.Current, this)) return;
         Show.Sound.Play(cue);
         var mood = MoodFor(cue);
         if (mood == GorillaMood.Idle) return;
@@ -229,10 +234,10 @@ public sealed partial class RoomStageViewModel : ObservableObject
 
 public sealed partial class FinaleViewModel : ObservableObject
 {
-    public FinaleViewModel(ShowViewModel show)
+    public FinaleViewModel(ShowViewModel show, bool cheer = true)
     {
         Show = show;
-        show.Sound.Play(Cue.Cheer);
+        if (cheer) show.Sound.Play(Cue.Cheer);
     }
 
     public ShowViewModel Show { get; }

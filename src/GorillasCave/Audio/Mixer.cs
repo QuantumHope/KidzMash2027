@@ -14,6 +14,10 @@ public sealed class Mixer
     public const float Headroom = 0.7f;
 
     private readonly object _lock = new();
+
+    // Set from the UI thread, read on the sound thread.
+    private volatile bool _muted;
+    private volatile bool _ambient = true;
     private readonly List<Voice> _voices = [];
     private readonly Random _random;
     private int _untilCrackle;
@@ -36,10 +40,10 @@ public sealed class Mixer
         set { lock (_lock) _volume = Math.Clamp(value, 0f, 1f); }
     }
 
-    public bool Muted { get; set; }
+    public bool Muted { get => _muted; set => _muted = value; }
 
     /// <summary>Torch crackle in the background. On by default; it's quiet and only every second or two.</summary>
-    public bool Ambient { get; set; } = true;
+    public bool Ambient { get => _ambient; set => _ambient = value; }
 
     public int ActiveVoices { get { lock (_lock) return _voices.Count; } }
 
