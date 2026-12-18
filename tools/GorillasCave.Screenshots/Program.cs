@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using GorillasCave;
+using GorillasCave.Controls;
 using GorillasCave.Rooms;
 using GorillasCave.Show;
 
@@ -18,6 +19,8 @@ AppBuilder.Configure<App>()
 // Every room switched on, including the spare, so each one gets a picture.
 var rooms = RoomCatalog.DefaultRooms.Select(r => r with { Enabled = true }).ToList();
 var show = new ShowViewModel(rooms) { AnimateWalks = false };
+// Catch every gorilla a quarter second into its reaction: mid-hop on a cheer, mid-shake on an oops.
+ReactingGorilla.FreezeAt = 0.22;
 var window = new MainWindow { DataContext = show, Width = 1280, Height = 720 };
 window.Show();
 
@@ -37,8 +40,9 @@ void Shot(string name)
     Console.WriteLine(path);
 }
 
-T Room<T>(int index) where T : RoomViewModel
+T Room<T>(string id) where T : RoomViewModel
 {
+    int index = show.Rooms.ToList().FindIndex(r => r.Id == id);
     show.JumpToRoom(index);
     return (T)show.Rooms[index];
 }
@@ -47,13 +51,21 @@ Shot("title");
 show.Next();
 Shot("map");
 
-show.WalkTo(1);
+show.WalkTo(2);
 ((WalkViewModel)show.Current).Progress = 0.4;
 Shot("walk");
 ((WalkViewModel)show.Current).Finish();
 Shot("walk-arrived");
 
-var potions = Room<PotionsViewModel>(0);
+var entrance = Room<EntranceViewModel>("entrance");
+Shot("entrance");
+entrance.Advance();
+entrance.Advance();
+Shot("entrance-dangers");
+entrance.Advance();
+Shot("entrance-ready");
+
+var potions = Room<PotionsViewModel>("potions");
 Shot("potions");
 potions.DrinkCommand.Execute(potions.Bottles[0]);
 Shot("potions-picked");
@@ -61,7 +73,7 @@ potions.Advance();
 potions.Advance();
 Shot("potions-tested");
 
-var liars = Room<LiarsViewModel>(1);
+var liars = Room<LiarsViewModel>("liars");
 Shot("guardians");
 liars.Advance();
 liars.Advance();
@@ -69,7 +81,7 @@ Shot("guardians-question");
 liars.Advance();
 Shot("guardians-treasure");
 
-var machines = Room<MachinesViewModel>(2);
+var machines = Room<MachinesViewModel>("machines");
 machines.Advance();
 machines.Advance();
 Shot("machine-bug");
@@ -79,7 +91,7 @@ machines.Advance();
 machines.Advance();
 Shot("machine-fixed");
 
-var doors = Room<DoorsViewModel>(3);
+var doors = Room<DoorsViewModel>("doors");
 Shot("doors");
 doors.Advance();
 Shot("doors-choice");
@@ -88,7 +100,7 @@ doors.Advance();
 doors.Advance();
 Shot("doors-100-rounds");
 
-var golem = Room<GolemViewModel>(4);
+var golem = Room<GolemViewModel>("golem");
 golem.Advance();
 Shot("golem-refuses");
 golem.Advance();
@@ -98,7 +110,7 @@ Shot("golem-tricked");
 golem.Advance();
 Shot("golem-open");
 
-var morality = Room<MoralityViewModel>(5);
+var morality = Room<MoralityViewModel>("morality");
 Shot("morality");
 morality.Advance();
 Shot("morality-rule-1");
@@ -109,9 +121,19 @@ morality.Advance();
 morality.Advance();
 Shot("morality-rule-3");
 
-var bigAsk = Room<BigAskViewModel>(6);
+var bigAsk = Room<BigAskViewModel>("bigask");
 bigAsk.Advance();
 Shot("big-ask-spiders");
+
+var treasure = Room<TreasureViewModel>("treasure");
+Shot("treasure");
+treasure.Advance();
+Shot("treasure-key-1");
+treasure.Advance();
+treasure.Advance();
+Shot("treasure-key-3");
+treasure.Advance();
+Shot("treasure-open");
 
 for (int i = 0; i < 3; i++)
 {
@@ -127,5 +149,8 @@ Shot("finale");
 show.GoToTitle();
 show.IsHelpOpen = true;
 Shot("presenter-keys");
+show.IsHelpOpen = false;
+show.ToggleSound();
+Shot("sound-off-note");
 
 window.Close();

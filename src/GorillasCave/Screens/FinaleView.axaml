@@ -13,8 +13,7 @@
       <c:PixelImage Sprite="star" Scale="4" Canvas.Left="420" Canvas.Top="540" />
       <c:PixelImage Sprite="chest" Scale="7" Canvas.Left="150" Canvas.Top="516" />
       <c:PixelImage Sprite="banana" Scale="5" Canvas.Left="300" Canvas.Top="555" />
-      <Border Background="#59000000" Width="230" Height="8" Canvas.Left="990" Canvas.Top="596" />
-      <c:PixelImage Sprite="gorilla_a" Scale="6" FlipX="True" Canvas.Left="960" Canvas.Top="390" />
+      <c:ReactingGorilla Scale="6" FlipX="True" Canvas.Left="960" Canvas.Top="390" Mood="Cheer" RepeatEvery="3.5" />
       <c:Parchment Canvas.Left="250" Canvas.Top="110" Width="700" Padding="28,26">
         <StackPanel Spacing="16" HorizontalAlignment="Center">
           <c:BlockText Text="YOU ESCAPED!" PixelSize="8" Shadow="#E8B23A" HorizontalAlignment="Center" />

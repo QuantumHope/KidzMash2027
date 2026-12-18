@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using GorillasCave.Audio;
 
 namespace GorillasCave.Show;
 
@@ -9,6 +10,9 @@ namespace GorillasCave.Show;
 /// </summary>
 public abstract partial class RoomViewModel : ObservableObject
 {
+    /// <summary>The id from rooms.json, like "potions".</summary>
+    public string Id { get; set; } = "";
+
     public string Name { get; set; } = "";
 
     public int Level { get; set; }
@@ -22,4 +26,14 @@ public abstract partial class RoomViewModel : ObservableObject
 
     /// <summary>Puts the room back to its first beat.</summary>
     public abstract void Reset();
+
+    /// <summary>Raised when something happens worth a sound (and a gorilla reaction): a good pick, a bad pick, a big idea.</summary>
+    public event Action<Cue>? Cued;
+
+    /// <summary>Called once the whole show is built, for rooms that talk about the other rooms (like the cave entrance).</summary>
+    public virtual void Attach(IReadOnlyList<RoomViewModel> rooms)
+    {
+    }
+
+    protected void Play(Cue cue) => Cued?.Invoke(cue);
 }

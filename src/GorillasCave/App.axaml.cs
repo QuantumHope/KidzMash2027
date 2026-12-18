@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using GorillasCave.Audio;
 using GorillasCave.Show;
 
 namespace GorillasCave;
@@ -18,9 +19,15 @@ public partial class App : Application
             var rooms = RoomConfig.Load(roomsPath, out var warnings);
             foreach (var warning in warnings) Console.Error.WriteLine(warning);
 
+            // Sound starts muted with --mute (S turns it on). If no speaker is found the show just runs quietly.
+            var sound = new SoundEffects(
+                muted: args.Contains("--mute", StringComparer.OrdinalIgnoreCase),
+                log: message => Console.Error.WriteLine(message));
+            desktop.Exit += (_, _) => sound.Dispose();
+
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new ShowViewModel(rooms, warnings),
+                DataContext = new ShowViewModel(rooms, warnings, sound),
                 StartFullScreen = args.Contains("--fullscreen", StringComparer.OrdinalIgnoreCase),
             };
         }

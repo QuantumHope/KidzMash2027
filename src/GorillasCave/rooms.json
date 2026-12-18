@@ -1,11 +1,13 @@
 {
   "rooms": [
+    { "id": "entrance", "name": "Cave Entrance",   "on": true },
     { "id": "potions",  "name": "Poison Potions",  "on": true },
     { "id": "liars",    "name": "Two Guardians",   "on": true },
     { "id": "machines", "name": "Broken Machine",  "on": true },
     { "id": "doors",    "name": "Three Doors",     "on": true },
     { "id": "golem",    "name": "Password Golem",  "on": true },
     { "id": "morality", "name": "Right and Wrong", "on": true },
-    { "id": "bigask",   "name": "The Big Ask",     "on": false }
+    { "id": "bigask",   "name": "The Big Ask",     "on": false },
+    { "id": "treasure", "name": "Treasure Room",   "on": true }
   ]
 }

@@ -1,0 +1,25 @@
+# chest_open: treasure chest with the lid up and gold inside
+palette:
+W #946238
+d #5E3A1E
+g #E8B23A
+k #120C10
+o #3A2414
+w #7A4E2A
+y #FFE27A
+Y #FFF6C0
+pixels:
+.kWWgWWWWWWgWWk.
+kwwwgwwwwwwgwwwk
+kwwwgwwwwwwgwwwk
+kooooooooooooook
+kooyyoYyyogyoook
+kogyyygyyyygyyok
+gggggggyyggggggg
+wwwgwwwdywwwgwww
+wwwgwwwyywwwgwww
+wwwgwwwwwwwwgwww
+wwwgwwwwwwwwgwww
+wwwgwwwwwwwwgwww
+wwwgwwwwwwwwgwww
+dddgddddddddgddd

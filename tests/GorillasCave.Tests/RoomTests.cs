@@ -14,7 +14,7 @@ public class RoomTests
         throw new Xunit.Sdk.XunitException($"{room.GetType().Name} still wasn't finished after {limit} presses of Next.");
     }
 
-    public static TheoryData<string> AllRooms() => ["potions", "liars", "machines", "doors", "golem", "morality", "bigask"];
+    public static TheoryData<string> AllRooms() => ["entrance", "potions", "liars", "machines", "doors", "golem", "morality", "bigask", "treasure"];
 
     [Theory]
     [MemberData(nameof(AllRooms))]

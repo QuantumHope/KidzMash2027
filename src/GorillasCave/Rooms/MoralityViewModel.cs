@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GorillasCave.Audio;
 using GorillasCave.Show;
 
 namespace GorillasCave.Rooms;
@@ -74,6 +75,7 @@ public sealed partial class MoralityViewModel : RoomViewModel
             ShowMoral = true;
             Prompt = "Machines don't know right from wrong. People have to explain it to them, very carefully.";
             Hint = "";
+            Play(Cue.Idea);
         }
         else return false;
         return true;
@@ -91,6 +93,7 @@ public sealed partial class MoralityViewModel : RoomViewModel
             _ => "Can you help me?",
         };
         Hint = Version < Versions.Count - 1 ? "Was that okay? Vote, then add a rule" : "Press Next for the big idea";
+        Play(Version < Versions.Count - 1 ? Cue.Oops : Cue.Cheer);
     }
 
     [RelayCommand]
@@ -110,6 +113,7 @@ public sealed partial class MoralityViewModel : RoomViewModel
         RobotSays = null;
         Okay = NotOkay = 0;
         Prompt = "New rule added. Let's try again!";
+        Play(Cue.Blip);
         Hint = "Click Run the robot";
     }
 

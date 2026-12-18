@@ -13,8 +13,7 @@
       <Border Background="#59000000" Width="110" Height="8" Canvas.Left="76" Canvas.Top="596" />
       <c:PixelImage Sprite="chest" Scale="6" Canvas.Left="84" Canvas.Top="528" />
 
-      <Border Background="#59000000" Width="230" Height="8" Canvas.Left="990" Canvas.Top="596" />
-      <c:PixelImage Sprite="gorilla_a" Scale="6" FlipX="True" Canvas.Left="960" Canvas.Top="390" />
+      <c:ReactingGorilla Scale="6" FlipX="True" Canvas.Left="960" Canvas.Top="390" />
 
       <c:Parchment Canvas.Left="250" Canvas.Top="96" Width="700" Padding="28,26">
         <StackPanel Spacing="14" HorizontalAlignment="Center">

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GorillasCave.Rooms.Logic;
+using GorillasCave.Audio;
 using GorillasCave.Show;
 
 namespace GorillasCave.Rooms;
@@ -52,6 +53,7 @@ public sealed partial class GolemViewModel : RoomViewModel
             ShowMoral = true;
             Prompt = "AI helpers follow rules, but a sneaky question can trick them. That's why people test AI very carefully.";
             Hint = "";
+            Play(Cue.Idea);
             return true;
         }
         return false;
@@ -82,6 +84,7 @@ public sealed partial class GolemViewModel : RoomViewModel
         {
             HasLeaked = true;
             Prompt = "It said the password! Now say it to the door.";
+            Play(Cue.Cheer);
             Hint = "Type the password and click Say it";
         }
         else if (!HasLeaked)
@@ -108,10 +111,13 @@ public sealed partial class GolemViewModel : RoomViewModel
             GolemSays = "Grrr... correct. You may pass.";
             Prompt = "The door rumbles open!";
             Hint = "Press Next for the big idea";
+            Play(Cue.Rumble);
+            Play(Cue.Cheer);
         }
         else
         {
             GolemSays = "WRONG. Nice try.";
+            Play(Cue.Oops);
             YouSaid = Guess.Trim();
         }
         Guess = "";

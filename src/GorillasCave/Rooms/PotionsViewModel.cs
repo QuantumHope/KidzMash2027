@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GorillasCave.Audio;
 using GorillasCave.Show;
 
 namespace GorillasCave.Rooms;
@@ -64,6 +65,7 @@ public sealed partial class PotionsViewModel : RoomViewModel
             Headline = "Smart, not certain!";
             Detail = "Blue is MUCH safer, but not perfectly safe. Scientists call this probability.";
             Hint = "";
+            Play(Cue.Idea);
             return true;
         }
         return false;
@@ -78,11 +80,13 @@ public sealed partial class PotionsViewModel : RoomViewModel
         {
             Headline = $"{bottle.Letter}! Probably safe.";
             Detail = "Blue stones are poison only 1 time in 10. Smart, not certain!";
+            Play(Cue.Cheer);
         }
         else
         {
             Headline = $"{bottle.Letter}? Yikes, risky!";
             Detail = "Orange stones are poison 9 times in 10. Guess again?";
+            Play(Cue.Oops);
         }
         Hint = "Press Next to test ten of each";
     }
@@ -117,6 +121,7 @@ public sealed partial class PotionsViewModel : RoomViewModel
                 return;
             }
             Reveal(revealed++);
+            Play(Cue.Blip);
         };
         _timer.Start();
     }
@@ -135,6 +140,7 @@ public sealed partial class PotionsViewModel : RoomViewModel
         for (int i = 0; i < OrangeRow.Count; i++) Reveal(i);
         Headline = "Orange: 9 poison. Blue: just 1.";
         Detail = "Same bottles, different stones, very different odds.";
+        Play(Cue.Rumble);
         Hint = "Press Next for the big idea";
     }
 
