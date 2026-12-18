@@ -1,0 +1,154 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Threading;
+using GorillasCave.Show;
+
+namespace GorillasCave.Controls;
+
+/// <summary>
+/// The gorilla, alive: it breathes while standing, hops with stars on a cheer and shakes on an oops.
+/// Bump <see cref="MoodStamp"/> to play <see cref="Mood"/> again (the same mood twice in a row still replays).
+/// </summary>
+public class ReactingGorilla : Canvas
+{
+    public static readonly StyledProperty<GorillaMood> MoodProperty =
+        AvaloniaProperty.Register<ReactingGorilla, GorillaMood>(nameof(Mood));
+
+    public static readonly StyledProperty<int> MoodStampProperty =
+        AvaloniaProperty.Register<ReactingGorilla, int>(nameof(MoodStamp));
+
+    public static readonly StyledProperty<double> ScaleProperty =
+        AvaloniaProperty.Register<ReactingGorilla, double>(nameof(Scale), 4);
+
+    public static readonly StyledProperty<bool> FlipXProperty =
+        AvaloniaProperty.Register<ReactingGorilla, bool>(nameof(FlipX));
+
+    /// <summary>Seconds between replays of <see cref="Mood"/> (0 plays it only when asked). The finale gorilla keeps celebrating.</summary>
+    public static readonly StyledProperty<double> RepeatEveryProperty =
+        AvaloniaProperty.Register<ReactingGorilla, double>(nameof(RepeatEvery));
+
+    /// <summary>For screenshots: draw every gorilla as if this many seconds into its mood, and don't animate.</summary>
+    public static double? FreezeAt { get; set; }
+
+    private readonly PixelImage _body = new() { Sprite = "gorilla_a" };
+    private readonly PixelImage _starLeft = new() { Sprite = "star", IsVisible = false };
+    private readonly PixelImage _starRight = new() { Sprite = "star", IsVisible = false };
+    private readonly Border _shadow = new() { Background = new SolidColorBrush(Color.Parse("#59000000")) };
+    private readonly TranslateTransform _move = new();
+    private DispatcherTimer? _timer;
+    private DateTime _started;
+    private int _idleFrame;
+
+    static ReactingGorilla()
+    {
+        AffectsMeasure<ReactingGorilla>(ScaleProperty);
+    }
+
+    public ReactingGorilla()
+    {
+        IsHitTestVisible = false;
+        _body.RenderTransform = _move;
+        Children.Add(_shadow);
+        Children.Add(_body);
+        Children.Add(_starLeft);
+        Children.Add(_starRight);
+        Layout();
+    }
+
+    public GorillaMood Mood { get => GetValue(MoodProperty); set => SetValue(MoodProperty, value); }
+    public int MoodStamp { get => GetValue(MoodStampProperty); set => SetValue(MoodStampProperty, value); }
+    public double Scale { get => GetValue(ScaleProperty); set => SetValue(ScaleProperty, value); }
+    public bool FlipX { get => GetValue(FlipXProperty); set => SetValue(FlipXProperty, value); }
+    public double RepeatEvery { get => GetValue(RepeatEveryProperty); set => SetValue(RepeatEveryProperty, value); }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ScaleProperty || change.Property == FlipXProperty) Layout();
+        else if (change.Property == MoodStampProperty || change.Property == MoodProperty) Start();
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        base.MeasureOverride(availableSize);
+        return new Size(48 * Scale, 35 * Scale);
+    }
+
+    private void Layout()
+    {
+        double s = Scale;
+        _body.Scale = s;
+        _body.FlipX = FlipX;
+        _starLeft.Scale = _starRight.Scale = Math.Max(2, s * 0.75);
+        SetLeft(_starLeft, -4 * s);
+        SetTop(_starLeft, -6 * s);
+        SetLeft(_starRight, 42 * s);
+        SetTop(_starRight, -10 * s);
+        _shadow.Width = 40 * s;
+        _shadow.Height = Math.Max(4, 2 * s);
+        SetLeft(_shadow, 4 * s);
+        SetTop(_shadow, 34 * s);
+        Pose(Mood, FreezeAt ?? 0);
+    }
+
+    private void Start()
+    {
+        _timer?.Stop();
+        _started = DateTime.UtcNow;
+        if (FreezeAt is { } frozen)
+        {
+            Pose(Mood, frozen);
+            return;
+        }
+        Pose(Mood, 0);
+        if (GorillaMotion.Duration(Mood) <= 0 || VisualRoot is null) return;
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+        _timer.Tick += (_, _) =>
+        {
+            double t = (DateTime.UtcNow - _started).TotalSeconds;
+            Pose(Mood, t);
+            if (t >= GorillaMotion.Duration(Mood)) _timer?.Stop();
+        };
+        _timer.Start();
+    }
+
+    private void Pose(GorillaMood mood, double seconds)
+    {
+        var (x, y) = GorillaMotion.Offset(mood, seconds);
+        bool reacting = seconds < GorillaMotion.Duration(mood);
+        if (!reacting) y = GorillaMotion.IdleBob(_idleFrame);
+        _move.X = x * Scale;
+        _move.Y = y * Scale;
+        bool stars = GorillaMotion.ShowsStars(mood, seconds);
+        _starLeft.IsVisible = _starRight.IsVisible = stars;
+        // Mid-hop the gorilla uses its other walking frame, which reads as arms up.
+        _body.Sprite = reacting && y < 0 ? "gorilla_b" : "gorilla_a";
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        AnimationClock.Subscribe(OnTick);
+        if (RepeatEvery > 0) Start();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _timer?.Stop();
+        AnimationClock.Unsubscribe(OnTick);
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnTick(int frame)
+    {
+        if (FreezeAt is not null || _timer is { IsEnabled: true }) return;
+        if (RepeatEvery > 0 && (DateTime.UtcNow - _started).TotalSeconds >= RepeatEvery)
+        {
+            Start();
+            return;
+        }
+        _idleFrame = frame;
+        Pose(GorillaMood.Idle, 0);
+    }
+}

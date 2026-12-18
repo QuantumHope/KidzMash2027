@@ -10,6 +10,7 @@ It's a desktop app built with [Avalonia](https://avaloniaui.net/) on .NET 10, so
 
 | id | Room | What the kids learn |
 | --- | --- | --- |
+| `entrance` | Cave Entrance | The opening room: the gorilla's Golden Banana is deep inside, and a peek shows every danger ahead, one card per room that's switched on. |
 | `potions` | Poison Potions | Testing a few samples tells you a lot about the whole batch. |
 | `liars` | Two Guardians | When you can't trust the answers, ask a smarter question. |
 | `machines` | Broken Machine | Computers do exactly what you say, in order. Find the step in the wrong place. |
@@ -17,6 +18,7 @@ It's a desktop app built with [Avalonia](https://avaloniaui.net/) on .NET 10, so
 | `golem` | Password Golem | A golem that won't say its password, until you wrap the question in a story. Scripted, no real AI. |
 | `morality` | Right and Wrong | A robot follows its rule too literally, and the room adds better rules. |
 | `bigask` | The Big Ask | A spare room (off by default): an AI party planner fills every gap you leave, spiders included. |
+| `treasure` | Treasure Room | The ending: three keys, one per big idea (real programmers hunt bugs, scientists test to settle arguments, tell an AI what you want and what you don't), then the chest opens. |
 
 ## Running it
 
@@ -28,6 +30,7 @@ Options:
 
 - `--fullscreen` starts full screen.
 - `--rooms path/to/rooms.json` uses a different room list.
+- `--mute` starts with the sound off (press S to turn it on).
 
 The stage is a fixed 1280×720 picture scaled to fit the window, so it looks the same on a laptop and a projector.
 
@@ -43,8 +46,18 @@ The stage is a fixed 1280×720 picture scaled to fit the window, so it looks the
 | Home | Title screen |
 | F11 or F | Full screen on and off |
 | H or F1 | Show or hide the key list |
+| S | Sound off and on |
+| Minus, Plus | Quieter, louder (10% a press) |
 
 Page Up and Page Down mean most slide clickers work. Everything can also be clicked with the mouse.
+
+Escape, B, period and F5 do nothing during the show, because slide clickers send them for "blank screen" and "start slideshow". Escape only closes the key list or leaves a text box; it never leaves full screen. Use F11 or F for that.
+
+## Sound
+
+The sound effects (torch crackle, footsteps, a happy cheer, a "wrong potion" fizz, a lightbulb ding, a door rumble and a treasure fanfare) are made in code when the app starts, so there are no sound files and nothing to download. The volume starts at 60%, which is meant for a projector's speakers; turn it up or down with Plus and Minus.
+
+On Windows the app plays sound through the built-in wave output. On Linux it pipes sound to `paplay` (PulseAudio or PipeWire) or `aplay` (ALSA), whichever it finds; with neither, the app stays silent and carries on.
 
 ## Changing the room order
 
@@ -78,7 +91,7 @@ Copy the whole folder: `rooms.json` goes next to the executable.
 dotnet test
 ```
 
-The tests cover the room logic (the doors odds, the sandwich robot, the golem, the party planner), the rooms.json reader, the sprite files and the screen-to-screen flow. They run on Microsoft Testing Platform, which `global.json` switches on.
+The tests cover the room logic (the doors odds, the sandwich robot, the golem, the party planner, the entrance and treasure rooms), the sound engine, the presenter key map, the rooms.json reader, the sprite files and the screen-to-screen flow. They run on Microsoft Testing Platform, which `global.json` switches on.
 
 `tools/GorillasCave.Screenshots` plays through every room without a window and saves a picture of each step:
 

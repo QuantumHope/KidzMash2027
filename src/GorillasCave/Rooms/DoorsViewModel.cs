@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GorillasCave.Rooms.Logic;
+using GorillasCave.Audio;
 using GorillasCave.Show;
 
 namespace GorillasCave.Rooms;
@@ -74,6 +75,7 @@ public sealed partial class DoorsViewModel : RoomViewModel
             ShowMoral = true;
             Prompt = "Switching wins about 2 times out of 3! The gorilla's empty door was a clue.";
             Hint = "";
+            Play(Cue.Idea);
         }
         else return false;
         return true;
@@ -86,6 +88,7 @@ public sealed partial class DoorsViewModel : RoomViewModel
         int opened = _game.Pick(door.Number);
         door.IsPicked = true;
         Doors[opened].Open("bat");
+        Play(Cue.Rumble);
         IsChoosing = true;
         Prompt = $"You picked door {door.Number + 1}. The gorilla opens door {opened + 1}: a bat! Stay with {door.Number + 1}, or switch to {_game.SwitchDoor + 1}?";
         Hint = "Vote, then click Stay or Switch";
@@ -110,6 +113,7 @@ public sealed partial class DoorsViewModel : RoomViewModel
             ? $"Door {door + 1}: the golden banana! {(switchDoors ? "Switching" : "Staying")} worked this time."
             : $"Door {door + 1}: just a bat! The banana was behind door {_game.PrizeDoor + 1}.";
         Hint = "Was that luck? Play 100 rounds to find out";
+        Play(won ? Cue.Cheer : Cue.Oops);
     }
 
     [RelayCommand]
@@ -141,6 +145,7 @@ public sealed partial class DoorsViewModel : RoomViewModel
         if (_rounds[i].SwitchWon) SwitchWins++;
         RoundsPlayed = i + 1;
         UpdateTallyText();
+        if (IsSimulating && RoundsPlayed % 10 == 0) Play(Cue.Blip);
     }
 
     private void FinishSimulation()
@@ -150,6 +155,7 @@ public sealed partial class DoorsViewModel : RoomViewModel
         IsSimulating = false;
         HasSimulated = true;
         Prompt = $"After {SimulatedRounds} rounds: staying won {StayWins} times, switching won {SwitchWins}!";
+        Play(Cue.Cheer);
         Hint = "Press Next for the big idea";
     }
 

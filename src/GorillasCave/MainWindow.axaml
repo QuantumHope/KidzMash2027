@@ -14,11 +14,17 @@
     <Panel Width="1280" Height="720" ClipToBounds="True">
       <ContentControl Content="{Binding Current}" />
 
+      <!-- A short note after the sound keys, like "Sound off". -->
+      <c:Parchment IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}" IsHitTestVisible="False"
+                   HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,20,24,0" Padding="18,8">
+        <TextBlock Text="{Binding Toast}" FontSize="24" />
+      </c:Parchment>
+
       <Panel IsVisible="{Binding IsHelpOpen}" Background="#D0120C10">
         <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Center" Padding="40,28">
           <StackPanel Spacing="10">
             <c:BlockText Text="PRESENTER KEYS" PixelSize="6" HorizontalAlignment="Center" Margin="0,0,0,10" />
-            <Grid ColumnDefinitions="300,460" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" >
+            <Grid ColumnDefinitions="300,460" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
               <Grid.Styles>
                 <Style Selector="TextBlock">
                   <Setter Property="FontSize" Value="22" />
@@ -41,8 +47,13 @@
               <TextBlock Grid.Row="6" Grid.Column="1" Text="Full screen on and off" />
               <TextBlock Grid.Row="7" Text="H or F1" />
               <TextBlock Grid.Row="7" Grid.Column="1" Text="Show or hide these keys" />
+              <TextBlock Grid.Row="8" Text="S" />
+              <TextBlock Grid.Row="8" Grid.Column="1" Text="Sound off and on" />
+              <TextBlock Grid.Row="9" Text="Minus, Plus" />
+              <TextBlock Grid.Row="9" Grid.Column="1" Text="Quieter, louder" />
             </Grid>
             <TextBlock Classes="small center" Text="Page Up and Page Down work too, for slide clickers." Margin="0,10,0,0" />
+            <TextBlock Classes="small center" Text="Escape, B, period and F5 do nothing, so a clicker can't knock you out of full screen." />
           </StackPanel>
         </c:Parchment>
       </Panel>

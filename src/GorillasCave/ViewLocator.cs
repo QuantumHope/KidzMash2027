@@ -16,6 +16,7 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(WalkViewModel)] = () => new WalkView(),
         [typeof(RoomStageViewModel)] = () => new RoomStageView(),
         [typeof(FinaleViewModel)] = () => new FinaleView(),
+        [typeof(EntranceViewModel)] = () => new EntranceView(),
         [typeof(PotionsViewModel)] = () => new PotionsView(),
         [typeof(LiarsViewModel)] = () => new LiarsView(),
         [typeof(MachinesViewModel)] = () => new MachinesView(),
@@ -23,6 +24,7 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(GolemViewModel)] = () => new GolemView(),
         [typeof(MoralityViewModel)] = () => new MoralityView(),
         [typeof(BigAskViewModel)] = () => new BigAskView(),
+        [typeof(TreasureViewModel)] = () => new TreasureView(),
     };
 
     public Control? Build(object? param) =>

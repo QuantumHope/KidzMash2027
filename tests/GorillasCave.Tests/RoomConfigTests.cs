@@ -130,6 +130,8 @@ public class RoomConfigTests
         var rooms = RoomConfig.Load(path, out var warnings);
 
         Assert.Empty(warnings);
-        Assert.Equal(6, rooms.Count);
+        Assert.Equal(8, rooms.Count);
+        Assert.Equal("entrance", rooms[0].Id);
+        Assert.Equal("treasure", rooms[^1].Id);
     }
 }

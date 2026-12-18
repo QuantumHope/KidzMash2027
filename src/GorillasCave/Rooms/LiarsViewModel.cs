@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GorillasCave.Audio;
 using GorillasCave.Show;
 
 namespace GorillasCave.Rooms;
@@ -54,6 +55,7 @@ public sealed partial class LiarsViewModel : RoomViewModel
         LeftSays = "The left door!";
         RightSays = "The right door!";
         Prompt = "They disagree, so that question did not help. Try the other one!";
+        Play(Cue.Blip);
         Hint = "Ask the other question, or click a door";
     }
 
@@ -64,6 +66,7 @@ public sealed partial class LiarsViewModel : RoomViewModel
         LeftSays = "\"The right door.\"";
         RightSays = "\"The right door.\"";
         Prompt = "Both point right, and one of them is lying. So the safe door is LEFT!";
+        Play(Cue.Idea);
         Hint = "Click a door to open it";
     }
 
@@ -74,6 +77,7 @@ public sealed partial class LiarsViewModel : RoomViewModel
         LeftSays = RightSays = null;
         Prompt = "Treasure! When you can't trust the answers, ask a smarter question.";
         Hint = "";
+        Play(Cue.Cheer);
     }
 
     [RelayCommand(CanExecute = nameof(CanAsk))]
@@ -83,6 +87,7 @@ public sealed partial class LiarsViewModel : RoomViewModel
         LeftSays = RightSays = null;
         Prompt = "Bats! A whole cave of them. The liar fooled you this time.";
         Hint = "Press R to try again, or Next to move on";
+        Play(Cue.Oops);
     }
 
     public override void Reset()

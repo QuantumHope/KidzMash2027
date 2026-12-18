@@ -13,6 +13,15 @@
 
     <ContentControl Content="{Binding Room}" />
 
+    <!-- The gorilla stands in the footer next to the Map button, clear of every room's layout,
+         and reacts: hops with stars on a cheer, shakes on an oops. -->
+    <Canvas>
+      <!-- A dark stone plate so the brown gorilla stands out against the brown dirt. -->
+      <Border Canvas.Left="124" Canvas.Top="606" Width="120" Height="92" Background="#E61A1218"
+              BorderBrush="#3A2A30" BorderThickness="4" IsHitTestVisible="False" />
+      <c:ReactingGorilla Scale="2" Mood="{Binding Mood}" MoodStamp="{Binding MoodStamp}" Canvas.Left="136" Canvas.Top="622" />
+    </Canvas>
+
     <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,14,0,0" Padding="28,14">
       <c:BlockText Text="{Binding LevelLabel}" PixelSize="5" />
     </c:Parchment>

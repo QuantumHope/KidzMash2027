@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:r="using:GorillasCave.Rooms"
+             x:Class="GorillasCave.Rooms.TreasureView"
+             x:DataType="r:TreasureViewModel">
+  <Panel>
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1000" Padding="28,14">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="big center" Text="{Binding Headline}" />
+        <TextBlock Classes="center" Text="{Binding Detail}" TextWrapping="Wrap" />
+      </StackPanel>
+    </c:Parchment>
+
+    <!-- Three keys: dark outlines until each big idea is found. -->
+    <ItemsControl ItemsSource="{Binding Keys}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,250,0,0">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="60" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="r:LessonKey">
+          <StackPanel Spacing="8" Width="180">
+            <Panel HorizontalAlignment="Center">
+              <c:PixelImage Sprite="key" Scale="6" Recolor="y=#3A2A30" Opacity="0.7" />
+              <c:PixelImage Sprite="key" Scale="6" IsVisible="{Binding IsFound}" />
+            </Panel>
+            <TextBlock Classes="light center small" Text="{Binding Label}" IsVisible="{Binding IsFound}" />
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Canvas>
+      <!-- Stars and the banana only once the chest is open. -->
+      <c:PixelImage Sprite="star" Scale="5" Canvas.Left="470" Canvas.Top="380" IsVisible="{Binding IsOpen}" />
+      <c:PixelImage Sprite="star" Scale="4" Canvas.Left="770" Canvas.Top="360" IsVisible="{Binding IsOpen}" />
+      <c:PixelImage Sprite="star" Scale="3" Canvas.Left="430" Canvas.Top="480" IsVisible="{Binding IsOpen}" />
+      <c:PixelImage Sprite="star" Scale="3" Canvas.Left="820" Canvas.Top="470" IsVisible="{Binding IsOpen}" />
+      <c:PixelImage Sprite="banana" Scale="6" Canvas.Left="598" Canvas.Top="352" IsVisible="{Binding IsOpen}" />
+
+      <Border Background="#59000000" Width="180" Height="8" Canvas.Left="550" Canvas.Top="556" />
+      <Panel Canvas.Left="560" Canvas.Top="420" Width="160" Height="140">
+        <c:PixelImage Sprite="{Binding ChestSprite}" Scale="10" VerticalAlignment="Bottom" />
+      </Panel>
+
+      <Button Classes="px" Content="{Binding ButtonText}" IsVisible="{Binding ShowButton}" Command="{Binding StepCommand}"
+              Canvas.Left="880" Canvas.Top="470" />
+    </Canvas>
+  </Panel>
+</UserControl>

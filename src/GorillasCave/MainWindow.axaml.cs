@@ -30,49 +30,54 @@ public partial class MainWindow : Window
 
         // While someone is typing (the golem room), only the keys that can't be typed get through.
         bool typing = e.Source is TextBox || FocusManager?.GetFocusedElement() is TextBox;
+        var command = PresenterKeys.Map(e.Key, typing);
 
-        switch (e.Key)
+        switch (command.Action)
         {
-            case Key.F11:
-            case Key.F when !typing:
+            case PresenterAction.None:
+                return;
+            case PresenterAction.Ignore:
+                break;
+            case PresenterAction.ToggleFullScreen:
                 ToggleFullScreen();
                 break;
-            case Key.Escape:
+            case PresenterAction.Dismiss:
+                // Close the help or leave the text box. Never leaves full screen: clickers send Escape too.
                 if (show.IsHelpOpen) show.IsHelpOpen = false;
                 else if (typing) Focus();
-                else if (WindowState == WindowState.FullScreen) WindowState = WindowState.Normal;
                 break;
-            case Key.F1:
-            case Key.H when !typing:
+            case PresenterAction.ToggleHelp:
                 show.ToggleHelp();
                 break;
-            case Key.PageDown:
-            case Key.Right or Key.Space or Key.Enter or Key.N when !typing:
+            case PresenterAction.Next:
                 show.IsHelpOpen = false;
                 show.Next();
                 break;
-            case Key.PageUp:
-            case Key.Left or Key.Back or Key.B when !typing:
+            case PresenterAction.Back:
                 show.IsHelpOpen = false;
                 show.Back();
                 break;
-            case Key.M when !typing:
+            case PresenterAction.Map:
                 show.OpenMap();
                 break;
-            case Key.Home when !typing:
+            case PresenterAction.Title:
                 show.GoToTitle();
                 break;
-            case Key.R when !typing:
+            case PresenterAction.Reset:
                 show.ResetRoom();
                 break;
-            case >= Key.D1 and <= Key.D9 when !typing:
-                show.JumpToRoom(e.Key - Key.D1);
+            case PresenterAction.JumpToRoom:
+                show.JumpToRoom(command.Room);
                 break;
-            case >= Key.NumPad1 and <= Key.NumPad9 when !typing:
-                show.JumpToRoom(e.Key - Key.NumPad1);
+            case PresenterAction.ToggleSound:
+                show.ToggleSound();
                 break;
-            default:
-                return;
+            case PresenterAction.VolumeDown:
+                show.ChangeVolume(-1);
+                break;
+            case PresenterAction.VolumeUp:
+                show.ChangeVolume(1);
+                break;
         }
 
         e.Handled = true;

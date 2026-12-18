@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GorillasCave.Rooms.Logic;
+using GorillasCave.Audio;
 using GorillasCave.Show;
 
 namespace GorillasCave.Rooms;
@@ -47,6 +48,7 @@ public sealed partial class BigAskViewModel : RoomViewModel
             ShowMoral = true;
             Prompt = "Tell an AI what you want, AND what you don't want.";
             Hint = "";
+            Play(Cue.Idea);
         }
         else return false;
         return true;
@@ -65,6 +67,7 @@ public sealed partial class BigAskViewModel : RoomViewModel
         SpidersInvited = spiders;
         Prompt = spiders ? "Uh oh. Nobody said anything about spiders..." : "A party with no surprises. Well asked!";
         Hint = spiders ? "Add the missing wish and ask again" : "Press Next for the big idea";
+        Play(spiders ? Cue.Oops : Cue.Cheer);
     }
 
     public override void Reset()

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Avalonia.Threading;
+using GorillasCave.Audio;
 
 namespace GorillasCave.Show;
 
@@ -75,9 +76,14 @@ public sealed partial class MapViewModel : ObservableObject
 public sealed partial class WalkViewModel : ObservableObject
 {
     public const double WorldWidth = 1920;
-    private const double Duration = 2.6;
+    public const double Duration = 2.6;
+
+    /// <summary>Seconds between footsteps. Matches the walking frames, more or less.</summary>
+    public const double StepEvery = 0.32;
+
     private readonly DispatcherTimer? _timer;
     private DateTime _started;
+    private int _steps;
 
     public WalkViewModel(ShowViewModel show, int index, bool animate = true)
     {
@@ -92,12 +98,10 @@ public sealed partial class WalkViewModel : ObservableObject
         {
             _started = DateTime.UtcNow;
             _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
-            _timer.Tick += (_, _) =>
-            {
-                Progress = Math.Min(1, (DateTime.UtcNow - _started).TotalSeconds / Duration);
-                if (Progress >= 1) Finish();
-            };
+            _timer.Tick += (_, _) => Tick((DateTime.UtcNow - _started).TotalSeconds);
             _timer.Start();
+            Show.Sound.Play(Cue.Step);
+            _steps = 1;
         }
         else
         {
@@ -144,6 +148,21 @@ public sealed partial class WalkViewModel : ObservableObject
         Torch4X = 1760 - ScrollX;
     }
 
+    /// <summary>Moves the walk on to <paramref name="seconds"/> after it started, with a footstep whenever one is due.</summary>
+    public void Tick(double seconds)
+    {
+        if (IsDone) return;
+        Progress = Math.Min(1, seconds / Duration);
+        int due = (int)(Math.Min(seconds, Duration - 0.1) / StepEvery) + 1;
+        _steps = Math.Max(_steps, due - 1); // after a hiccup, one step rather than a drum roll
+        while (_steps < due)
+        {
+            _steps++;
+            Show.Sound.Play(Cue.Step);
+        }
+        if (Progress >= 1) Finish();
+    }
+
     /// <summary>Skips to the end of the walk.</summary>
     public void Finish()
     {
@@ -157,16 +176,54 @@ public sealed partial class WalkViewModel : ObservableObject
     private void GoIn() => Show.Next();
 }
 
-/// <summary>The frame around a room: level name on top, map button and Continue button underneath.</summary>
-public sealed partial class RoomStageViewModel(ShowViewModel show, RoomViewModel room, int index) : ObservableObject
+/// <summary>
+/// The frame around a room: level name on top, map button and Continue button underneath,
+/// and the gorilla in the corner, who cheers or groans along with the room's sounds.
+/// </summary>
+public sealed partial class RoomStageViewModel : ObservableObject
 {
-    public ShowViewModel Show { get; } = show;
-    public RoomViewModel Room { get; } = room;
-    public int Index { get; } = index;
+    public RoomStageViewModel(ShowViewModel show, RoomViewModel room, int index)
+    {
+        Show = show;
+        Room = room;
+        Index = index;
+        room.Cued += OnCued;
+    }
+
+    public ShowViewModel Show { get; }
+    public RoomViewModel Room { get; }
+    public int Index { get; }
 
     public string LevelLabel => $"LEVEL {Index + 1} · {Room.Name.ToUpperInvariant()}";
 
     public string ContinueText => Index + 1 < Show.Rooms.Count ? $"On to level {Index + 2}" : "Escape the cave!";
+
+    [ObservableProperty] public partial GorillaMood Mood { get; private set; }
+
+    /// <summary>Goes up by one every time the gorilla reacts, so the same reaction twice still plays twice.</summary>
+    [ObservableProperty] public partial int MoodStamp { get; private set; }
+
+    /// <summary>How the gorilla takes each sound. Quiet sounds (a blip, a rumble) leave it be.</summary>
+    public static GorillaMood MoodFor(Cue cue) => cue switch
+    {
+        Cue.Cheer or Cue.Treasure => GorillaMood.Cheer,
+        Cue.Oops => GorillaMood.Oops,
+        _ => GorillaMood.Idle,
+    };
+
+    /// <summary>Back to standing still, so the room shows a calm gorilla the next time it's on screen.</summary>
+    public void Calm() => Mood = GorillaMood.Idle;
+
+    private void OnCued(Cue cue)
+    {
+        // A room's timer can still be running after the presenter jumps away; it finishes quietly.
+        if (!ReferenceEquals(Show.Current, this)) return;
+        Show.Sound.Play(cue);
+        var mood = MoodFor(cue);
+        if (mood == GorillaMood.Idle) return;
+        Mood = mood;
+        MoodStamp++;
+    }
 
     [RelayCommand]
     private void Continue() => Show.LeaveRoom();
@@ -175,9 +232,15 @@ public sealed partial class RoomStageViewModel(ShowViewModel show, RoomViewModel
     private void OpenMap() => Show.OpenMap();
 }
 
-public sealed partial class FinaleViewModel(ShowViewModel show) : ObservableObject
+public sealed partial class FinaleViewModel : ObservableObject
 {
-    public ShowViewModel Show { get; } = show;
+    public FinaleViewModel(ShowViewModel show, bool cheer = true)
+    {
+        Show = show;
+        if (cheer) show.Sound.Play(Cue.Cheer);
+    }
+
+    public ShowViewModel Show { get; }
 
     [RelayCommand]
     private void Restart() => Show.Restart();

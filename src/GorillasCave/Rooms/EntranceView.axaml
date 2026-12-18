@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:r="using:GorillasCave.Rooms"
+             x:Class="GorillasCave.Rooms.EntranceView"
+             x:DataType="r:EntranceViewModel">
+  <Panel>
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1000" Padding="28,14">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="big center" Text="{Binding Headline}" />
+        <TextBlock Classes="center" Text="{Binding Detail}" TextWrapping="Wrap" />
+      </StackPanel>
+    </c:Parchment>
+
+    <!-- The cave mouth: a dark doorway with the gold glinting somewhere far inside. -->
+    <Canvas IsVisible="{Binding !IsPeeking}">
+      <Border Canvas.Left="470" Canvas.Top="282" Width="340" Height="278" Background="#0A0608"
+              BorderBrush="#3A2A30" BorderThickness="12,12,12,0" />
+      <c:PixelImage Sprite="star" Scale="3" Canvas.Left="626" Canvas.Top="420" />
+      <Button Classes="px" Content="Peek inside" Command="{Binding PeekCommand}" Canvas.Left="880" Canvas.Top="470" />
+    </Canvas>
+
+    <!-- The dangers ahead, one card per room in the show. -->
+    <ItemsControl ItemsSource="{Binding Dangers}" IsVisible="{Binding IsPeeking}"
+                  HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,240,0,0">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="16" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="r:DangerCard">
+          <Panel Width="158" Height="190">
+            <c:Parchment IsVisible="{Binding IsRevealed}" Padding="10,10">
+              <Grid RowDefinitions="*,Auto">
+                <c:PixelImage Sprite="{Binding Sprite}" Recolor="{Binding Recolor}" Scale="{Binding Scale}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="1" Classes="center small" Text="{Binding Line}" TextWrapping="Wrap" />
+              </Grid>
+            </c:Parchment>
+          </Panel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Button Classes="px" Content="We're ready!" IsVisible="{Binding ShowReadyButton}" Command="{Binding GetReadyCommand}"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,40,110" />
+  </Panel>
+</UserControl>

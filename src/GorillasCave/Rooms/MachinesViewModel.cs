@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GorillasCave.Rooms.Logic;
+using GorillasCave.Audio;
 using GorillasCave.Show;
 
 namespace GorillasCave.Rooms;
@@ -73,6 +74,7 @@ public sealed partial class MachinesViewModel : RoomViewModel
             ShowMoral = true;
             Prompt = "That's debugging! The machine did exactly what we said. We found the step in the wrong place and fixed it.";
             Hint = "";
+            Play(Cue.Idea);
             return true;
         }
         return false;
@@ -141,6 +143,7 @@ public sealed partial class MachinesViewModel : RoomViewModel
         Lines[_runStep].IsRunning = true;
         MachineSays = _log[_runStep];
         _runStep++;
+        Play(Cue.Blip);
     }
 
     private void FinishRun()
@@ -159,6 +162,7 @@ public sealed partial class MachinesViewModel : RoomViewModel
         };
         Prompt = SandwichMachine.Explain(_pendingResult) + (_pendingResult == SandwichResult.Perfect ? "" : " Which step is in the wrong place?");
         Hint = _pendingResult == SandwichResult.Perfect ? "Press Next for the big idea" : "Click a step to pick it";
+        Play(_pendingResult == SandwichResult.Perfect ? Cue.Cheer : Cue.Oops);
     }
 
     public override void Reset()
