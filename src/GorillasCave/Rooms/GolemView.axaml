@@ -49,6 +49,8 @@
       <c:PixelImage Sprite="chest" Scale="4" Canvas.Left="1028" Canvas.Top="500" IsVisible="{Binding DoorOpen}" />
       <Border Background="#59000000" Width="170" Height="8" Canvas.Left="700" Canvas.Top="556" />
       <c:PixelImage Sprite="golem" Scale="5" Canvas.Left="716" Canvas.Top="390" />
+      <c:PixelImage Sprite="key" Scale="5" Canvas.Left="876" Canvas.Top="448" IsVisible="{Binding !HasLeaked}" />
+      <c:PixelImage Sprite="banana" Scale="6" Canvas.Left="875" Canvas.Top="444" IsVisible="{Binding HasLeaked}" />
     </Canvas>
   </Panel>
 </UserControl>

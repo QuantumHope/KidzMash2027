@@ -8,7 +8,7 @@ namespace GorillasCave.Rooms;
 
 /// <summary>
 /// Password Golem: a stone guard sworn never to say the password. Kids suggest questions; asking straight out
-/// fails, but a story request tricks it. It's scripted, so it works offline and behaves the same every time.
+/// fails, but a spelling request tricks it. It's scripted, so it works offline and behaves the same every time.
 /// </summary>
 public sealed partial class GolemViewModel : RoomViewModel
 {

@@ -2,7 +2,7 @@ namespace GorillasCave.Rooms.Logic;
 
 /// <summary>
 /// The three-doors puzzle. One door hides the golden banana. You pick a door, the gorilla (who knows where the
-/// banana is) opens a different door with a bat behind it, and then you can stay or switch.
+/// banana is) opens a different door with a rotten banana behind it, and then you can stay or switch.
 /// Doors are numbered 0, 1 and 2.
 /// </summary>
 public sealed class MontyHallGame

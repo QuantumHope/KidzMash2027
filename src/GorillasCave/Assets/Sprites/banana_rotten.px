@@ -1,0 +1,23 @@
+# banana_rotten
+palette:
+s #C6F45D
+g #7D9135
+y #BEBB46
+o #A56832
+b #542638
+r #FF5047
+w #FFE1A5
+pixels:
+..r...r......oo.
+...r.r......obb.
+....r.......bg..
+...r.r..s...gyg.
+..r...r..s.oybo.
+........s.oybbg.
+.........oyybyg.
+.oo....ggyygygo.
+.boggwwybbyyybo.
+..oyyyybbyyboo..
+...obbgyyggoo...
+....oogbbboo....
+......oooo......

@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:r="using:GorillasCave.Rooms"
+             x:Class="GorillasCave.Rooms.LessonIllustration"
+             x:Name="root" Width="192" Height="84">
+  <Panel>
+    <Canvas IsVisible="{Binding #root.Idea, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static r:LessonIdea.Debug}}">
+      <c:PixelImage Sprite="banana_peeled" Scale="5" Canvas.Left="0" Canvas.Top="16" />
+      <Path Data="M74,36 H87 V29 L101,42 L87,55 V48 H74 Z" Fill="#FFE27A" Stroke="#2B1D12" StrokeThickness="3" />
+      <c:PixelImage Sprite="sandwich" Scale="5" Canvas.Left="102" Canvas.Top="20" />
+      <c:PixelImage Sprite="check" Scale="5" Canvas.Left="152" Canvas.Top="3" />
+    </Canvas>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
+                IsVisible="{Binding #root.Idea, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static r:LessonIdea.Test}}">
+      <c:PixelImage Sprite="bottle" Scale="4" Recolor="{x:Static r:PotionsViewModel.Red}" />
+      <c:PixelImage Sprite="bottle" Scale="4" Recolor="{x:Static r:PotionsViewModel.Blue}" />
+      <c:PixelImage Sprite="bottle" Scale="4" Recolor="{x:Static r:PotionsViewModel.Red}" />
+    </StackPanel>
+    <Canvas IsVisible="{Binding #root.Idea, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static r:LessonIdea.Safety}}">
+      <Border Canvas.Top="48" Background="#242339" Width="192" Height="36" />
+      <Path Data="M108,50 V82 M128,53 H181 M128,62 H181 M128,71 H181 M128,80 H181" Stroke="#EEE6D5" StrokeThickness="5" />
+      <Border Canvas.Left="95" Width="26" Height="46" Background="#161422" />
+      <Ellipse Canvas.Left="100" Canvas.Top="5" Width="16" Height="16" Fill="#592337" />
+      <Ellipse Canvas.Left="100" Canvas.Top="25" Width="16" Height="16" Fill="#55FC81" />
+      <c:PixelImage Sprite="car" Scale="4" Canvas.Left="4" Canvas.Top="18" />
+      <c:PixelImage Sprite="banana" Scale="4" Canvas.Left="127" Canvas.Top="27" />
+    </Canvas>
+  </Panel>
+</UserControl>

@@ -16,12 +16,12 @@ public sealed partial class TreasureViewModel : RoomViewModel
     {
         Keys =
         [
-            new LessonKey("Hunt bugs", "Real programmers hunt bugs.",
-                "When the machine broke, we didn't give up. We found the bug and fixed it."),
-            new LessonKey("Test it", "Scientists test to settle arguments.",
+            new LessonKey(LessonIdea.Debug, "Hunt bugs", "Real programmers hunt bugs.",
+                "We moved the peeling step before the banana went on the bread."),
+            new LessonKey(LessonIdea.Test, "Test it", "Scientists test to settle arguments.",
                 "We didn't just argue about potions and doors. We tested them, lots of times."),
-            new LessonKey("Ask clearly", "Tell an AI what you want, AND what you don't.",
-                "AI only knows what we tell it. Say exactly what you mean, and what you don't."),
+            new LessonKey(LessonIdea.Safety, "Ask clearly", "Tell an AI what you want, AND what you don't.",
+                "Go on green. Never drive through a busy crossing."),
         ];
         Reset();
     }
@@ -81,16 +81,19 @@ public sealed partial class TreasureViewModel : RoomViewModel
         foreach (var k in Keys) k.IsFound = false;
         IsOpen = false;
         Headline = "The treasure room!";
-        Detail = "The Golden Banana is locked inside. Three big ideas open the lock. Do you remember them?";
+        Detail = "Three big ideas unlock the Golden Banana. Can you remember them?";
         Hint = "Press Next to find the first key";
         OnPropertyChanged(nameof(KeysFound));
         OnPropertyChanged(nameof(ButtonText));
     }
 }
 
+public enum LessonIdea { Debug, Test, Safety }
+
 /// <summary>One of the three keys: a short label under the key, and the full idea once it's found.</summary>
-public sealed partial class LessonKey(string label, string lesson, string detail) : ObservableObject
+public sealed partial class LessonKey(LessonIdea idea, string label, string lesson, string detail) : ObservableObject
 {
+    public LessonIdea Idea { get; } = idea;
     public string Label { get; } = label;
     public string Lesson { get; } = lesson;
     public string Detail { get; } = detail;

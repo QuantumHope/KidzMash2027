@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using GorillasCave;
 using GorillasCave.Controls;
 using GorillasCave.Rooms;
@@ -25,7 +26,7 @@ var window = new MainWindow { DataContext = show, Width = 1280, Height = 720 };
 window.Show();
 
 int count = 0;
-void Shot(string name)
+void Shot(string name, int? number = null)
 {
     for (int i = 0; i < 3; i++)
     {
@@ -33,7 +34,7 @@ void Shot(string name)
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
     }
     var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("Nothing was rendered.");
-    var path = Path.Combine(output, $"{++count:00}-{name}.png");
+    var path = Path.Combine(output, $"{number ?? ++count:00}-{name}.png");
 #pragma warning disable CS0618 // The newer overload's options type isn't needed for a plain PNG.
     frame.Save(path);
 #pragma warning restore CS0618
@@ -44,6 +45,10 @@ T Room<T>(string id) where T : RoomViewModel
 {
     int index = show.Rooms.ToList().FindIndex(r => r.Id == id);
     show.JumpToRoom(index);
+    Dispatcher.UIThread.RunJobs();
+    // Capture the settled position even when several actions happen in the same frame.
+    foreach (var control in window.GetVisualDescendants().OfType<Avalonia.Controls.Control>())
+        if (control is PixelImage or Avalonia.Controls.Canvas) control.Transitions = null;
     return (T)show.Rooms[index];
 }
 
@@ -67,10 +72,10 @@ Shot("entrance-ready");
 
 var potions = Room<PotionsViewModel>("potions");
 Shot("potions");
-potions.DrinkCommand.Execute(potions.Bottles[0]);
+foreach (var chest in potions.Chests)
+    for (int i = 0; i < 8; i++) chest.Draw();
 Shot("potions-picked");
-potions.Advance();
-potions.Advance();
+foreach (var chest in potions.Chests) chest.Reveal();
 Shot("potions-tested");
 
 var liars = Room<LiarsViewModel>("liars");
@@ -82,19 +87,43 @@ liars.Advance();
 Shot("guardians-treasure");
 
 var machines = Room<MachinesViewModel>("machines");
-machines.Advance();
-machines.Advance();
+void ClickMachineButton(object command)
+{
+    var button = window.GetVisualDescendants().OfType<Avalonia.Controls.Button>()
+        .Single(b => b.Command == command);
+    var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+    window.MouseDown(center, Avalonia.Input.MouseButton.Left);
+    window.MouseUp(center, Avalonia.Input.MouseButton.Left);
+    Dispatcher.UIThread.RunJobs();
+}
+ClickMachineButton(machines.StepForwardCommand);
+if (!machines.Bench.Holding) throw new InvalidOperationException("Forward did not pick up bread.");
+ClickMachineButton(machines.StepBackCommand);
+if (machines.Position != 0) throw new InvalidOperationException("Back did not rewind.");
+while (machines.StepForwardCommand.CanExecute(null)) machines.Advance();
 Shot("machine-bug");
-machines.Advance();
-machines.Advance();
-machines.Advance();
-machines.Advance();
+// Drag the fourth block up one slot, just as the presenter would.
+var blocks = window.GetVisualDescendants().OfType<Avalonia.Controls.ItemsControl>().Single(c => c.Name == "Blocks");
+Point BlockCenter(int index)
+{
+    var row = blocks.ContainerFromIndex(index)!;
+    return row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), window)!.Value;
+}
+var peel = BlockCenter(3);
+var bananaBlock = BlockCenter(2);
+window.MouseDown(peel, Avalonia.Input.MouseButton.Left);
+window.MouseMove(bananaBlock);
+window.MouseUp(bananaBlock, Avalonia.Input.MouseButton.Left);
+if (!machines.IsFixed) throw new InvalidOperationException("Dragging the peel block failed.");
+while (machines.StepForwardCommand.CanExecute(null)) machines.Advance();
 Shot("machine-fixed");
 
 var doors = Room<DoorsViewModel>("doors");
 Shot("doors");
 doors.Advance();
+doors.Advance();
 Shot("doors-choice");
+doors.PickCommand.Execute(doors.Doors.Single(d => !d.IsOpen && !d.IsPicked));
 doors.Advance();
 doors.Advance();
 doors.Advance();
@@ -105,7 +134,6 @@ golem.Advance();
 Shot("golem-refuses");
 golem.Advance();
 golem.Advance();
-golem.Advance();
 Shot("golem-tricked");
 golem.Advance();
 Shot("golem-open");
@@ -113,14 +141,16 @@ Shot("golem-open");
 var morality = Room<MoralityViewModel>("morality");
 Shot("morality");
 morality.Advance();
+morality.Advance();
 Shot("morality-rule-1");
-morality.Advance();
-morality.Advance();
-Shot("morality-rule-2");
-morality.Advance();
-morality.Advance();
+for (int i = 0; i < 4; i++)
+{
+    morality.Advance(); // add a block
+    morality.Advance(); // start
+    morality.Advance(); // finish
+    if (i == 1) Shot("morality-rule-2");
+}
 Shot("morality-rule-3");
-
 var bigAsk = Room<BigAskViewModel>("bigask");
 bigAsk.Advance();
 Shot("big-ask-spiders");
@@ -130,6 +160,7 @@ Shot("treasure");
 treasure.Advance();
 Shot("treasure-key-1");
 treasure.Advance();
+Shot("treasure-key-2", 37);
 treasure.Advance();
 Shot("treasure-key-3");
 treasure.Advance();
@@ -150,7 +181,18 @@ show.GoToTitle();
 show.IsHelpOpen = true;
 Shot("presenter-keys");
 show.IsHelpOpen = false;
+doors = Room<DoorsViewModel>("doors");
+doors.Reset();
+while (doors.Advance())
+{
+    if (doors.IsChoosing) doors.PickCommand.Execute(doors.Doors[0]);
+}
+Shot("doors-explained", 35);
+liars = Room<LiarsViewModel>("liars");
+liars.Reset();
+liars.Advance();
+Shot("guardians-first-clue", 36);
+show.GoToTitle();
 show.ToggleSound();
 Shot("sound-off-note");
-
 window.Close();

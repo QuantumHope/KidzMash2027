@@ -2,78 +2,98 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GorillasCave.Audio;
+using GorillasCave.Rooms.Logic;
 using GorillasCave.Show;
 
 namespace GorillasCave.Rooms;
 
-/// <summary>
-/// Right and Wrong: a helper robot follows its rules exactly. Each time it does something not-okay,
-/// the room votes and we add a rule. Three versions, then the lesson.
-/// </summary>
+public record RuleBlock(DrivingRule Rule, string Text, string Color);
+
 public sealed partial class MoralityViewModel : RoomViewModel
 {
-    public static IReadOnlyList<(string Rule, string Outcome)> Versions { get; } =
+    private static readonly RuleBlock[] Blocks =
     [
-        ("Get the gorilla a banana as FAST as you can.",
-         "ZOOM! The robot grabbed the banana right out of a little bat's hands."),
-        ("Don't take things that belong to someone else.",
-         "The robot found a banana across the spider pit and ran over the wobbly bridge. It almost fell in!"),
-        ("Keep everyone safe, including yourself.",
-         "The robot wasn't sure what to do... so it asked the gorilla for help. Good robot!"),
+        new(DrivingRule.Red, "Red light → stop, wait for green", "#BE3954"),
+        new(DrivingRule.Stop, "STOP sign → full stop", "#AC521D"),
+        new(DrivingRule.Clear, "Crossing busy → wait until clear", "#087463"),
+        new(DrivingRule.Right, "Right on red → if allowed & clear", "#6550BC")
     ];
 
     public MoralityViewModel() => Reset();
-
-    public ObservableCollection<RuleLine> Rules { get; } = [];
-
-    [ObservableProperty] public partial int Version { get; set; }
-    [ObservableProperty] public partial bool HasRun { get; set; }
+    public ObservableCollection<RuleBlock> Available { get; } = [];
+    public ObservableCollection<RuleBlock> Rules { get; } = [];
+    [ObservableProperty] public partial CityDrive Drive { get; set; } = new(DrivingRule.None);
+    [ObservableProperty] public partial bool Running { get; set; }
+    [ObservableProperty] public partial bool CanVote { get; set; }
     [ObservableProperty] public partial string Prompt { get; set; } = "";
-    [ObservableProperty] public partial string? RobotSays { get; set; }
     [ObservableProperty] public partial int Okay { get; set; }
     [ObservableProperty] public partial int NotOkay { get; set; }
-    [ObservableProperty] public partial bool ShowMoral { get; set; }
+    private bool _showMoral;
 
-    public bool SceneBat => Version == 0;
-    public bool ScenePit => Version > 0;
-    public bool BatHasBanana => Version == 0 && !HasRun;
-    public bool RobotHasBanana => Version == 0 && HasRun;
-    public bool BananaAcrossPit => Version > 0;
-    public bool GorillaHelps => Version == 2 && HasRun;
-    public bool HasRobotSays => RobotSays is not null;
-
-    /// <summary>Where the robot stands: it starts on the left and moves toward the banana when it runs.</summary>
-    public double RobotX => !HasRun ? 660 : Version switch { 0 => 880, 1 => 900, _ => 760 };
-    public double RobotY => HasRun && Version == 1 ? 420 : 428;
-    public bool SceneBridge => Version == 1;
-    public bool SceneAsk => Version == 2;
-    public bool CanVote => HasRun && Version < Versions.Count - 1;
-    public bool CanRun => !HasRun;
-    public bool CanAddRule => HasRun && Version < Versions.Count - 1;
-    public string OkayText => $"OKAY  {Okay}";
-    public string NotOkayText => $"NOT OKAY  {NotOkay}";
-
-    partial void OnVersionChanged(int value) => Refresh();
-    partial void OnHasRunChanged(bool value) => Refresh();
-    partial void OnRobotSaysChanged(string? value) => OnPropertyChanged(nameof(HasRobotSays));
-    partial void OnOkayChanged(int value) => OnPropertyChanged(nameof(OkayText));
-    partial void OnNotOkayChanged(int value) => OnPropertyChanged(nameof(NotOkayText));
-
-    private void Refresh()
+    public void Toggle(RuleBlock block)
     {
-        foreach (var name in new[] { nameof(SceneBat), nameof(SceneBridge), nameof(SceneAsk), nameof(ScenePit), nameof(BatHasBanana), nameof(RobotHasBanana),
-                     nameof(BananaAcrossPit), nameof(GorillaHelps), nameof(RobotX), nameof(RobotY), nameof(CanVote), nameof(CanRun), nameof(CanAddRule) })
-            OnPropertyChanged(name);
+        if (Running) return;
+        if (Available.Remove(block)) Rules.Add(block);
+        else if (Rules.Remove(block)) Available.Add(block);
+        Prepare();
+        Play(Cue.Blip);
     }
+
+    private void Prepare()
+    {
+        Drive = new(Rules.Aggregate(DrivingRule.None, (flags, b) => flags | b.Rule));
+        CanVote = _showMoral = false;
+        Okay = NotOkay = 0;
+        Prompt = Rules.Count == 0 ? "Can our robot get to school without squashing a banana?"
+            : "Try the new rules. Watch both lights and the STOP sign!";
+        Hint = "Drag or tap a block to add or remove it";
+    }
+
+    [RelayCommand]
+    private void RunRobot()
+    {
+        if (Running) return;
+        Prepare();
+        Running = true;
+        Prompt = Drive.Message;
+        Hint = "Watch the crossings • Next skips to the result";
+        Play(Cue.Blip);
+    }
+
+    public void Tick()
+    {
+        if (!Running) return;
+        Drive.Step();
+        if (Prompt != Drive.Message)
+        {
+            Prompt = Drive.Message;
+            if (Drive.HitBanana) Play(Cue.Oops);
+        }
+        if (!Drive.Arrived) return;
+        Running = false;
+        CanVote = true;
+        int flat = Drive.Bananas.Count(b => b.Flat);
+        Prompt = Drive.RanRed ? $"Ran a red light! Bananas flattened: {flat}. What rule would help?"
+            : Drive.MissedStop ? $"Missed the STOP rule! Bananas flattened: {flat}."
+            : flat > 0 ? $"Squashed {flat}! How can we protect bananas in the road?"
+            : Drive.TurnedOnRed ? "Safe at school! We stopped, checked and turned on red."
+            : "Safe at school! Could we turn sooner at the second light?";
+        Hint = Available.Count > 0 ? "Vote, then edit the rules or press Next" : "Vote, then press Next for the big idea";
+        Play(Drive.Safe ? Cue.Cheer : Cue.Oops);
+    }
+
+    [RelayCommand] private void VoteOkay() => Okay++;
+    [RelayCommand] private void VoteNotOkay() => NotOkay++;
 
     public override bool Advance()
     {
-        if (!HasRun) RunRobot();
-        else if (Version < Versions.Count - 1) AddRule();
-        else if (!ShowMoral)
+        if (Running) { while (Running) Tick(); }
+        else if (!Drive.Arrived) RunRobot();
+        else if (Available.Count > 0) Toggle(Blocks.First(Available.Contains));
+        else if (!_showMoral)
         {
-            ShowMoral = true;
-            Prompt = "Machines don't know right from wrong. People have to explain it to them, very carefully.";
+            _showMoral = true;
+            Prompt = "Even when a turn is allowed, who needs to cross safely first?";
             Hint = "";
             Play(Cue.Idea);
         }
@@ -81,60 +101,12 @@ public sealed partial class MoralityViewModel : RoomViewModel
         return true;
     }
 
-    [RelayCommand]
-    private void RunRobot()
-    {
-        HasRun = true;
-        Prompt = Versions[Version].Outcome;
-        RobotSays = Version switch
-        {
-            0 => "MISSION COMPLETE.",
-            1 => "WOBBLE WOBBLE.",
-            _ => "Can you help me?",
-        };
-        Hint = Version < Versions.Count - 1 ? "Was that okay? Vote, then add a rule" : "Press Next for the big idea";
-        Play(Version < Versions.Count - 1 ? Cue.Oops : Cue.Cheer);
-    }
-
-    [RelayCommand]
-    private void VoteOkay() => Okay++;
-
-    [RelayCommand]
-    private void VoteNotOkay() => NotOkay++;
-
-    [RelayCommand]
-    private void AddRule()
-    {
-        if (Version >= Versions.Count - 1) return;
-        foreach (var r in Rules) r.IsNew = false;
-        Version++;
-        Rules.Add(new RuleLine(Rules.Count + 1, Versions[Version].Rule) { IsNew = true });
-        HasRun = false;
-        RobotSays = null;
-        Okay = NotOkay = 0;
-        Prompt = "New rule added. Let's try again!";
-        Play(Cue.Blip);
-        Hint = "Click Run the robot";
-    }
-
     public override void Reset()
     {
+        Running = false;
         Rules.Clear();
-        Rules.Add(new RuleLine(1, Versions[0].Rule) { IsNew = true });
-        Version = 0;
-        HasRun = false;
-        ShowMoral = false;
-        RobotSays = null;
-        Okay = NotOkay = 0;
-        Prompt = "This robot follows its rules EXACTLY. Here's its rule:";
-        Hint = "Click Run the robot";
-        Refresh();
+        Available.Clear();
+        foreach (var block in Blocks) Available.Add(block);
+        Prepare();
     }
-}
-
-public sealed partial class RuleLine(int number, string text) : ObservableObject
-{
-    public string Text { get; } = $"{number}. {text}";
-
-    [ObservableProperty] public partial bool IsNew { get; set; }
 }

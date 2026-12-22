@@ -4,62 +4,61 @@
              xmlns:r="using:GorillasCave.Rooms"
              x:Class="GorillasCave.Rooms.MoralityView"
              x:DataType="r:MoralityViewModel">
-  <Panel>
-    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1040" Padding="28,12">
-      <TextBlock Classes="prompt" Text="{Binding Prompt}" />
-    </c:Parchment>
-
-    <Canvas>
-      <c:Parchment Canvas.Left="60" Canvas.Top="228" Width="560" Padding="24,16">
-        <StackPanel Spacing="10">
-          <c:BlockText Text="ROBOT RULES" PixelSize="4" />
-          <ItemsControl ItemsSource="{Binding Rules}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="r:RuleLine">
-                <Border Padding="8,4" Background="{Binding IsNew, Converter={x:Static r:RoomConverters.NewLineBrush}}">
-                  <TextBlock Text="{Binding Text}" FontSize="23" />
-                </Border>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <Button Classes="px" Content="Run the robot" Command="{Binding RunRobotCommand}" IsVisible="{Binding CanRun}" HorizontalAlignment="Left" />
-          <StackPanel Spacing="8" IsVisible="{Binding CanVote}">
-            <TextBlock Text="Was that okay?" />
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <Button Classes="px parch" Content="{Binding OkayText}" Command="{Binding VoteOkayCommand}" />
-              <Button Classes="px parch" Content="{Binding NotOkayText}" Command="{Binding VoteNotOkayCommand}" />
-              <Button Classes="px stone" Content="Add a rule" Command="{Binding AddRuleCommand}" />
-            </StackPanel>
-          </StackPanel>
-        </StackPanel>
-      </c:Parchment>
-
-      <!-- The spider pit and its wobbly bridge (rules 2 and 3). -->
-      <Panel IsVisible="{Binding ScenePit}">
-        <Border Canvas.Left="0" Background="#120C10" Width="260" Height="64" Margin="830,560,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
-        <c:PixelImage Sprite="spider" Scale="4" Margin="860,584,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
-        <c:PixelImage Sprite="spider" Scale="4" Margin="960,596,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
-        <c:PixelImage Sprite="spider" Scale="4" Margin="1030,580,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
-        <Border Background="#7A4E2A" BorderBrush="#2B1D12" BorderThickness="0,4" Width="260" Height="16" Margin="830,552,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+  <UserControl.Resources>
+    <DataTemplate x:Key="Block" x:DataType="r:RuleBlock">
+      <Panel Height="42" Cursor="Hand" Background="Transparent">
+        <Path Fill="{Binding Color}" Stroke="#11203B" StrokeThickness="2"
+              Data="M8,0 H26 L34,6 H64 L72,0 H366 Q374,0 374,8 V34 Q374,42 366,42 H72 L64,48 H34 L26,42 H8 Q0,42 0,34 V8 Q0,0 8,0 Z"/>
+        <TextBlock Classes="code" Text="{Binding Text}" Margin="14,0,0,0"/>
+        <TextBlock Classes="code" Text="≡" HorizontalAlignment="Right" Margin="0,0,14,0"/>
       </Panel>
-
-      <!-- Rule 1: a little bat with its lunch. -->
-      <c:PixelImage Sprite="bat" Scale="5" Canvas.Left="1040" Canvas.Top="420" IsVisible="{Binding SceneBat}" />
-      <c:PixelImage Sprite="banana" Scale="4" Canvas.Left="1050" Canvas.Top="468" IsVisible="{Binding BatHasBanana}" />
-      <c:PixelImage Sprite="banana" Scale="4" Canvas.Left="1110" Canvas.Top="524" IsVisible="{Binding BananaAcrossPit}" />
-
-      <c:PixelImage Sprite="gorilla_a" Scale="3" FlipX="True" Canvas.Left="900" Canvas.Top="456" IsVisible="{Binding GorillaHelps}" />
-
-      <Border Background="#59000000" Width="110" Height="8" Canvas.Left="{Binding RobotX}" Canvas.Top="556" />
-      <c:PixelImage Sprite="robot" Scale="6" Canvas.Left="{Binding RobotX}" Canvas.Top="{Binding RobotY}" />
-      <c:PixelImage Sprite="banana" Scale="3" Canvas.Left="{Binding RobotX}" Canvas.Top="470" Margin="80,0,0,0" IsVisible="{Binding RobotHasBanana}" />
-
-      <c:Parchment Canvas.Left="680" Canvas.Top="320" Padding="16,8" IsVisible="{Binding HasRobotSays}">
-        <TextBlock Text="{Binding RobotSays}" FontSize="22" />
-      </c:Parchment>
-    </Canvas>
-  </Panel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="TextBlock.code">
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="20"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+  </UserControl.Styles>
+  <Canvas>
+    <c:Parchment Canvas.Left="88" Canvas.Top="93" Width="1104" Padding="14,8">
+      <TextBlock Classes="prompt" Text="{Binding Prompt}" FontSize="26"/>
+    </c:Parchment>
+    <r:CityMap Canvas.Left="452" Canvas.Top="166" Width="784" Height="450" ClipToBounds="True"/>
+    <Border Canvas.Left="40" Canvas.Top="166" Width="404" Height="450" Background="#19243B"
+            BorderBrush="#536589" BorderThickness="3" CornerRadius="14" Padding="12,8">
+      <Grid RowDefinitions="*,Auto">
+        <Grid Name="Editor" RowDefinitions="Auto,*" RowSpacing="14" PointerPressed="Pick" PointerMoved="Drag"
+              PointerReleased="Drop" PointerCaptureLost="Cancel">
+          <StackPanel Name="Tray" Background="Transparent" Spacing="5">
+            <TextBlock Classes="code" Text="Rule blocks" Foreground="#BDD6FF"/>
+            <ItemsControl ItemsSource="{Binding Available}" ItemTemplate="{StaticResource Block}"/>
+          </StackPanel>
+          <Border Grid.Row="1" Name="ProgramArea" Background="#304160" CornerRadius="9">
+            <StackPanel>
+              <Border Background="#2766BB" CornerRadius="10,10,0,0" Padding="14,8">
+                <TextBlock Classes="code" Text="▶  Drive to school"/>
+              </Border>
+              <ItemsControl ItemsSource="{Binding Rules}" ItemTemplate="{StaticResource Block}"/>
+              <TextBlock Classes="code" Foreground="#BDD6FF" Text="Drop a rule here" Margin="14,10" IsVisible="{Binding !Rules.Count}"/>
+            </StackPanel>
+          </Border>
+          <Canvas Grid.RowSpan="2" IsHitTestVisible="False">
+            <ContentControl Name="Ghost" Width="374" ContentTemplate="{StaticResource Block}" Opacity="0.85" IsVisible="False"/>
+          </Canvas>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,8,0,0">
+          <Button Classes="px" Padding="12,2" Content="Run robot" Command="{Binding RunRobotCommand}" IsEnabled="{Binding !Running}"/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="5" IsVisible="{Binding CanVote}">
+            <TextBlock Classes="code" Text="OK?"/>
+            <Button Classes="px parch" Padding="9,2" Content="{Binding Okay, StringFormat='✓ {0}'}" Command="{Binding VoteOkayCommand}"/>
+            <Button Classes="px parch" Padding="9,2" Content="{Binding NotOkay, StringFormat='✗ {0}'}" Command="{Binding VoteNotOkayCommand}"/>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </Canvas>
 </UserControl>

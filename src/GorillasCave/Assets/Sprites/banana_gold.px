@@ -1,0 +1,21 @@
+# banana_gold
+palette:
+s #FFF9BC
+g #FFB317
+y #FFE229
+o #C9701C
+b #854425
+pixels:
+...s.........bb.
+..sss.......bgb.
+...s........oy..
+.......s....gyg.
+...........gyyg.
+..........gsyyg.
+.........gsyyyg.
+.bb....ggsyyyyg.
+.boggsssyyyyygo.
+..oyyyyyyyyggo..
+...oggyyygggo..s
+....ooggggoo..ss
+......oooo.....s

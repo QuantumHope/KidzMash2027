@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GorillasCave.Rooms.Logic;
@@ -8,76 +7,58 @@ using GorillasCave.Show;
 
 namespace GorillasCave.Rooms;
 
-/// <summary>
-/// Broken Machine: a sandwich robot runs a four-step program with one step in the wrong place.
-/// Run it, laugh at the result, find the bug, move the step, run it again.
-/// </summary>
 public sealed partial class MachinesViewModel : RoomViewModel
 {
-    private DispatcherTimer? _timer;
-    private int _runStep;
+    private readonly List<Workbench> _frames = [];
     private IReadOnlyList<string> _log = [];
-    private SandwichResult _pendingResult;
+    private SandwichResult _result;
+    private bool _gaveHint;
 
     public MachinesViewModel() => Reset();
 
     public ObservableCollection<ProgramLine> Lines { get; } = [];
-
+    public bool IsFixed => _result == SandwichResult.Perfect;
+    [ObservableProperty] public partial Workbench Bench { get; set; } = new();
     [ObservableProperty] public partial string Prompt { get; set; } = "";
     [ObservableProperty] public partial string MachineSays { get; set; } = "";
     [ObservableProperty] public partial string? OutputSprite { get; set; }
-    [ObservableProperty] public partial bool IsRunning { get; set; }
-    [ObservableProperty] public partial int Runs { get; set; }
-    [ObservableProperty] public partial bool IsFixed { get; set; }
     [ObservableProperty] public partial bool ShowMoral { get; set; }
 
+    public string Progress => $"{Position} / {Lines.Count}";
+
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(MoveUpCommand))]
-    [NotifyCanExecuteChangedFor(nameof(MoveDownCommand))]
+    [NotifyPropertyChangedFor(nameof(Progress))]
+    [NotifyCanExecuteChangedFor(nameof(StepBackCommand), nameof(StepForwardCommand), nameof(RestartCommand))]
+    public partial int Position { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(MoveUpCommand), nameof(MoveDownCommand))]
     public partial ProgramLine? Selected { get; set; }
-
-    public bool HasOutput => OutputSprite is not null;
-
-    partial void OnOutputSpriteChanged(string? value) => OnPropertyChanged(nameof(HasOutput));
 
     public override bool Advance()
     {
-        if (IsRunning)
+        if (CanForward()) StepForward();
+        else if (!IsFixed && !_gaveHint)
         {
-            FinishRun();
-            return true;
+            _gaveHint = true;
+            if (_result == SandwichResult.PeelInside)
+            {
+                Select(Lines.First(l => l.Step == SandwichStep.PeelBanana));
+                Prompt = "Peel both bananas BEFORE putting the first one on the bread.";
+            }
+            else Prompt = "Let's try a working program. Watch the order of the blocks.";
+            Hint = "Drag a block or press Next for the fix";
         }
-        if (Runs == 0)
-        {
-            Run();
-            return true;
-        }
-        if (!IsFixed && Selected?.Step != SandwichStep.PeelBanana)
-        {
-            Select(Lines.First(l => l.Step == SandwichStep.PeelBanana));
-            Prompt = "Here's the bug! We peel the banana AFTER it's in the sandwich.";
-            return true;
-        }
-        if (!IsFixed)
-        {
-            if (CanMoveUp()) MoveUp();
-            else UseFixedProgram();
-            return true;
-        }
-        if (OutputSprite != "sandwich")
-        {
-            Run();
-            return true;
-        }
-        if (!ShowMoral)
+        else if (!IsFixed) Load(SandwichMachine.FixedProgram);
+        else if (!ShowMoral)
         {
             ShowMoral = true;
-            Prompt = "That's debugging! The machine did exactly what we said. We found the step in the wrong place and fixed it.";
+            Prompt = "That's debugging! We fixed the order of the instructions.";
             Hint = "";
             Play(Cue.Idea);
-            return true;
         }
-        return false;
+        else return false;
+        return true;
     }
 
     [RelayCommand]
@@ -85,131 +66,101 @@ public sealed partial class MachinesViewModel : RoomViewModel
     {
         foreach (var l in Lines) l.IsSelected = l == line;
         Selected = line;
-        Hint = "Move the step up or down, then Run";
     }
 
     [RelayCommand(CanExecute = nameof(CanMoveUp))]
-    private void MoveUp() => Move(-1);
+    private void MoveUp() => MoveTo(Selected!, Lines.IndexOf(Selected!) - 1);
 
     [RelayCommand(CanExecute = nameof(CanMoveDown))]
-    private void MoveDown() => Move(1);
+    private void MoveDown() => MoveTo(Selected!, Lines.IndexOf(Selected!) + 1);
 
     private bool CanMoveUp() => Selected is not null && Lines.IndexOf(Selected) > 0;
     private bool CanMoveDown() => Selected is not null && Lines.IndexOf(Selected) < Lines.Count - 1;
 
-    private void Move(int delta)
+    public void MoveTo(ProgramLine line, int to)
     {
-        if (Selected is null || IsRunning) return;
-        int from = Lines.IndexOf(Selected);
-        int to = from + delta;
-        if (to < 0 || to >= Lines.Count) return;
+        int from = Lines.IndexOf(line);
+        if (from < 0 || from == to || to < 0 || to >= Lines.Count) return;
         Lines.Move(from, to);
-        Renumber();
-        UpdateIsFixed();
-        OutputSprite = null;
-        MachineSays = "Program changed. Ready to run!";
-        Prompt = IsFixed ? "Looks better. Let's run it again!" : "Hmm, is that the right order? Run it and see.";
-        MoveUpCommand.NotifyCanExecuteChanged();
-        MoveDownCommand.NotifyCanExecuteChanged();
+        Select(line);
+        Prepare();
     }
 
-    [RelayCommand]
-    private void Run()
+    private bool CanBack() => Position > 0;
+    private bool CanForward() => Position < Lines.Count;
+
+    [RelayCommand(CanExecute = nameof(CanBack))]
+    private void StepBack() => Seek(Position - 1);
+
+    [RelayCommand(CanExecute = nameof(CanBack))]
+    private void Restart() => Seek(0);
+
+    [RelayCommand(CanExecute = nameof(CanForward))]
+    private void StepForward()
     {
-        if (IsRunning) return;
-        var (result, log) = SandwichMachine.Run(Lines.Select(l => l.Step));
-        _log = log;
-        _pendingResult = result;
-        _runStep = 0;
-        OutputSprite = null;
-        IsRunning = true;
-        Prompt = "Running the program...";
-        Hint = "";
-        _timer?.Stop();
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(750) };
-        _timer.Tick += (_, _) => StepRun();
-        StepRun();
-        _timer.Start();
+        if (!CanForward()) return;
+        Seek(Position + 1);
+        Play(CanForward() ? Cue.Blip : IsFixed ? Cue.Cheer : Cue.Oops);
     }
 
-    private void StepRun()
+    private void Seek(int position)
     {
-        if (_runStep >= Lines.Count)
-        {
-            FinishRun();
-            return;
-        }
-        foreach (var l in Lines) l.IsRunning = false;
-        Lines[_runStep].IsRunning = true;
-        MachineSays = _log[_runStep];
-        _runStep++;
-        Play(Cue.Blip);
-    }
-
-    private void FinishRun()
-    {
-        _timer?.Stop();
-        foreach (var l in Lines) l.IsRunning = false;
-        IsRunning = false;
-        Runs++;
-        MachineSays = _log.Count > 0 ? _log[^1] : "";
-        OutputSprite = _pendingResult switch
+        if (position < 0 || position > Lines.Count) return;
+        Position = position;
+        _gaveHint = ShowMoral = false;
+        foreach (var line in Lines) line.IsRunning = line.Number == position;
+        Bench = position == 0 ? new() : _frames[position - 1];
+        MachineSays = position == 0 ? "BEEP. Ready to build a double-decker!" : _log[position - 1];
+        OutputSprite = CanForward() ? null : _result switch
         {
             SandwichResult.Perfect => "sandwich",
             SandwichResult.PeelInside => "sandwich_yuck",
-            SandwichResult.BananaOnFloor => "banana_peeled",
-            _ => "bread",
+            _ => null
         };
-        Prompt = SandwichMachine.Explain(_pendingResult) + (_pendingResult == SandwichResult.Perfect ? "" : " Which step is in the wrong place?");
-        Hint = _pendingResult == SandwichResult.Perfect ? "Press Next for the big idea" : "Click a step to pick it";
-        Play(_pendingResult == SandwichResult.Perfect ? Cue.Cheer : Cue.Oops);
+        Prompt = CanForward() ? "What will the robot do next? Follow the blocks in order." : SandwichMachine.Explain(_result);
+        Hint = CanForward() ? "Drag blocks to reorder • Forward runs one block"
+            : IsFixed ? "Press Next for the big idea" : "Drag a block to fix the program";
     }
 
-    public override void Reset()
+    public override void Reset() => Load(SandwichMachine.BuggyProgram);
+
+    private void Load(IEnumerable<SandwichStep> steps)
     {
-        _timer?.Stop();
-        Lines.Clear();
-        foreach (var step in SandwichMachine.BuggyProgram) Lines.Add(new ProgramLine(step));
-        Renumber();
         Selected = null;
-        IsRunning = false;
-        IsFixed = false;
-        ShowMoral = false;
-        Runs = 0;
-        OutputSprite = null;
-        MachineSays = "BEEP. I make banana sandwiches!";
-        Prompt = "This robot follows its program exactly. Let's run it!";
-        Hint = "Click Run";
+        Lines.Clear();
+        foreach (var step in steps) Lines.Add(new ProgramLine(step));
+        Prepare();
     }
 
-    /// <summary>Any order that makes a perfect sandwich counts as fixed, not just the one in the answer key.</summary>
-    private void UpdateIsFixed() =>
-        IsFixed = SandwichMachine.Run(Lines.Select(l => l.Step)).Result == SandwichResult.Perfect;
-
-    /// <summary>The presenter's way out when the steps have been shuffled somewhere Next can't fix one move at a time.</summary>
-    private void UseFixedProgram()
-    {
-        Lines.Clear();
-        foreach (var step in SandwichMachine.FixedProgram) Lines.Add(new ProgramLine(step));
-        Renumber();
-        Selected = null;
-        IsFixed = true;
-        OutputSprite = null;
-        MachineSays = "Program changed. Ready to run!";
-        Prompt = "Let's put every step in a good order and run it again!";
-    }
-
-    private void Renumber()
+    private void Prepare()
     {
         for (int i = 0; i < Lines.Count; i++) Lines[i].Number = i + 1;
+        _frames.Clear();
+        (_result, _log) = SandwichMachine.Run(Lines.Select(l => l.Step), _frames);
+        OnPropertyChanged(nameof(IsFixed));
+        Seek(0);
+        MoveUpCommand.NotifyCanExecuteChanged();
+        MoveDownCommand.NotifyCanExecuteChanged();
     }
 }
 
 public sealed partial class ProgramLine(SandwichStep step) : ObservableObject
 {
     public SandwichStep Step { get; } = step;
+    public string Icon => Step switch
+    {
+        SandwichStep.PutBananaOnBread => "banana",
+        SandwichStep.PeelBanana => "banana_peeled",
+        _ => "bread"
+    };
+    public string Color => Step switch
+    {
+        SandwichStep.GetBread => "#2466C3",
+        SandwichStep.DropBread => "#6947BB",
+        SandwichStep.PeelBanana => "#B34A09",
+        _ => "#087666"
+    };
     public string Text { get; } = SandwichMachine.Describe(step);
-
     [ObservableProperty] public partial int Number { get; set; }
     [ObservableProperty] public partial bool IsSelected { get; set; }
     [ObservableProperty] public partial bool IsRunning { get; set; }

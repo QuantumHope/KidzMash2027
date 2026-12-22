@@ -57,6 +57,25 @@ public class DungeonBackdrop : Control
             _bitmap = null;
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        AnimationClock.Subscribe(Twinkle);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        AnimationClock.Unsubscribe(Twinkle);
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void Twinkle(int frame)
+    {
+        if (Stalactites && frame % 2 == 0) InvalidateVisual();
+    }
+
+    private static readonly IBrush Glow = Brush.Parse("#38FCE875");
+
     public override void Render(DrawingContext context)
     {
         _bitmap ??= CaveTiles.Build((int)WorldWidth, 720, (int)FloorTop, Stalactites, Deep, Seed).ToBitmap();
@@ -66,5 +85,15 @@ public class DungeonBackdrop : Control
         double offset = Math.Round(ScrollX / cell) * cell;
         context.DrawImage(_bitmap, new Rect(0, 0, size.Width, size.Height),
             new Rect(-offset, 0, size.Width * cell, size.Height * cell));
+        if (!Stalactites) return;
+        for (int i = 0; i < 24; i++)
+        {
+            double t = AnimationClock.Frame * 0.14 + i * 13 + Seed;
+            double x = (i * 347 + Seed * 73) % WorldWidth - offset + 14 * Math.Sin(t);
+            double y = 65 + i * 113 % 445 + 18 * Math.Cos(t * 0.6);
+            if (Math.Sin(t * 1.4) < 0) continue;
+            context.FillRectangle(Glow, new Rect(x - 4, y - 4, 12, 12));
+            context.FillRectangle(Brushes.Khaki, new Rect(x, y, 4, 4));
+        }
     }
 }

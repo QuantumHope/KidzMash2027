@@ -30,20 +30,18 @@ public class ShowSoundTests
     }
 
     [Fact]
-    public void A_safe_potion_cheers_and_a_risky_one_groans()
+    public void Potion_reaction_matches_the_drawn_color()
     {
         var (show, sound) = ShowWith("potions");
         var room = (PotionsViewModel)show.Rooms[0];
         var stage = show.Stage(0);
 
-        room.DrinkCommand.Execute(room.Bottles.First(b => b.IsSafest));
-        Assert.Equal(Cue.Cheer, sound.Played[^1]);
-        Assert.Equal(GorillaMood.Cheer, stage.Mood);
-
-        room.DrinkCommand.Execute(room.Bottles.First(b => !b.IsSafest));
-        Assert.Equal(Cue.Oops, sound.Played[^1]);
-        Assert.Equal(GorillaMood.Oops, stage.Mood);
-        Assert.Equal(2, stage.MoodStamp);
+        var chest = room.Chests[0];
+        chest.Draw();
+        bool blue = chest.LastColor == PotionsViewModel.Blue;
+        Assert.Equal(blue ? Cue.Cheer : Cue.Oops, sound.Played[^1]);
+        Assert.Equal(blue ? GorillaMood.Cheer : GorillaMood.Oops, stage.Mood);
+        Assert.Equal(1, stage.MoodStamp);
     }
 
     [Fact]
@@ -53,7 +51,11 @@ public class ShowSoundTests
         {
             var (show, sound) = ShowWith(id);
             var room = show.Rooms[0];
-            while (room.Advance()) { }
+            while (room.Advance())
+            {
+                if (room is DoorsViewModel { IsChoosing: true } doors)
+                    doors.PickCommand.Execute(doors.Doors[0]);
+            }
 
             Assert.Contains(Cue.Idea, sound.Played);
         }
@@ -106,7 +108,7 @@ public class ShowSoundTests
         show.OpenMap();
         sound.Played.Clear();
 
-        room.DrinkCommand.Execute(room.Bottles.First(b => b.IsSafest));
+        room.Chests[0].Draw();
 
         Assert.Empty(sound.Played);
         Assert.Equal(GorillaMood.Idle, show.Stage(0).Mood);
@@ -117,8 +119,8 @@ public class ShowSoundTests
     {
         var (show, _) = ShowWith("potions", "liars");
         var room = (PotionsViewModel)show.Rooms[0];
-        room.DrinkCommand.Execute(room.Bottles.First(b => b.IsSafest));
-        Assert.Equal(GorillaMood.Cheer, show.Stage(0).Mood);
+        room.Chests[0].Draw();
+        Assert.NotEqual(GorillaMood.Idle, show.Stage(0).Mood);
 
         show.JumpToRoom(1);
         show.JumpToRoom(0);
@@ -346,6 +348,7 @@ public class EntranceAndTreasureTests
         Assert.Equal(
             ["Real programmers hunt bugs.", "Scientists test to settle arguments.", "Tell an AI what you want, AND what you don't."],
             room.Keys.Select(k => k.Lesson));
+        Assert.Equal([LessonIdea.Debug, LessonIdea.Test, LessonIdea.Safety], room.Keys.Select(k => k.Idea));
     }
 
     [Fact]

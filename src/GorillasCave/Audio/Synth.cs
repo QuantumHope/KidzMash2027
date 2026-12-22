@@ -16,6 +16,7 @@ public static class Synth
         var random = new Random(seed);
         return cue switch
         {
+            Cue.Laugh => Laugh(),
             Cue.Step => Step(random),
             Cue.Crackle => Crackle(random),
             Cue.Cheer => Notes([(72, 0.07), (76, 0.07), (79, 0.07), (84, 0.22)], 0.32f),
@@ -34,6 +35,24 @@ public static class Synth
 
     /// <summary>A square wave softened a little so it doesn't buzz on big speakers.</summary>
     private static double Square(double phase) => Math.Tanh(4 * Math.Sin(2 * Math.PI * phase)) * 0.8;
+
+    private static float[] Laugh()
+    {
+        // Three voiced bursts in time with the bounces.
+        var samples = Buffer(0.72);
+        double phase = 0;
+        int beat = (int)(SampleRate * 0.24);
+        for (int i = 0; i < samples.Length; i++)
+        {
+            double t = (i % beat) / (double)beat;
+            if (t >= 0.8) continue;
+            double pitch = 185 - 15 * (i / beat) + 55 * Math.Sin(2 * Math.PI * t);
+            phase += 2 * Math.PI * pitch / SampleRate;
+            double voice = Math.Sin(phase) + 0.6 * Math.Sin(3 * phase) + 0.4 * Math.Sin(5 * phase);
+            samples[i] = (float)(0.24 * voice * Math.Sin(Math.PI * t / 0.8));
+        }
+        return samples;
+    }
 
     private static float[] Step(Random random)
     {

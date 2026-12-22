@@ -9,7 +9,7 @@ using GorillasCave.Show;
 namespace GorillasCave.Rooms;
 
 /// <summary>
-/// Three Doors (the Monty Hall puzzle). Pick a door, the gorilla opens a door with a bat, then the room
+/// Three Doors (the Monty Hall puzzle). Pick a door, the gorilla opens a door with a rotten banana, then the room
 /// votes: stay or switch? After the reveal, play 100 quick rounds to show that switching wins about 2 in 3.
 /// </summary>
 public sealed partial class DoorsViewModel : RoomViewModel
@@ -18,6 +18,14 @@ public sealed partial class DoorsViewModel : RoomViewModel
     private readonly Random _random;
     private MontyHallGame _game;
     private DispatcherTimer? _timer;
+    private IEnumerator<int>? _animation;
+    private bool _skipping;
+
+    [ObservableProperty] public partial double HostX { get; set; }
+    [ObservableProperty] public partial double HostY { get; set; }
+    [ObservableProperty] public partial bool FacingLeft { get; set; }
+    [ObservableProperty] public partial bool Laughing { get; set; }
+    [ObservableProperty] public partial string HostSprite { get; set; } = "gorilla_a";
     private IReadOnlyList<(bool StayWon, bool SwitchWon)> _rounds = [];
 
     public DoorsViewModel() : this(new Random()) { }
@@ -44,9 +52,10 @@ public sealed partial class DoorsViewModel : RoomViewModel
     [ObservableProperty] public partial string StayText { get; set; } = "";
     [ObservableProperty] public partial string SwitchText { get; set; } = "";
 
-    public bool ShowTally => IsSimulating || HasSimulated;
-    public bool ShowDoors => !ShowTally;
-    public bool CanSimulate => IsRevealed && !ShowTally;
+    partial void OnShowMoralChanged(bool value) => NotifyTally();
+    public bool ShowTally => IsSimulating || (HasSimulated && !ShowMoral);
+    public bool ShowDoors => !ShowTally && !ShowMoral;
+    public bool CanSimulate => IsRevealed && !HasSimulated && !IsSimulating;
     public double StayBar => StayWins * 5;
     public double SwitchBar => SwitchWins * 5;
 
@@ -66,15 +75,21 @@ public sealed partial class DoorsViewModel : RoomViewModel
 
     public override bool Advance()
     {
-        if (IsSimulating) FinishSimulation();
+        if (_animation != null)
+        {
+            _skipping = true;
+            while (_animation != null) TickAnimation();
+            _skipping = false;
+        }
+        else if (IsSimulating) FinishSimulation();
         else if (_game.Picked is null) Pick(Doors[0]);
-        else if (IsChoosing) Stay();
+        else if (IsChoosing) return true; // Only a door click can cast the final vote.
         else if (!HasSimulated) Simulate();
         else if (!ShowMoral)
         {
             ShowMoral = true;
-            Prompt = "Switching wins about 2 times out of 3! The gorilla's empty door was a clue.";
-            Hint = "";
+            Prompt = "Two doors left. A 1 in 2 chance? No! The gorilla always reveals a rotten banana, never the golden one.";
+            Hint = "Every time your first pick is rotten, switching wins!";
             Play(Cue.Idea);
         }
         else return false;
@@ -84,36 +99,108 @@ public sealed partial class DoorsViewModel : RoomViewModel
     [RelayCommand]
     private void Pick(DoorSlot door)
     {
-        if (_game.Picked is not null) return;
-        int opened = _game.Pick(door.Number);
-        door.IsPicked = true;
-        Doors[opened].Open("bat");
-        Play(Cue.Rumble);
-        IsChoosing = true;
-        Prompt = $"You picked door {door.Number + 1}. The gorilla opens door {opened + 1}: a bat! Stay with {door.Number + 1}, or switch to {_game.SwitchDoor + 1}?";
-        Hint = "Vote, then click Stay or Switch";
+        if (_animation != null || door.IsOpen || IsRevealed) return;
+        if (_game.Picked is null)
+        {
+            int opened = _game.Pick(door.Number);
+            door.IsPicked = true;
+            Prompt = $"You picked door {door.Label}. The gorilla knows where the golden banana is!";
+            Animate(FirstReveal(Doors[opened]));
+        }
+        else if (IsChoosing)
+        {
+            IsChoosing = false;
+            foreach (var d in Doors) d.IsPicked = d == door;
+            Prompt = $"Let's see what's behind door {door.Label}!";
+            Animate(FinalReveal(door));
+        }
     }
 
-    [RelayCommand]
-    private void Stay() => Finish(false);
-
-    [RelayCommand]
-    private void Switch() => Finish(true);
-
-    private void Finish(bool switchDoors)
+    private void Animate(IEnumerable<int> frames)
     {
-        if (!IsChoosing) return;
-        var (door, won) = _game.Finish(switchDoors);
-        foreach (var d in Doors) d.IsPicked = d.Number == door;
-        foreach (var d in Doors.Where(d => !d.IsOpen))
-            d.Open(d.Number == _game.PrizeDoor ? "chest" : "bat");
-        IsChoosing = false;
+        Hint = "";
+        _animation = frames.GetEnumerator();
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+        _timer.Tick += (_, _) => TickAnimation();
+        _timer.Start();
+    }
+
+    internal void TickAnimation()
+    {
+        if (_animation == null || _animation.MoveNext()) return;
+        _timer?.Stop();
+        _animation.Dispose();
+        _animation = null;
+    }
+
+    private IEnumerable<int> FirstReveal(DoorSlot door)
+    {
+        foreach (var frame in Visit(door)) yield return frame;
+        IsChoosing = true;
+        Prompt = $"Rotten banana! Click door {_game.Picked + 1} to stay or door {_game.SwitchDoor + 1} to switch.";
+        Hint = "The gorilla always shows a rotten banana. The gold stays hidden!";
+    }
+
+    private IEnumerable<int> FinalReveal(DoorSlot choice)
+    {
+        bool switched = choice.Number != _game.Picked;
+        var (door, won) = _game.Finish(switched);
+        foreach (var frame in Visit(choice)) yield return frame;
+        Prompt = won ? "You found the golden banana!" : "A rotten banana! Where's the golden one?";
+        foreach (var frame in Visit(Doors.Single(d => !d.IsOpen))) yield return frame;
         IsRevealed = true;
         Prompt = won
-            ? $"Door {door + 1}: the golden banana! {(switchDoors ? "Switching" : "Staying")} worked this time."
-            : $"Door {door + 1}: just a bat! The banana was behind door {_game.PrizeDoor + 1}.";
+            ? $"Door {door + 1} hid the golden banana! {(switched ? "Switching" : "Staying")} worked this time."
+            : $"Door {door + 1} hid a rotten banana! The golden one was behind door {_game.PrizeDoor + 1}.";
         Hint = "Was that luck? Play 100 rounds to find out";
         Play(won ? Cue.Cheer : Cue.Oops);
+    }
+
+    private IEnumerable<int> Visit(DoorSlot door)
+    {
+        // The 144-pixel host stands in the gap to the left of each 140-pixel door.
+        double target = 140 + door.Number * 290;
+        FacingLeft = target < HostX;
+        for (int i = 0; HostX != target; i++)
+        {
+            HostX += Math.Clamp(target - HostX, -16, 16);
+            HostSprite = i / 4 % 2 == 0 ? "gorilla_b" : "gorilla_a";
+            HostY = 455 - i % 4 * (4 - i % 4);
+            if (!_skipping && i % 8 == 0) Play(Cue.Step);
+            yield return i;
+        }
+
+        FacingLeft = false;
+        HostSprite = "gorilla_a";
+        HostY = 455;
+        if (!_skipping) Play(Cue.Rumble);
+        bool rotten = door.Number != _game.PrizeDoor;
+        door.Behind = rotten ? "banana_rotten" : "banana_gold";
+        for (int i = 1; i <= 10; i++)
+        {
+            door.PanelScale = 1 - i / 10.0;
+            HostX = target + 18 * Math.Sin(Math.PI * i / 10);
+            yield return i;
+        }
+        door.IsOpen = true;
+        if (rotten)
+        {
+            Laughing = true;
+            if (!_skipping) Play(Cue.Laugh);
+            for (int i = 0; i < 24; i++)
+            {
+                HostSprite = i % 8 < 6 ? "gorilla_laugh" : "gorilla_a";
+                HostY = 455 - 16 * Math.Abs(Math.Sin(Math.PI * i / 8));
+                yield return i;
+            }
+            Laughing = false;
+            HostSprite = "gorilla_a";
+            HostY = 455;
+        }
+        else
+        {
+            for (int i = 0; i < 12; i++) yield return i;
+        }
     }
 
     [RelayCommand]
@@ -165,9 +252,18 @@ public sealed partial class DoorsViewModel : RoomViewModel
         SwitchText = $"Switch: {SwitchWins}";
     }
 
+    [RelayCommand]
+    private void Retry() => Reset();
+
     public override void Reset()
     {
         _timer?.Stop();
+        _animation?.Dispose();
+        _animation = null;
+        HostX = 48;
+        HostY = 455;
+        HostSprite = "gorilla_a";
+        Laughing = FacingLeft = false;
         _game = new MontyHallGame(_random);
         foreach (var d in Doors) d.Close();
         IsChoosing = IsRevealed = IsSimulating = HasSimulated = ShowMoral = false;
@@ -183,22 +279,18 @@ public sealed partial class DoorSlot(int number) : ObservableObject
     public int Number { get; } = number;
     public string Label => (Number + 1).ToString();
 
+    public string ActionLabel => IsPicked ? "Stay" : "Switch";
+
+    [NotifyPropertyChangedFor(nameof(ActionLabel))]
     [ObservableProperty] public partial bool IsPicked { get; set; }
     [ObservableProperty] public partial bool IsOpen { get; set; }
     [ObservableProperty] public partial string? Behind { get; set; }
 
-    public string DoorSprite => IsOpen ? "door_open" : "door";
-
-    partial void OnIsOpenChanged(bool value) => OnPropertyChanged(nameof(DoorSprite));
-
-    public void Open(string behind)
-    {
-        Behind = behind;
-        IsOpen = true;
-    }
+    [ObservableProperty] public partial double PanelScale { get; set; } = 1;
 
     public void Close()
     {
+        PanelScale = 1;
         IsOpen = false;
         IsPicked = false;
         Behind = null;

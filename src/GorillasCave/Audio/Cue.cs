@@ -19,4 +19,5 @@ public enum Cue
     Rumble,
     /// <summary>The fanfare when the treasure chest opens.</summary>
     Treasure,
+    Laugh,
 }

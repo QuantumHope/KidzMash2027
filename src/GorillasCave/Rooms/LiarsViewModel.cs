@@ -5,96 +5,76 @@ using GorillasCave.Show;
 
 namespace GorillasCave.Rooms;
 
-/// <summary>
-/// Two Guardians: one always tells the truth, one always lies, and you get one question.
-/// The safe door is on the left. Asking "Which door is safe?" gets two different answers, which doesn't help;
-/// asking "What would the other one say?" makes both point at the WRONG door.
-/// </summary>
 public sealed partial class LiarsViewModel : RoomViewModel
 {
-    public const string LeftColors = "";
-    public const string RightColors = "p=#9C6A5A q=#7A4E44 r=#C89A8A";
+    public IReadOnlyList<ClueDoor> Doors { get; } =
+        [new(1, "star"), new(2, "key"), new(3, "star"), new(4, "key")];
 
     public LiarsViewModel() => Reset();
 
     [ObservableProperty] public partial string Prompt { get; set; } = "";
-    [ObservableProperty] public partial string? LeftSays { get; set; }
-    [ObservableProperty] public partial string? RightSays { get; set; }
-    [ObservableProperty] public partial bool AskedFirst { get; set; }
-    [ObservableProperty] public partial bool AskedSecond { get; set; }
+    [ObservableProperty] public partial bool FirstClue { get; set; }
+    [ObservableProperty] public partial bool SecondClue { get; set; }
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(OpenLeftCommand))]
-    [NotifyCanExecuteChangedFor(nameof(OpenRightCommand))]
-    public partial bool LeftOpen { get; set; }
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(OpenLeftCommand))]
-    [NotifyCanExecuteChangedFor(nameof(OpenRightCommand))]
-    public partial bool RightOpen { get; set; }
-
-    public bool CanAsk => !LeftOpen && !RightOpen;
-
-    partial void OnLeftOpenChanged(bool value) => OnPropertyChanged(nameof(CanAsk));
-    partial void OnRightOpenChanged(bool value) => OnPropertyChanged(nameof(CanAsk));
+    [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
+    public partial bool CanChoose { get; set; }
 
     public override bool Advance()
     {
-        // Once a door is open the scene is settled; Next moves on (or R starts the room over).
-        if (LeftOpen || RightOpen) return false;
-        if (!AskedFirst) AskWhichDoor();
-        else if (!AskedSecond) AskOther();
-        else if (!LeftOpen) OpenLeft();
+        if (!SecondClue) RevealClue();
+        else if (CanChoose) Open(Doors.Single(d => d.IsSafe));
         else return false;
         return true;
     }
 
     [RelayCommand]
-    private void AskWhichDoor()
+    private void RevealClue()
     {
-        AskedFirst = true;
-        LeftSays = "The left door!";
-        RightSays = "The right door!";
-        Prompt = "They disagree, so that question did not help. Try the other one!";
-        Play(Cue.Blip);
-        Hint = "Ask the other question, or click a door";
+        if (!FirstClue)
+        {
+            FirstClue = true;
+            Prompt = "Point to every door that could still be safe.";
+            Hint = "Ask the second guardian";
+            Play(Cue.Blip);
+        }
+        else if (!SecondClue)
+        {
+            SecondClue = CanChoose = true;
+            Prompt = "Which door fits BOTH clues? How do you know?";
+            Hint = "Click the door the kids choose";
+            Play(Cue.Idea);
+        }
     }
 
-    [RelayCommand]
-    private void AskOther()
+    [RelayCommand(CanExecute = nameof(CanChoose))]
+    private void Open(ClueDoor door)
     {
-        AskedSecond = true;
-        LeftSays = "\"The right door.\"";
-        RightSays = "\"The right door.\"";
-        Prompt = "Both point right, and one of them is lying. So the safe door is LEFT!";
-        Play(Cue.Idea);
-        Hint = "Click a door to open it";
-    }
-
-    [RelayCommand(CanExecute = nameof(CanAsk))]
-    private void OpenLeft()
-    {
-        LeftOpen = true;
-        LeftSays = RightSays = null;
-        Prompt = "Treasure! When you can't trust the answers, ask a smarter question.";
-        Hint = "";
-        Play(Cue.Cheer);
-    }
-
-    [RelayCommand(CanExecute = nameof(CanAsk))]
-    private void OpenRight()
-    {
-        RightOpen = true;
-        LeftSays = RightSays = null;
-        Prompt = "Bats! A whole cave of them. The liar fooled you this time.";
-        Hint = "Press R to try again, or Next to move on";
-        Play(Cue.Oops);
+        CanChoose = false;
+        door.IsOpen = true;
+        Prompt = door.IsSafe
+            ? $"Gold! Door {door.Number} is the only star door in the middle."
+            : door.OnEnd
+                ? $"Bats! Door {door.Number} is on an end. Which star is in the middle?"
+                : $"Bats! Door {door.Number} is in the middle, but it has a key. Which one has a star?";
+        Hint = door.IsSafe ? "" : "Press R to try again, or Next to move on";
+        Play(door.IsSafe ? Cue.Cheer : Cue.Oops);
     }
 
     public override void Reset()
     {
-        AskedFirst = AskedSecond = LeftOpen = RightOpen = false;
-        LeftSays = RightSays = null;
-        Prompt = "One always tells the truth. One always lies. Ask ONE question:";
-        Hint = "Pick a question for the guardians";
+        FirstClue = SecondClue = CanChoose = false;
+        foreach (var door in Doors) door.IsOpen = false;
+        Prompt = "One door hides gold. The others hide bats! Each guardian knows one clue.";
+        Hint = "Ask the first guardian";
     }
+}
+
+public sealed partial class ClueDoor(int number, string symbol) : ObservableObject
+{
+    public int Number { get; } = number;
+    public string Symbol { get; } = symbol;
+    public bool OnEnd => Number is 1 or 4;
+    public bool IsSafe => Symbol == "star" && !OnEnd;
+    public string Prize => IsSafe ? "chest" : "bat";
+    [ObservableProperty] public partial bool IsOpen { get; set; }
 }

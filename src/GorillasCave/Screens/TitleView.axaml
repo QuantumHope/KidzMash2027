@@ -5,36 +5,51 @@
              x:Class="GorillasCave.Screens.TitleView"
              x:DataType="show:TitleViewModel">
   <Panel>
-    <c:DungeonBackdrop FloorTop="600" Seed="3" />
+    <c:DungeonBackdrop FloorTop="560" Seed="10" />
     <Canvas>
-      <c:Torch Canvas.Left="90" Canvas.Top="130" />
-      <c:Torch Canvas.Left="1078" Canvas.Top="130" />
+      <!-- Stepped arch frames the title while leaving the torches and vines exposed. -->
+      <Path Fill="#DA101526" Stroke="#17182E" StrokeThickness="10"
+            Data="M 226,556 V 308 H 246 V 216 H 282 V 136 H 336 V 84 H 414 V 40 H 492 V 0 H 788 V 40 H 866 V 84 H 944 V 136 H 998 V 216 H 1034 V 308 H 1054 V 556 Z" />
+      <c:Torch Canvas.Left="65" Canvas.Top="160" />
+      <c:Torch Canvas.Left="1103" Canvas.Top="160" />
 
-      <Border Background="#59000000" Width="110" Height="8" Canvas.Left="76" Canvas.Top="596" />
-      <c:PixelImage Sprite="chest" Scale="6" Canvas.Left="84" Canvas.Top="528" />
-
-      <c:ReactingGorilla Scale="6" FlipX="True" Canvas.Left="960" Canvas.Top="390" />
-
-      <c:Parchment Canvas.Left="250" Canvas.Top="96" Width="700" Padding="28,26">
-        <StackPanel Spacing="14" HorizontalAlignment="Center">
-          <TextBlock Classes="big center" Text="Outwit the" />
-          <c:BlockText Text="GORILLA'S CAVE" PixelSize="8" Shadow="#E8B23A" HorizontalAlignment="Center" />
-          <TextBlock Classes="big center" Text="of Logic and Luck" />
-          <Button Classes="px" Command="{Binding StartCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" Padding="20,8">
-            <StackPanel Orientation="Horizontal" Spacing="16">
-              <c:PixelImage Sprite="d20" Scale="3" VerticalAlignment="Center" />
-              <TextBlock Text="Roll to start" FontSize="30" VerticalAlignment="Center" />
-            </StackPanel>
-          </Button>
+      <StackPanel Canvas.Top="42" Width="1280">
+        <StackPanel Orientation="Horizontal" Spacing="22" HorizontalAlignment="Center">
+          <Image Source="/Assets/CodeMash.png" Width="191" Height="50" />
+          <Border Background="#678994" Width="3" Height="38" />
+          <TextBlock Text="KidzMash 2027" FontSize="29" Foreground="#94E6CE" VerticalAlignment="Center" />
         </StackPanel>
-      </c:Parchment>
-    </Canvas>
+      </StackPanel>
 
-    <TextBlock Classes="light center" Text="KidzMash 2027" FontSize="28"
-               VerticalAlignment="Bottom" Margin="0,0,0,34" />
-    <TextBlock Classes="light small" Text="Press H for presenter keys" Opacity="0.7"
-               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,32,40" />
+      <StackPanel Canvas.Top="133" Width="1280" Spacing="18">
+        <c:BlockText Text="OUTWIT THE" PixelSize="5" Color="#F8E9CA" HorizontalAlignment="Center" />
+        <c:BlockText Text="GORILLA'S CAVE" PixelSize="11" Color="#FFDA59" Shadow="#AB5525" HorizontalAlignment="Center" />
+        <TextBlock Classes="center" Text="of Logic and Luck" FontSize="44" Foreground="#FFF1D4" />
+        <Button Classes="px" Command="{Binding StartCommand}" HorizontalAlignment="Center" Margin="0,20,0,0" Padding="28,10">
+          <StackPanel Orientation="Horizontal" Spacing="20">
+            <c:PixelImage Sprite="door_open" Scale="2" VerticalAlignment="Center" />
+            <TextBlock Text="Enter the cave" FontSize="34" VerticalAlignment="Center" />
+            <TextBlock Text="▶" FontSize="26" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+
+      <c:PixelImage Sprite="chest_open" Scale="10" Canvas.Left="105" Canvas.Top="420" />
+      <c:PixelImage Sprite="banana" Scale="8" Canvas.Left="126" Canvas.Top="370" />
+      <c:PixelImage Sprite="star" Scale="4" Canvas.Left="84" Canvas.Top="340" />
+      <c:PixelImage Sprite="star" Scale="3" Canvas.Left="247" Canvas.Top="362" />
+      <c:PixelImage Sprite="star" Scale="3" Canvas.Left="349" Canvas.Top="478" />
+      <c:PixelImage Sprite="star" Scale="3" Canvas.Left="904" Canvas.Top="478" />
+      <c:ReactingGorilla Scale="6" Mood="Cheer" RepeatEvery="4" FlipX="True" Canvas.Left="984" Canvas.Top="350" />
+      <Border Canvas.Top="600" Width="1280" Height="120" Background="#E4111321" />
+      <StackPanel Canvas.Top="581" Orientation="Horizontal" Spacing="24" Canvas.Left="376">
+        <Border Width="126" Height="126" BorderBrush="#FFCF54" BorderThickness="5" CornerRadius="63" ClipToBounds="True">
+          <Image Source="/Assets/Matthew-Hope-Eland.jpg" Stretch="UniformToFill" />
+        </Border>
+        <TextBlock Text="Matthew-Hope Eland" Foreground="#FFF1D4" FontSize="37" VerticalAlignment="Center" />
+      </StackPanel>
+    </Canvas>
     <TextBlock Classes="light small" Text="{Binding Warnings}" IsVisible="{Binding HasWarnings}" Foreground="#FFC94A"
-               MaxWidth="420" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="32,0,0,24" />
+               MaxWidth="356" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="32,0,0,24" />
   </Panel>
 </UserControl>

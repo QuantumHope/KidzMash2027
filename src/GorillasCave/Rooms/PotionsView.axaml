@@ -4,82 +4,65 @@
              xmlns:r="using:GorillasCave.Rooms"
              x:Class="GorillasCave.Rooms.PotionsView"
              x:DataType="r:PotionsViewModel">
-  <Panel>
-    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1000" Padding="28,14">
-      <StackPanel Spacing="6">
-        <TextBlock Classes="big center" Text="{Binding Headline}" />
-        <TextBlock Classes="center" Text="{Binding Detail}" />
+  <StackPanel Margin="0,88,0,0" Spacing="12" HorizontalAlignment="Center">
+    <c:Parchment HorizontalAlignment="Center" Width="990" Padding="24,8">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="big center" Text="Which color is more common?" />
+        <TextBlock Classes="center" Text="Each chest has 20 potions. Every bottle goes back after you draw." />
       </StackPanel>
     </c:Parchment>
-
-    <!-- The three potions, standing on the floor. -->
-    <ItemsControl ItemsSource="{Binding Bottles}" IsVisible="{Binding ShowBottles}"
-                  HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,160">
+    <ItemsControl ItemsSource="{Binding Chests}" HorizontalAlignment="Center">
       <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate>
-          <StackPanel Orientation="Horizontal" Spacing="130" />
-        </ItemsPanelTemplate>
+        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="r:PotionBottle">
-          <Button Classes="bare" Command="{Binding $parent[UserControl].((r:PotionsViewModel)DataContext).DrinkCommand}"
-                  CommandParameter="{Binding}">
-            <StackPanel Spacing="14">
-              <c:Parchment HorizontalAlignment="Center" Padding="18,10"
-                           Fill="{Binding IsPicked, Converter={x:Static r:RoomConverters.PickedFill}}">
-                <c:BlockText Text="{Binding Letter}" PixelSize="6" />
-              </c:Parchment>
-              <Panel>
-                <Border Background="#66FFE27A" Margin="-16,-16,-16,0" IsVisible="{Binding IsPicked}" />
-                <c:PixelImage Sprite="bottle" Scale="12" Recolor="{Binding Recolor}" />
-              </Panel>
-            </StackPanel>
-          </Button>
+        <DataTemplate x:DataType="r:PotionChest">
+          <StackPanel Spacing="10" Width="340">
+            <c:Parchment Padding="14,9">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="prompt" Text="{Binding Name}" />
+                <Panel Height="158">
+                  <Button Classes="bare" Command="{Binding DrawCommand}" IsVisible="{Binding !Revealed}"
+                          HorizontalAlignment="Center" AutomationProperties.Name="Draw a potion">
+                    <StackPanel Width="294" Spacing="4">
+                      <Panel Height="116">
+                        <c:PixelImage Sprite="chest_open" Scale="6" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
+                        <c:PixelImage Sprite="bottle" Scale="5" HorizontalAlignment="Center" VerticalAlignment="Top"
+                                      IsVisible="{Binding HasDraw}" Recolor="{Binding LastColor}" />
+                      </Panel>
+                      <TextBlock Classes="center" Text="{Binding DrawLabel}" />
+                    </StackPanel>
+                  </Button>
+                  <StackPanel IsVisible="{Binding Revealed}" VerticalAlignment="Center" Spacing="14">
+                    <ItemsControl ItemsSource="{Binding Contents}" HorizontalAlignment="Center">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Columns="10" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <c:PixelImage Sprite="bottle_small" Scale="4" Margin="1,4" Recolor="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="prompt" Text="{Binding Answer}" />
+                  </StackPanel>
+                </Panel>
+                <Border BorderBrush="#926037" BorderThickness="0,2,0,0" Padding="0,6,0,0">
+                  <StackPanel>
+                    <TextBlock Classes="small center" Text="Your draws" />
+                    <Grid ColumnDefinitions="*,*">
+                      <TextBlock Classes="center" Foreground="#154494" Text="{Binding BlueCount, StringFormat='Blue {0}'}" />
+                      <TextBlock Grid.Column="1" Classes="center" Foreground="#981D24" Text="{Binding RedCount, StringFormat='Red {0}'}" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </c:Parchment>
+            <Button Classes="px" Content="Show inside" Command="{Binding RevealCommand}" IsEnabled="{Binding !Revealed}"
+                    HorizontalAlignment="Stretch" />
+          </StackPanel>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
-
-    <!-- Ten of each, tested one at a time. -->
-    <c:Parchment IsVisible="{Binding IsTesting}" HorizontalAlignment="Center" VerticalAlignment="Top"
-                 Margin="0,250,0,0" Width="1000" Padding="32,20">
-      <Grid ColumnDefinitions="200,*,170" RowDefinitions="Auto,Auto" RowSpacing="18">
-        <TextBlock Text="Orange stones" VerticalAlignment="Center" />
-        <ItemsControl Grid.Column="1" ItemsSource="{Binding OrangeRow}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="r:TestVial">
-              <StackPanel Spacing="8">
-                <c:PixelImage Sprite="bottle_small" Scale="5" Recolor="{Binding Recolor}" HorizontalAlignment="Center" />
-                <c:PixelImage Sprite="{Binding Icon}" Scale="4" HorizontalAlignment="Center" IsVisible="{Binding IsRevealed}" />
-              </StackPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"
-                   Text="{Binding OrangePoison, StringFormat='{}{0} poison'}" />
-
-        <TextBlock Grid.Row="1" Text="Blue stones" VerticalAlignment="Center" />
-        <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding BlueRow}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="r:TestVial">
-              <StackPanel Spacing="8">
-                <c:PixelImage Sprite="bottle_small" Scale="5" Recolor="{Binding Recolor}" HorizontalAlignment="Center" />
-                <c:PixelImage Sprite="{Binding Icon}" Scale="4" HorizontalAlignment="Center" IsVisible="{Binding IsRevealed}" />
-              </StackPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"
-                   Text="{Binding BluePoison, StringFormat='{}{0} poison'}" />
-      </Grid>
-    </c:Parchment>
-
-    <Button Classes="px stone" Content="Test ten of each" IsVisible="{Binding ShowBottles}"
-            Command="{Binding TestCommand}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,246,130,0" />
-  </Panel>
+  </StackPanel>
 </UserControl>

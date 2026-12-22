@@ -15,8 +15,8 @@ public static class RoomCatalog
     private static readonly Dictionary<string, Kind> Rooms = new(StringComparer.OrdinalIgnoreCase)
     {
         ["entrance"] = new("Cave Entrance", () => new EntranceViewModel(), null),
-        ["potions"] = new("Poison Potions", () => new PotionsViewModel(), new("bottle", "Poison potions", 6, PotionsViewModel.Orange)),
-        ["liars"] = new("Two Guardians", () => new LiarsViewModel(), new("guardian", "Guardians who fib", 4)),
+        ["potions"] = new("Poison Potions", () => new PotionsViewModel(), new("bottle", "Poison potions", 6, PotionsViewModel.Red)),
+        ["liars"] = new("Two Guardians", () => new LiarsViewModel(), new("guardian", "Two clues to solve", 4)),
         ["machines"] = new("Broken Machine", () => new MachinesViewModel(), new("machine", "A broken machine", 3)),
         ["doors"] = new("Three Doors", () => new DoorsViewModel(), new("door", "Three tricky doors", 3)),
         ["golem"] = new("Password Golem", () => new GolemViewModel(), new("golem", "A golem with a secret", 3)),

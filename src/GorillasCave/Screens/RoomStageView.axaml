@@ -26,10 +26,11 @@
       <c:BlockText Text="{Binding LevelLabel}" PixelSize="5" />
     </c:Parchment>
 
-    <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Bottom" Margin="32,0,32,24">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" VerticalAlignment="Bottom" Margin="32,0,32,24">
       <Button Classes="px stone" Content="Map" Command="{Binding OpenMapCommand}" VerticalAlignment="Center" />
-      <TextBlock Grid.Column="1" Classes="light center small" Text="{Binding Room.Hint}" VerticalAlignment="Center" Margin="20,0" />
-      <Button Grid.Column="2" Classes="px" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" />
+      <TextBlock Grid.Column="1" Classes="light center small" Text="{Binding Room.Hint}" VerticalAlignment="Center" Margin="116,0,0,0" />
+      <Button Grid.Column="2" Classes="px" Content="Next ▶" Command="{Binding Show.NextCommand}" />
+      <Button Grid.Column="3" Classes="px stone" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" />
     </Grid>
   </Panel>
 </UserControl>

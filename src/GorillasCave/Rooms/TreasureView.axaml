@@ -5,28 +5,32 @@
              x:Class="GorillasCave.Rooms.TreasureView"
              x:DataType="r:TreasureViewModel">
   <Panel>
-    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1000" Padding="28,14">
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1100" Padding="28,14">
       <StackPanel Spacing="6">
         <TextBlock Classes="big center" Text="{Binding Headline}" />
-        <TextBlock Classes="center" Text="{Binding Detail}" TextWrapping="Wrap" />
+        <TextBlock Classes="center" FontSize="25" Text="{Binding Detail}" TextWrapping="Wrap" />
       </StackPanel>
     </c:Parchment>
 
     <!-- Three keys: dark outlines until each big idea is found. -->
-    <ItemsControl ItemsSource="{Binding Keys}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,250,0,0">
+    <ItemsControl ItemsSource="{Binding Keys}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,230,0,0">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
-          <StackPanel Orientation="Horizontal" Spacing="60" />
+          <StackPanel Orientation="Horizontal" Spacing="50" />
         </ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="r:LessonKey">
-          <StackPanel Spacing="8" Width="180">
-            <Panel HorizontalAlignment="Center">
-              <c:PixelImage Sprite="key" Scale="6" Recolor="y=#3A2A30" Opacity="0.7" />
-              <c:PixelImage Sprite="key" Scale="6" IsVisible="{Binding IsFound}" />
+          <StackPanel Width="220" Spacing="6">
+            <Panel Height="84">
+              <r:LessonIllustration Idea="{Binding Idea}" IsVisible="{Binding IsFound}" />
+              <c:PixelImage Sprite="key" Scale="6" Recolor="y=#3A2A30" Opacity="0.7"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsFound}" />
             </Panel>
-            <TextBlock Classes="light center small" Text="{Binding Label}" IsVisible="{Binding IsFound}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" IsVisible="{Binding IsFound}">
+              <c:PixelImage Sprite="key" Scale="4" VerticalAlignment="Center" />
+              <TextBlock Classes="light center small" Text="{Binding Label}" />
+            </StackPanel>
           </StackPanel>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

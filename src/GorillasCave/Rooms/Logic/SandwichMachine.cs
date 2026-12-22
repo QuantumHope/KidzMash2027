@@ -1,99 +1,145 @@
 namespace GorillasCave.Rooms.Logic;
 
-public enum SandwichStep
+public enum SandwichStep { GetBread, DropBread, PutBananaOnBread, PeelBanana }
+public enum SandwichResult { Perfect, PeelInside, BananaOnFloor, MissingTop, NoBread, BadOrder }
+
+public sealed record Banana(double X, double Y, bool Peeled = false, bool Placed = false)
 {
-    GetBread,
-    PutBananaOnBread,
-    PeelBanana,
-    PutBreadOnTop,
+    public string Sprite => Peeled ? "banana_peeled" : "banana";
+    public Banana Peel() => Placed ? this : this with { Peeled = true };
 }
 
-public enum SandwichResult
+public sealed record Workbench
 {
-    Perfect,
-    PeelInside,
-    BananaOnFloor,
-    MissingTop,
-    NoBread,
+    public bool Holding { get; init; }
+    public int Slices { get; init; }
+    public int Bananas { get; init; }
+    public bool Dropped { get; init; }
+    public bool Stuck { get; init; }
+    public bool OpenSlice { get; init; }
+    public bool OnBread => Bananas > 0;
+    public bool Top => Slices == 3;
+    public bool Bottom => Slices >= 1;
+    public bool Middle => Slices >= 2;
+    public Banana First { get; init; } = new(902, 421);
+    public Banana Second { get; init; } = new(902, 370);
+    public bool Peeled => First.Peeled && Second.Peeled;
+    public double MiddleY { get; init; }
+    public double TopY { get; init; }
+    public double StackY => 468 - Slices * 24 - Bananas * 25;
+    public double ClawX => Holding ? 902 : Slices > 0 ? 1050 : 780;
+
+    public Workbench DropSlice() => this with
+    {
+        Holding = false, OpenSlice = true, Slices = Slices + 1,
+        MiddleY = Slices == 1 ? StackY - 24 : MiddleY,
+        TopY = Slices == 2 ? StackY - 24 : TopY
+    };
+
+    public Workbench PlaceBanana()
+    {
+        var fruit = First.Placed ? Second : First;
+        var placed = fruit with
+        {
+            Placed = true,
+            X = OpenSlice ? 1036 : First.Placed ? 998 : 902,
+            Y = OpenSlice ? StackY - 30 : 501
+        };
+        return this with
+        {
+            First = First.Placed ? First : placed,
+            Second = First.Placed ? placed : Second,
+            Bananas = Bananas + (OpenSlice ? 1 : 0),
+            Dropped = Dropped || !OpenSlice,
+            Stuck = Stuck || (OpenSlice && !fruit.Peeled),
+            OpenSlice = false
+        };
+    }
 }
 
-/// <summary>
-/// A very literal sandwich robot. It does exactly what each step says, in order, even when that's silly.
-/// That's the whole lesson of the Broken Machine room.
-/// </summary>
 public static class SandwichMachine
 {
-    /// <summary>The program as it starts in the room, with the bug: the peeling happens too late.</summary>
     public static IReadOnlyList<SandwichStep> BuggyProgram { get; } =
-        [SandwichStep.GetBread, SandwichStep.PutBananaOnBread, SandwichStep.PeelBanana, SandwichStep.PutBreadOnTop];
+        [SandwichStep.GetBread, SandwichStep.DropBread, SandwichStep.PutBananaOnBread,
+         SandwichStep.PeelBanana, SandwichStep.GetBread, SandwichStep.DropBread,
+         SandwichStep.PutBananaOnBread, SandwichStep.GetBread, SandwichStep.DropBread];
 
     public static IReadOnlyList<SandwichStep> FixedProgram { get; } =
-        [SandwichStep.GetBread, SandwichStep.PeelBanana, SandwichStep.PutBananaOnBread, SandwichStep.PutBreadOnTop];
+        [SandwichStep.GetBread, SandwichStep.DropBread, SandwichStep.PeelBanana,
+         SandwichStep.PutBananaOnBread, SandwichStep.GetBread, SandwichStep.DropBread,
+         SandwichStep.PutBananaOnBread, SandwichStep.GetBread, SandwichStep.DropBread];
 
     public static string Describe(SandwichStep step) => step switch
     {
-        SandwichStep.GetBread => "Get two slices of bread",
-        SandwichStep.PutBananaOnBread => "Put the banana on the bread",
-        SandwichStep.PeelBanana => "Peel the banana",
-        SandwichStep.PutBreadOnTop => "Put the bread on top",
-        _ => step.ToString(),
+        SandwichStep.GetBread => "Get a slice of bread",
+        SandwichStep.DropBread => "Drop a slice of bread",
+        SandwichStep.PutBananaOnBread => "Put a banana on the bread",
+        SandwichStep.PeelBanana => "Peel both bananas",
+        _ => throw new ArgumentOutOfRangeException(nameof(step)),
     };
 
-    /// <summary>Runs the program and says what the robot did at each step.</summary>
-    public static (SandwichResult Result, IReadOnlyList<string> Log) Run(IEnumerable<SandwichStep> program)
+    public static (SandwichResult Result, IReadOnlyList<string> Log) Run(IEnumerable<SandwichStep> program, List<Workbench>? frames = null)
     {
-        bool bread = false, peeled = false, bananaOnBread = false, bananaOnFloor = false, peelInside = false, top = false;
+        var bench = new Workbench();
         var log = new List<string>();
-
+        bool badOrder = false;
         foreach (var step in program)
         {
             switch (step)
             {
-                case SandwichStep.GetBread:
-                    bread = true;
-                    log.Add("Two slices of bread. Ready!");
+                case SandwichStep.GetBread when bench.Holding:
+                    badOrder = true;
+                    log.Add("My claw is already holding a slice!");
                     break;
-                case SandwichStep.PutBananaOnBread when !bread:
-                    bananaOnFloor = true;
-                    log.Add("No bread yet... the banana goes SPLAT on the floor.");
+                case SandwichStep.GetBread:
+                    bench = bench with { Holding = true };
+                    log.Add("I've got one slice in my claw.");
+                    break;
+                case SandwichStep.DropBread when !bench.Holding:
+                    badOrder = true;
+                    log.Add("My claw is empty! Get a slice first.");
+                    break;
+                case SandwichStep.DropBread:
+                    badOrder |= bench.OpenSlice;
+                    log.Add(bench.OpenSlice ? "Oops! Bread right on top of bread." : bench.Slices switch
+                    {
+                        0 => "Bottom slice on the plate.",
+                        1 => "Middle slice on!",
+                        _ => "Top slice on!"
+                    });
+                    bench = bench.DropSlice();
                     break;
                 case SandwichStep.PutBananaOnBread:
-                    bananaOnBread = true;
-                    peelInside = !peeled;
-                    log.Add(peeled ? "Peeled banana on the bread." : "Banana on the bread. Peel and all!");
-                    break;
-                case SandwichStep.PeelBanana when bananaOnBread:
-                    log.Add("Peel the banana? It's already squished on the bread. Skipping!");
+                    log.Add(!bench.OpenSlice ? "No open slice! The banana falls."
+                        : bench.Second.Peeled ? "Peeled banana on the bread." : "Banana on the bread. Peel and all!");
+                    bench = bench.PlaceBanana();
                     break;
                 case SandwichStep.PeelBanana:
-                    peeled = true;
-                    log.Add("Banana peeled.");
-                    break;
-                case SandwichStep.PutBreadOnTop when !bread:
-                    log.Add("Bread on top of... nothing?");
-                    break;
-                case SandwichStep.PutBreadOnTop:
-                    top = true;
-                    log.Add("Top slice on. Done!");
+                    bench = bench with { First = bench.First.Peel(), Second = bench.Second.Peel() };
+                    log.Add(bench.Stuck ? "Too late! A peel is stuck in the stack."
+                        : bench.Dropped ? "I can't peel a banana on the floor!" : "Both bananas peeled!");
                     break;
             }
+            frames?.Add(bench);
         }
 
-        var result = !bread ? SandwichResult.NoBread
-            : bananaOnFloor || !bananaOnBread ? SandwichResult.BananaOnFloor
-            : peelInside ? SandwichResult.PeelInside
-            : !top ? SandwichResult.MissingTop
+        var result = bench.Dropped ? SandwichResult.BananaOnFloor
+            : badOrder ? SandwichResult.BadOrder
+            : bench.Slices == 0 ? SandwichResult.NoBread
+            : bench.Stuck ? SandwichResult.PeelInside
+            : !bench.Top || bench.Bananas != 2 || bench.Holding ? SandwichResult.MissingTop
             : SandwichResult.Perfect;
         return (result, log);
     }
 
     public static string Explain(SandwichResult result) => result switch
     {
-        SandwichResult.Perfect => "Yum! A perfect banana sandwich.",
-        SandwichResult.PeelInside => "Yuck! The banana went in with its peel still on.",
-        SandwichResult.BananaOnFloor => "Splat! The banana ended up on the floor.",
+        SandwichResult.Perfect => "Yum! A perfect double-decker sandwich.",
+        SandwichResult.PeelInside => "Yuck! A banana went in with its peel on. Which block should move?",
+        SandwichResult.BananaOnFloor => "Splat! Each banana needs its own slice underneath.",
         SandwichResult.MissingTop => "Hmm. The top slice of bread is missing.",
         SandwichResult.NoBread => "No bread, no sandwich!",
-        _ => "",
+        SandwichResult.BadOrder => "Get one slice, then drop it. Put a banana between slices.",
+        _ => throw new ArgumentOutOfRangeException(nameof(result)),
     };
 }
