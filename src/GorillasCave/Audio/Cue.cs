@@ -21,4 +21,5 @@ public enum Cue
     Treasure,
     Laugh,
     Siren,
+    CarRadio,
 }

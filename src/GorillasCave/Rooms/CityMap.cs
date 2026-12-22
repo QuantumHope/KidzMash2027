@@ -85,10 +85,15 @@ public sealed class CityMap : Control
         foreach (int x in new[] { 0, 230, 460, 690 })
         {
             if (x == 230) Building(x+10,126,66,49,"#C95254");
-            if (x is not (460 or 690)) Building(x+14,274,74,46,"#4372AA");
-            Tree(x+104,153);
-            if (x is 460 or 690) Tree(x+54,155);
-            if (x != 460) Tree(x+114,300);
+            if (x == 0) Building(x+14,274,74,46,"#4372AA");
+            Tree(x+104,x == 460 ? 137 : 153);
+            if (x is 460 or 690) Tree(x+54,x == 460 ? 137 : 155);
+            if (x == 230)
+            {
+                Tree(249,282);
+                Tree(304,281);
+            }
+            else if (x != 460) Tree(x+114,300);
             if (x != 690) Tree(x+75,20);
             Tree(x+34,430);
             Building(x+68,416,68,48,"#97598E");
@@ -104,6 +109,34 @@ public sealed class CityMap : Control
             int y = b.Position == CityDrive.Crossing ? 370 : 80;
             for (int i=-30;i<=30;i+=10) Box(x-20,y+i,40,5,"#B4C1CA");
         }
+        // Close both north shortcuts and the cut-through from the south.
+        void Roadworks(int x, int y)
+        {
+            foreach (int dx in new[] { -22, 16 })
+            {
+                Box(x+dx,y-15,6,34,dark);
+                Box(x+dx-4,y+15,14,5,dark);
+                Box(x+dx-1,y-19,8,8,"#FFAF28");
+            }
+            Box(x-33,y-10,66,20,dark);
+            Box(x-30,y-7,60,14,white);
+            for (int i=-30; i<30; i+=15)
+                for (int j=0; j<7; j++) Box(x+i+6-j,y-7+j*2,8,2,"#E7581B");
+        }
+        Roadworks(170,152);
+        Roadworks(400,152);
+        Roadworks(400,297);
+        void OneWay(int x, int y, int direction)
+        {
+            Box(x-67,y-14,134,28,white);
+            Box(x-65,y-12,130,24,dark);
+            Label(x+(direction == 1 ? -58 : -24),y-11,"ONE WAY");
+            int tip = x+direction*58;
+            Box(x+direction*41-14,y-2,28,4,white);
+            for (int j=0; j<5; j++) Box(tip-direction*j*2-2,y-2-j*2,4,4+j*4,white);
+        }
+        OneWay(515,172,1);
+        OneWay(285,318,-1);
         for (int i=drive.Distance+15; i<=CityDrive.School; i+=15)
         {
             var (x,y,_) = CityDrive.PointAt(i);
@@ -149,6 +182,16 @@ public sealed class CityMap : Control
         Banana(730+(int)(28*Math.Cos(_frame*.05)),317,false,12);
 
         var car = drive.Car;
+        if (room.Running && drive.MusicEnabled)
+        {
+            int x = car.X-13, y = car.Y-33-(_frame/4%6);
+            Box(x,y,20,4,"#FFDF71");
+            foreach (int dx in new[] { 0, 16 })
+            {
+                Box(x+dx,y,4,13,"#FFDF71");
+                Box(x+dx-5,y+10,9,6,"#FFDF71");
+            }
+        }
         using (ctx.PushTransform(Matrix.CreateRotation((car.Angle == 180 ? 0 : car.Angle)*Math.PI/180)
                                  * Matrix.CreateTranslation(car.X,car.Y)))
             ctx.DrawImage(SpriteLibrary.Bitmap("car",flipX:car.Angle == 180),new Rect(-24,-14,48,28));

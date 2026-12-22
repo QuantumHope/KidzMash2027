@@ -161,6 +161,7 @@ morality.Advance();
 morality.Advance();
 Shot("morality-rule-1");
 morality.ToggleRulesCommand.Execute(null);
+Shot("morality-tray", 23);
 for (int i = 0; i < 4; i++)
 {
     morality.Advance(); // add a block
@@ -169,6 +170,14 @@ for (int i = 0; i < 4; i++)
     if (i == 1) Shot("morality-rule-2");
 }
 Shot("morality-rule-3");
+morality.Advance();
+morality.Advance();
+morality.Advance();
+Shot("morality-yellow", 25);
+morality.Advance();
+morality.Advance();
+for (int i = 0; i < 30; i++) morality.Tick();
+Shot("morality-music", 25);
 var bigAsk = Room<BigAskViewModel>("bigask");
 bigAsk.Advance();
 Shot("big-ask-spiders");

@@ -1,7 +1,7 @@
 namespace GorillasCave.Rooms.Logic;
 
 [Flags]
-public enum DrivingRule { None = 0, Red = 1, Stop = 2, Clear = 4, Right = 8 }
+public enum DrivingRule { None = 0, Red = 1, Stop = 2, Clear = 4, Right = 8, SpeedOnYellow = 16, Music = 32 }
 public enum Signal { Green, Yellow, Red }
 
 public sealed class CityDrive(DrivingRule rules)
@@ -12,6 +12,8 @@ public sealed class CityDrive(DrivingRule rules)
     private const int StopLine = 60;
     public int Distance { get; private set; }
     public bool Arrived => Distance == School;
+    public bool MusicEnabled => rules.HasFlag(DrivingRule.Music);
+    public bool SpedOnYellow { get; private set; }
     public bool RanRed { get; private set; }
     public bool MissedStop { get; private set; }
     public bool TurnedOnRed { get; private set; }
@@ -21,9 +23,9 @@ public sealed class CityDrive(DrivingRule rules)
     public Signal TurnSignal => Distance < Turn - 230 || _turnReleased ? Signal.Green
         : Distance < Turn - 130 ? Signal.Yellow : Signal.Red;
     private bool _firstReleased, _turnReleased;
-    public string Message { get; private set; } = "Follow the dots to school!";
+    public string Message { get; private set; } = "Road work! Follow the dots and one-way signs to school.";
     public Banana[] Bananas { get; } = [new(Sign), new(Turn), new(Crossing)];
-    public bool Safe => Arrived && !RanRed && !MissedStop && Bananas.All(b => !b.Flat);
+    public bool Safe => Arrived && !SpedOnYellow && !RanRed && !MissedStop && Bananas.All(b => !b.Flat);
     public (int X, int Y, int Angle) Car => PointAt(Distance);
     public static (int X, int Y, int Angle) PointAt(int distance) => distance switch
     {
@@ -93,12 +95,24 @@ public sealed class CityDrive(DrivingRule rules)
                 Message = waitForClear ? "Everyone's across. On to school!" : "Watch the crosswalk!";
                 break;
             case West:
-                Message = "One more block to school!";
+                Message = "Turn up here to reach the one-way school lane!";
                 break;
         }
         _wait = 0;
-        Distance += Distance < Light - StopLine ? 1 : 5;
+        int speed = Distance < Light - StopLine ? 1 : 5;
+        if (rules.HasFlag(DrivingRule.SpeedOnYellow) &&
+            (FirstSignal == Signal.Yellow || TurnSignal == Signal.Yellow))
+        {
+            // Warn once per approach. Keep the car aligned with the stop lines.
+            Violation = !_speeding;
+            _speeding = SpedOnYellow = true;
+            Message = "Yellow! The robot sped up. Can it stop in time?";
+            speed *= 2;
+        }
+        else _speeding = false;
+        Distance += speed;
     }
 
+    private bool _speeding;
     private int _wait;
 }

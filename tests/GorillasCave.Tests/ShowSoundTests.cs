@@ -3,6 +3,7 @@ using GorillasCave.Audio;
 using GorillasCave.Controls;
 using GorillasCave.Rooms;
 using GorillasCave.Show;
+using GorillasCave.Rooms.Logic;
 
 namespace GorillasCave.Tests;
 
@@ -45,9 +46,10 @@ public class ShowSoundTests
         Assert.Single(sound.Played, c => c == Cue.Siren);
 
         sound.Played.Clear();
-        foreach (var rule in room.Available.ToArray()) room.Toggle(rule);
+        foreach (var rule in room.Available.Where(b => b.Rule != DrivingRule.SpeedOnYellow).ToArray()) room.Toggle(rule);
         room.Advance();
         for (int i = 0; i < 600 && room.Running; i++) room.Tick();
+        Assert.Contains(Cue.CarRadio, sound.Played);
         Assert.DoesNotContain(Cue.Siren, sound.Played);
         Assert.Contains(Cue.Cheer, sound.Played);
     }

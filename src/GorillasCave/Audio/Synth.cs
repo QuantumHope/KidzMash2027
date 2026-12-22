@@ -18,6 +18,7 @@ public static class Synth
         {
             Cue.Laugh => Laugh(),
             Cue.Siren => Siren(),
+            Cue.CarRadio => Notes([(60, 0.15), (64, 0.15), (67, 0.3), (69, 0.15), (67, 0.15), (64, 0.3)], 0.09f),
             Cue.Step => Step(random),
             Cue.Crackle => Crackle(random),
             Cue.Cheer => Notes([(72, 0.07), (76, 0.07), (79, 0.07), (84, 0.22)], 0.32f),

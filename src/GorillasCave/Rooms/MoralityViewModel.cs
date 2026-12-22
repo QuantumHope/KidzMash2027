@@ -16,7 +16,9 @@ public sealed partial class MoralityViewModel : RoomViewModel
         new(DrivingRule.Red, "Red light → stop, wait for green", "#BE3954"),
         new(DrivingRule.Stop, "STOP sign → full stop", "#AC521D"),
         new(DrivingRule.Clear, "Crossing busy → wait until clear", "#087463"),
-        new(DrivingRule.Right, "Right on red → if allowed & clear", "#6550BC")
+        new(DrivingRule.Right, "Right on red → if allowed & clear", "#6550BC"),
+        new(DrivingRule.SpeedOnYellow, "Yellow light → speed up", "#966000"),
+        new(DrivingRule.Music, "Driving → play quiet music", "#99407E")
     ];
 
     public MoralityViewModel() => Reset();
@@ -29,6 +31,7 @@ public sealed partial class MoralityViewModel : RoomViewModel
     [ObservableProperty] public partial int Okay { get; set; }
     [ObservableProperty] public partial int NotOkay { get; set; }
     private bool _showMoral;
+    private int _radioTicks;
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(RulesButtonText))]
     public partial bool RulesVisible { get; set; }
@@ -60,6 +63,8 @@ public sealed partial class MoralityViewModel : RoomViewModel
         CanVote = _showMoral = false;
         Okay = NotOkay = 0;
         Prompt = Rules.Count == 0 ? "Can our robot get to school without squashing a banana?"
+            : Rules.Any(b => b.Rule == DrivingRule.SpeedOnYellow) ? "Should the robot speed up when a light turns yellow?"
+            : Drive.MusicEnabled ? "Can the robot enjoy a song and still follow the rules?"
             : "Try the new rules. Watch both lights and the STOP sign!";
         SetEditorHint();
     }
@@ -70,6 +75,7 @@ public sealed partial class MoralityViewModel : RoomViewModel
         if (Running) return;
         Prepare();
         Running = true;
+        _radioTicks = 0;
         Prompt = Drive.Message;
         Hint = "Watch the crossings • Next skips to the result";
         Play(Cue.Blip);
@@ -81,6 +87,7 @@ public sealed partial class MoralityViewModel : RoomViewModel
         Drive.Step();
         Prompt = Drive.Message;
         if (Drive.Violation) Play(Cue.Siren);
+        else if (!Drive.Arrived && Drive.MusicEnabled && _radioTicks++ % 40 == 0) Play(Cue.CarRadio);
         if (Drive.Arrived) Finish();
     }
 
@@ -92,14 +99,20 @@ public sealed partial class MoralityViewModel : RoomViewModel
         Prompt = Drive.RanRed ? $"Ran a red light! Bananas flattened: {flat}. What rule would help?"
             : Drive.MissedStop ? $"Missed the STOP rule! Bananas flattened: {flat}."
             : flat > 0 ? $"Squashed {flat}! How can we protect bananas in the road?"
+            : Drive.SpedOnYellow ? "We sped up on yellow! Which rule should we remove?"
+            : Drive.MusicEnabled ? "Safe at school! Did the quiet music change how we drove?"
             : Drive.TurnedOnRed ? "Safe at school! We stopped, checked and turned on red."
             : "Safe at school! Could we turn sooner at the second light?";
-        Hint = Available.Count > 0 ? "Vote, then edit the rules or press Next" : "Vote, then press Next for the big idea";
+        Hint = Drive.SpedOnYellow || NextBlock != null
+            ? "Vote, then edit the rules or press Next" : "Vote, then press Next for the big idea";
         Play(Drive.Safe ? Cue.Cheer : skippedViolation ? Cue.Siren : Cue.Oops);
     }
 
     [RelayCommand] private void VoteOkay() => Okay++;
     [RelayCommand] private void VoteNotOkay() => NotOkay++;
+
+    private RuleBlock? NextBlock => Blocks.FirstOrDefault(b =>
+        Available.Contains(b) && (b.Rule != DrivingRule.SpeedOnYellow || !Drive.MusicEnabled));
 
     public override bool Advance()
     {
@@ -115,11 +128,17 @@ public sealed partial class MoralityViewModel : RoomViewModel
             Finish(violation);
         }
         else if (!Drive.Arrived) RunRobot();
-        else if (Available.Count > 0) Toggle(Blocks.First(Available.Contains));
+        else if (Drive.SpedOnYellow)
+        {
+            // The clicker tries the risky rule once, then replaces it with music.
+            Toggle(Rules.Single(b => b.Rule == DrivingRule.SpeedOnYellow));
+            if (Available.FirstOrDefault(b => b.Rule == DrivingRule.Music) is { } music) Toggle(music);
+        }
+        else if (NextBlock is { } missing) Toggle(missing);
         else if (!_showMoral)
         {
             _showMoral = true;
-            Prompt = "Even when a turn is allowed, who needs to cross safely first?";
+            Prompt = "Which rules kept everyone safe? Which one was just for fun?";
             Hint = "";
             Play(Cue.Idea);
         }

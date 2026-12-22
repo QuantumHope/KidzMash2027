@@ -296,6 +296,40 @@ public class RoomTests
     }
 
     [Fact]
+    public void Yellow_speed_bursts_warn_twice_without_skipping_stops_and_music_preserves_the_route()
+    {
+        var rules = DrivingRule.Red | DrivingRule.Stop | DrivingRule.Clear | DrivingRule.Right;
+        var normal = new CityDrive(rules);
+        var music = new CityDrive(rules | DrivingRule.Music);
+        var fast = new CityDrive(rules | DrivingRule.SpeedOnYellow);
+        int warnings = 0;
+        for (int i = 0; i < 600 && !normal.Arrived; i++)
+        {
+            normal.Step();
+            music.Step();
+            Assert.Equal(normal.Distance, music.Distance);
+            int before = fast.Distance;
+            fast.Step();
+            if (!fast.Violation) continue;
+            warnings++;
+            Assert.Equal(warnings == 1 ? 2 : 10, fast.Distance - before);
+        }
+        Assert.Equal(2, warnings);
+        Assert.True(fast.Arrived && fast.TurnedOnRed && fast.SpedOnYellow);
+        Assert.False(fast.Safe || fast.RanRed || fast.MissedStop);
+        Assert.True(normal.Safe && music.Safe);
+    }
+
+    [Fact]
+    public void Clicker_removes_the_risky_rule_before_the_final_music_drive()
+    {
+        var room = new MoralityViewModel();
+        PressNextUntilDone(room);
+        Assert.True(room.Drive.Safe && room.Drive.MusicEnabled);
+        Assert.False(room.Drive.SpedOnYellow);
+    }
+
+    [Fact]
     public void Right_on_red_requires_a_stop_and_clear_crossing()
     {
         var basic = DrivingRule.Red | DrivingRule.Stop;

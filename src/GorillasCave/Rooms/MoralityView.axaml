@@ -6,9 +6,9 @@
              x:DataType="r:MoralityViewModel">
   <UserControl.Resources>
     <DataTemplate x:Key="Block" x:DataType="r:RuleBlock">
-      <Panel Height="42" Cursor="Hand" Background="Transparent">
+      <Panel Height="36" Cursor="Hand" Background="Transparent">
         <Path Fill="{Binding Color}" Stroke="#11203B" StrokeThickness="2"
-              Data="M8,0 H26 L34,6 H64 L72,0 H366 Q374,0 374,8 V34 Q374,42 366,42 H72 L64,48 H34 L26,42 H8 Q0,42 0,34 V8 Q0,0 8,0 Z"/>
+              Data="M8,0 H26 L34,6 H64 L72,0 H366 Q374,0 374,8 V28 Q374,36 366,36 H72 L64,42 H34 L26,36 H8 Q0,36 0,28 V8 Q0,0 8,0 Z"/>
         <TextBlock Classes="code" Text="{Binding Text}" Margin="14,0,0,0"/>
         <TextBlock Classes="code" Text="≡" HorizontalAlignment="Right" Margin="0,0,14,0"/>
       </Panel>
@@ -31,7 +31,7 @@
     <Border Canvas.Left="40" Canvas.Top="166" Width="404" Height="450" Background="#19243B"
             BorderBrush="#536589" BorderThickness="3" CornerRadius="14" Padding="12,8">
       <Grid RowDefinitions="*,Auto">
-        <Grid Name="Editor" RowDefinitions="Auto,*" RowSpacing="14" PointerPressed="Pick" PointerMoved="Drag"
+        <Grid Name="Editor" RowDefinitions="Auto,*" RowSpacing="9" PointerPressed="Pick" PointerMoved="Drag"
               PointerReleased="Drop" PointerCaptureLost="Cancel">
           <StackPanel Name="Tray" Background="Transparent" Spacing="5">
             <Button Classes="px parch" Padding="12,2" Content="{Binding RulesButtonText}" Command="{Binding ToggleRulesCommand}"/>
@@ -43,7 +43,7 @@
                 <TextBlock Classes="code" Text="▶  Drive to school"/>
               </Border>
               <ItemsControl ItemsSource="{Binding Rules}" ItemTemplate="{StaticResource Block}"/>
-              <TextBlock Classes="code" Foreground="#BDD6FF" Text="No rules yet" Margin="14,10" IsVisible="{Binding !Rules.Count}"/>
+              <TextBlock Classes="code" Foreground="#BDD6FF" Text="No rules yet" Margin="14,5" IsVisible="{Binding !Rules.Count}"/>
             </StackPanel>
           </Border>
           <Canvas Grid.RowSpan="2" IsHitTestVisible="False">
