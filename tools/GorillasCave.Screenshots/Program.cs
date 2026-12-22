@@ -204,9 +204,12 @@ doors.Reset();
 while (doors.Advance())
 {
     if (doors.ShowMoral && !doors.ShowSwitchOdds) Shot("doors-stay", 35);
+    if (doors.ShowThreeOdds && doors.ShowSwitchOdds) Shot("doors-explained", 35);
+    if (doors.ShowSeven && !doors.ShowSevenOdds)
+        Shot(doors.ExampleDoors.Any(d => d.IsOpen) ? "doors-seven-choice" : "doors-seven", 35);
     if (doors.IsChoosing) doors.PickCommand.Execute(doors.Doors[0]);
 }
-Shot("doors-explained", 35);
+Shot("doors-seven-odds", 35);
 liars = Room<LiarsViewModel>("liars");
 liars.Reset();
 liars.Advance();

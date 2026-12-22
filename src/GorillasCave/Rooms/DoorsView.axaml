@@ -88,7 +88,49 @@
     </c:Parchment>
     <Button Classes="px stone" Content="↻  Retry" Command="{Binding RetryCommand}" IsVisible="{Binding IsRevealed}"
             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,554,74,0" />
-    <c:Parchment IsVisible="{Binding ShowMoral}" HorizontalAlignment="Center" VerticalAlignment="Top"
+    <c:Parchment IsVisible="{Binding ShowSeven}" HorizontalAlignment="Center" VerticalAlignment="Top"
+                 Margin="0,244,0,0" Width="1040" Padding="24,20">
+      <StackPanel Spacing="14">
+        <Grid ColumnDefinitions="140,*" ColumnSpacing="8">
+          <Border Background="#403952" Padding="0,12">
+            <c:BlockText Text="Our pick" PixelSize="2" Color="#FFF2D3" HorizontalAlignment="Center" />
+          </Border>
+          <Border Grid.Column="1" Background="#175844" Padding="0,10">
+            <c:BlockText Text="The other 6 doors" PixelSize="3" Color="#FFF2D3" HorizontalAlignment="Center" />
+          </Border>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding ExampleDoors}" HorizontalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="r:DoorSlot">
+              <Panel Width="138">
+                <c:PixelImage Sprite="door_open" Scale="5" HorizontalAlignment="Center" />
+                <c:PixelImage Sprite="banana_rotten" Scale="4" IsVisible="{Binding IsOpen}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,24,0,0" />
+                <Panel Width="70" Height="110" VerticalAlignment="Bottom" IsVisible="{Binding !IsOpen}">
+                  <c:PixelImage Sprite="door_panel" Scale="5" />
+                  <c:BlockText Text="{Binding Label}" PixelSize="5" Color="#FFF2D3"
+                               HorizontalAlignment="Center" Margin="0,8,0,0" VerticalAlignment="Top" />
+                  <c:PixelImage Sprite="star" Scale="2" IsVisible="{Binding IsPicked}"
+                                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" />
+                </Panel>
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding ShowSevenOdds}">
+          <Border Background="#403952" Padding="0,12">
+            <c:BlockText Text="Stay   1 in 7" PixelSize="3" Color="#FFF2D3" HorizontalAlignment="Center" />
+          </Border>
+          <Border Grid.Column="1" Background="#175844" Padding="0,12">
+            <c:BlockText Text="Switch   6 in 7" PixelSize="3" Color="#FFF2D3" HorizontalAlignment="Center" />
+          </Border>
+        </Grid>
+      </StackPanel>
+    </c:Parchment>
+    <c:Parchment IsVisible="{Binding ShowThreeOdds}" HorizontalAlignment="Center" VerticalAlignment="Top"
                  Margin="0,270,0,0" Width="1040" Padding="32,24">
       <StackPanel Spacing="20">
         <StackPanel.Styles>

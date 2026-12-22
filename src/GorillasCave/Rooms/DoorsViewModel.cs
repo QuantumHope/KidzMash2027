@@ -41,7 +41,14 @@ public sealed partial class DoorsViewModel : RoomViewModel
     public ObservableCollection<DoorSlot> Doors { get; }
 
     [ObservableProperty] public partial string Prompt { get; set; } = "";
-    public bool ShowQuestion => IsChoosing || ShowMoral;
+    public bool ShowQuestion => IsChoosing || ShowThreeOdds;
+    public bool ShowThreeOdds => ShowMoral && !ShowSeven;
+    public IReadOnlyList<DoorSlot> ExampleDoors { get; } =
+        Enumerable.Range(0, 7).Select(i => new DoorSlot(i) { IsPicked = i == 0 }).ToArray();
+
+    [NotifyPropertyChangedFor(nameof(ShowQuestion), nameof(ShowThreeOdds))]
+    [ObservableProperty] public partial bool ShowSeven { get; set; }
+    [ObservableProperty] public partial bool ShowSevenOdds { get; set; }
 
     [NotifyPropertyChangedFor(nameof(ShowQuestion))]
     [ObservableProperty] public partial bool IsChoosing { get; set; }
@@ -57,7 +64,11 @@ public sealed partial class DoorsViewModel : RoomViewModel
     [ObservableProperty] public partial string StayText { get; set; } = "";
     [ObservableProperty] public partial string SwitchText { get; set; } = "";
 
-    partial void OnShowMoralChanged(bool value) => NotifyTally();
+    partial void OnShowMoralChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowThreeOdds));
+        NotifyTally();
+    }
     public bool ShowTally => IsSimulating || (HasSimulated && !ShowMoral);
     public bool ShowDoors => !ShowTally && !ShowMoral;
     public bool CanSimulate => IsRevealed && !HasSimulated && !IsSimulating;
@@ -101,6 +112,27 @@ public sealed partial class DoorsViewModel : RoomViewModel
             ShowSwitchOdds = true;
             Prompt = "Yes! Switching wins twice as often.";
             Hint = "Picked rotten? The gorilla shows the other rotten one!";
+            Play(Cue.Idea);
+        }
+        else if (!ShowSeven)
+        {
+            ShowSeven = true;
+            Prompt = "What if we had 7 doors? Let's pick door 1.";
+            Hint = "Would you bet on our door or all six other doors?";
+        }
+        else if (!ExampleDoors[1].IsOpen)
+        {
+            // An illustration only. Leave the original round and its random sequence alone.
+            foreach (var door in ExampleDoors.Skip(1).Take(5)) door.IsOpen = true;
+            Prompt = "The gorilla knows where the gold is. He shows 5 rotten bananas!";
+            Hint = "If our first pick was rotten, where must the gold be?";
+            Play(Cue.Rumble);
+        }
+        else if (!ShowSevenOdds)
+        {
+            ShowSevenOdds = true;
+            Prompt = "If we picked rotten, the gold has to be behind door 7!";
+            Hint = "6 of the 7 bananas are rotten. Switch to win on all 6!";
             Play(Cue.Idea);
         }
         else return false;
@@ -278,6 +310,8 @@ public sealed partial class DoorsViewModel : RoomViewModel
         _game = new MontyHallGame(_random);
         foreach (var d in Doors) d.Close();
         IsChoosing = IsRevealed = IsSimulating = HasSimulated = ShowMoral = ShowSwitchOdds = false;
+        ShowSeven = ShowSevenOdds = false;
+        foreach (var door in ExampleDoors) door.IsOpen = false;
         RoundsPlayed = StayWins = SwitchWins = 0;
         UpdateTallyText();
         Prompt = "One door hides the golden banana. Which door? Vote!";

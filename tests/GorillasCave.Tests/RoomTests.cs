@@ -142,6 +142,18 @@ public class RoomTests
 
         Assert.True(room.Advance());
         Assert.True(room.ShowSwitchOdds);
+        Assert.True(room.ShowThreeOdds);
+        Assert.True(room.Advance());
+        Assert.False(room.ShowQuestion);
+        Assert.False(room.ShowThreeOdds);
+        Assert.True(room.ShowSeven);
+        Assert.Equal(7, room.ExampleDoors.Count);
+        Assert.All(room.ExampleDoors, door => Assert.False(door.IsOpen));
+        Assert.True(room.Advance());
+        Assert.Equal(new[] { "1", "7" }, room.ExampleDoors.Where(d => !d.IsOpen).Select(d => d.Label));
+        Assert.False(room.ShowSevenOdds);
+        Assert.True(room.Advance());
+        Assert.True(room.ShowSevenOdds);
         Assert.False(room.Advance());
     }
 
@@ -153,6 +165,9 @@ public class RoomTests
         Assert.True(room.ShowMoral);
         Assert.False(room.ShowTally);
         room.RetryCommand.Execute(null);
+        Assert.False(room.ShowSeven);
+        Assert.False(room.ShowSevenOdds);
+        Assert.All(room.ExampleDoors, door => Assert.False(door.IsOpen));
         Assert.True(room.ShowDoors);
         Assert.False(room.ShowMoral);
         Assert.False(room.ShowSwitchOdds);
