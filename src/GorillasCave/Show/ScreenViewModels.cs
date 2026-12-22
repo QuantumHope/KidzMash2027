@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Avalonia.Threading;
 using GorillasCave.Audio;
+using GorillasCave.Rooms;
 
 namespace GorillasCave.Show;
 
@@ -72,7 +73,7 @@ public sealed partial class MapViewModel : ObservableObject
     };
 }
 
-/// <summary>The side-scrolling walk between rooms: the gorilla strolls right while the cave slides past.</summary>
+/// <summary>The side-scrolling walk between rooms: the gorilla leads the party while the cave slides past.</summary>
 public sealed partial class WalkViewModel : ObservableObject
 {
     public const double WorldWidth = 1920;
@@ -92,6 +93,18 @@ public sealed partial class WalkViewModel : ObservableObject
         var room = show.Rooms[index];
         LevelText = $"LEVEL {index + 1} OF {show.Rooms.Count}";
         RoomName = room.Name;
+        Challenge = room.Id.ToLowerInvariant() switch
+        {
+            "potions" => "Bet my potions fool you!",
+            "liars" => "Two clues. Still think you can beat me?",
+            "machines" => "Can you spot my sneaky sandwich bug?",
+            "doors" => "Feeling lucky? Pick a door!",
+            "golem" => "My golem NEVER tells secrets!",
+            "morality" => "Can your car dodge a banana?",
+            "bigask" => "Careful what you wish for. Hee hee!",
+            "treasure" => "Three keys? Ha! That banana's mine!",
+            _ => "Catch me if you can, treasure hunters!",
+        };
         UpdatePositions();
 
         if (animate)
@@ -113,6 +126,7 @@ public sealed partial class WalkViewModel : ObservableObject
     public int Index { get; }
     public string LevelText { get; }
     public string RoomName { get; }
+    public string Challenge { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDone))]
@@ -138,7 +152,7 @@ public sealed partial class WalkViewModel : ObservableObject
         // Ease out so the gorilla slows down as it reaches the door.
         double t = 1 - Math.Pow(1 - Progress, 2);
         ScrollX = t * (WorldWidth - 1280);
-        double gorillaWorld = 240 + t * 1080;
+        double gorillaWorld = 480 + t * 840;
         GorillaX = gorillaWorld - ScrollX;
         DoorX = 1560 - ScrollX;
         ExitDoorX = 40 - ScrollX;
@@ -188,6 +202,10 @@ public sealed partial class RoomStageViewModel : ObservableObject
         Room = room;
         Index = index;
         room.Cued += OnCued;
+        room.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Room.Hint)) Quip = null;
+        };
     }
 
     public ShowViewModel Show { get; }
@@ -212,7 +230,30 @@ public sealed partial class RoomStageViewModel : ObservableObject
     };
 
     /// <summary>Back to standing still, so the room shows a calm gorilla the next time it's on screen.</summary>
-    public void Calm() => Mood = GorillaMood.Idle;
+    public void Calm()
+    {
+        Mood = GorillaMood.Idle;
+        Quip = null;
+    }
+
+    [ObservableProperty] public partial string? Quip { get; private set; }
+
+    // Keep jokes on the result beat. A random blue sample isn't a correct answer.
+    private string? VictoryLine() => Room switch
+    {
+        EntranceViewModel => "Whoa! You woke up the bats!",
+        LiarsViewModel => "Two clues?! I only have one brain!",
+        MachinesViewModel => "You fixed lunch! Can you debug broccoli?",
+        DoorsViewModel { HasSimulated: true } => "100 rounds! My door arm is tired.",
+        DoorsViewModel => "Hey! That was my lunch!",
+        GolemViewModel { Voting: true } => "Secret agent high five!",
+        GolemViewModel { DoorOpen: true } => "Time to change my password...",
+        GolemViewModel => "Psst! Your secret is showing!",
+        MoralityViewModel => "No banana pancakes today!",
+        BigAskViewModel => "The spiders are throwing their own party.",
+        TreasureViewModel => "Fine. But I get the peel!",
+        _ => null,
+    };
 
     private void OnCued(Cue cue)
     {
@@ -221,6 +262,7 @@ public sealed partial class RoomStageViewModel : ObservableObject
         Show.Sound.Play(cue);
         var mood = MoodFor(cue);
         if (mood == GorillaMood.Idle) return;
+        Quip = mood == GorillaMood.Cheer ? VictoryLine() : null;
         Mood = mood;
         MoodStamp++;
     }

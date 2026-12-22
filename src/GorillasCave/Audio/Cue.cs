@@ -20,4 +20,5 @@ public enum Cue
     /// <summary>The fanfare when the treasure chest opens.</summary>
     Treasure,
     Laugh,
+    Siren,
 }

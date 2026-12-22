@@ -26,11 +26,19 @@
       <c:BlockText Text="{Binding LevelLabel}" PixelSize="5" />
     </c:Parchment>
 
-    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" VerticalAlignment="Bottom" Margin="32,0,32,24">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" VerticalAlignment="Bottom" Margin="32,0,32,0" Height="114">
       <Button Classes="px stone" Content="Map" Command="{Binding OpenMapCommand}" VerticalAlignment="Center" />
-      <TextBlock Grid.Column="1" Classes="light center small" Text="{Binding Room.Hint}" VerticalAlignment="Center" Margin="116,0,0,0" />
-      <Button Grid.Column="2" Classes="px" Content="Next ▶" Command="{Binding Show.NextCommand}" />
-      <Button Grid.Column="3" Classes="px stone" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" />
+      <StackPanel Grid.Column="1" Margin="124,0,0,0" VerticalAlignment="Center" Spacing="3" IsHitTestVisible="False">
+        <Grid ColumnDefinitions="16,*" IsVisible="{Binding Quip, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Path Fill="#FFE794" VerticalAlignment="Center" Data="M0,8 H6 V4 H12 V0 H16 V20 H12 V16 H6 V12 H0 Z" />
+          <Border Grid.Column="1" Background="#FFE794" BorderBrush="#B57431" BorderThickness="0,0,0,4" Padding="6,2">
+            <TextBlock Classes="center" FontSize="25" FontWeight="Bold" Text="{Binding Quip}" />
+          </Border>
+        </Grid>
+        <TextBlock Classes="light center small" Text="{Binding Room.Hint}" />
+      </StackPanel>
+      <Button Grid.Column="2" VerticalAlignment="Center" Classes="px" Content="Next ▶" Command="{Binding Show.NextCommand}" />
+      <Button Grid.Column="3" VerticalAlignment="Center" Classes="px stone" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" />
     </Grid>
   </Panel>
 </UserControl>

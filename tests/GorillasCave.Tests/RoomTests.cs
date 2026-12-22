@@ -54,7 +54,7 @@ public class RoomTests
         room.MoveUpCommand.Execute(null);
 
         PressNextUntilDone(room);
-        Assert.Equal("sandwich", room.OutputSprite);
+        Assert.True(room.IsFixed && room.Bench.Top);
     }
 
     [Fact]
@@ -105,6 +105,8 @@ public class RoomTests
         room.PickCommand.Execute(opened);
         room.Advance();
         Assert.True(room.IsChoosing);
+        Assert.True(room.ShowQuestion);
+        Assert.False(room.ShowSwitchOdds);
         var choice = room.Doors.Single(d => !d.IsOpen && d.IsPicked != swap);
         room.PickCommand.Execute(choice);
         room.PickCommand.Execute(room.Doors[1]);
@@ -121,6 +123,29 @@ public class RoomTests
     }
 
     [Fact]
+    public void Door_explanation_reveals_stay_before_switch()
+    {
+        var room = new DoorsViewModel(new Random(22));
+        room.Advance();
+        room.Advance();
+        room.PickCommand.Execute(room.Doors[0]);
+        room.Advance();
+        room.Advance();
+        room.Advance();
+        Assert.True(room.ShowTally);
+        Assert.False(room.ShowQuestion);
+
+        Assert.True(room.Advance());
+        Assert.True(room.ShowQuestion);
+        Assert.True(room.ShowMoral);
+        Assert.False(room.ShowSwitchOdds);
+
+        Assert.True(room.Advance());
+        Assert.True(room.ShowSwitchOdds);
+        Assert.False(room.Advance());
+    }
+
+    [Fact]
     public void Retry_after_explanation_closes_every_door_and_clears_tally()
     {
         var room = new DoorsViewModel(new Random(22));
@@ -130,6 +155,8 @@ public class RoomTests
         room.RetryCommand.Execute(null);
         Assert.True(room.ShowDoors);
         Assert.False(room.ShowMoral);
+        Assert.False(room.ShowSwitchOdds);
+        Assert.False(room.ShowQuestion);
         Assert.Equal(0, room.RoundsPlayed);
         Assert.All(room.Doors, d => Assert.False(d.IsPicked || d.IsOpen));
         room.Advance();
@@ -150,8 +177,8 @@ public class RoomTests
         Assert.True(frames[3].OnBread);
         Assert.False(frames[^1].Stuck);
         Assert.True(frames[^1].Top);
-        Assert.Equal([0, 1, 1, 1, 1, 2, 2, 2, 3], frames.Select(f => f.Slices));
-        Assert.Equal([0, 4, 7], frames.Select((f, i) => f.Holding ? i : -1).Where(i => i >= 0));
+        Assert.Equal([0, 1, 1, 1, 1, 2], frames.Select(f => f.Slices));
+        Assert.Equal([0, 4], frames.Select((f, i) => f.Holding ? i : -1).Where(i => i >= 0));
     }
 
     [Fact]
@@ -171,18 +198,18 @@ public class RoomTests
     {
         var room = new MachinesViewModel();
         var states = new List<(Workbench, string)> { (room.Bench, room.MachineSays) };
-        while (room.StepForwardCommand.CanExecute(null))
+        while (room.Position < room.Lines.Count)
         {
-            room.StepForwardCommand.Execute(null);
+            Assert.True(room.Advance());
             Assert.Equal(states.Count, room.Lines.Single(l => l.IsRunning).Number);
             states.Add((room.Bench, room.MachineSays));
         }
-        Assert.Equal("sandwich_yuck", room.OutputSprite);
+        Assert.True(room.Bench.Stuck && room.Bench.Top);
         for (int i = states.Count - 2; i >= 0; i--)
         {
             room.StepBackCommand.Execute(null);
             Assert.Equal(states[i], (room.Bench, room.MachineSays));
-            Assert.Null(room.OutputSprite);
+            Assert.False(room.Bench.Top);
         }
         Assert.False(room.StepBackCommand.CanExecute(null));
         room.Advance();
@@ -194,6 +221,39 @@ public class RoomTests
         room.RestartCommand.Execute(null);
         Assert.True(room.IsFixed);
         Assert.Equal(0, room.Position);
+    }
+
+    [Fact]
+    public void Hiding_the_tray_preserves_the_program_and_reset_hides_it_again()
+    {
+        var room = new MoralityViewModel();
+        Assert.False(room.RulesVisible);
+        room.ToggleRulesCommand.Execute(null);
+        Assert.True(room.RulesVisible);
+        var block = room.Available[0];
+        room.Toggle(block);
+        room.ToggleRulesCommand.Execute(null);
+        Assert.False(room.RulesVisible);
+        Assert.Equal(block, Assert.Single(room.Rules));
+        room.ToggleRulesCommand.Execute(null);
+        room.Reset();
+        Assert.False(room.RulesVisible);
+    }
+
+    [Fact]
+    public void Both_lights_change_before_the_robot_stops_and_waits_for_green()
+    {
+        var drive = new CityDrive(DrivingRule.Red);
+        List<Signal> first = [], turn = [];
+        for (int i = 0; i < 600 && !drive.Arrived; i++)
+        {
+            if (first.Count == 0 || first[^1] != drive.FirstSignal) first.Add(drive.FirstSignal);
+            if (turn.Count == 0 || turn[^1] != drive.TurnSignal) turn.Add(drive.TurnSignal);
+            drive.Step();
+        }
+        Signal[] expected = [Signal.Green, Signal.Yellow, Signal.Red, Signal.Green];
+        Assert.Equal(expected, first);
+        Assert.Equal(expected, turn);
     }
 
     [Fact]
@@ -237,10 +297,10 @@ public class RoomTests
             if (faster.TurnedOnRed) Assert.True(faster.Bananas[1].Clear);
         }
         Assert.True(stopped >= 18);
-        Assert.True(faster.Safe && faster.TurnedOnRed && !faster.TurnGreen);
+        Assert.True(faster.Safe && faster.TurnedOnRed && faster.TurnSignal == Signal.Red);
         Assert.False(normal.Arrived);
         for (int i = 0; i < 100; i++) normal.Step();
-        Assert.True(normal.Safe && normal.TurnGreen);
+        Assert.True(normal.Safe && normal.TurnSignal == Signal.Green);
         Assert.False(unsafeDrive.TurnedOnRed);
         Assert.True(unsafeDrive.Bananas[2].Flat);
     }

@@ -51,6 +51,7 @@ public sealed partial class LiarsViewModel : RoomViewModel
     {
         CanChoose = false;
         door.IsOpen = true;
+        foreach (var candidate in Doors) candidate.ShowMatches = true;
         Prompt = door.IsSafe
             ? $"Gold! Door {door.Number} is the only star door in the middle."
             : door.OnEnd
@@ -63,7 +64,7 @@ public sealed partial class LiarsViewModel : RoomViewModel
     public override void Reset()
     {
         FirstClue = SecondClue = CanChoose = false;
-        foreach (var door in Doors) door.IsOpen = false;
+        foreach (var door in Doors) door.IsOpen = door.ShowMatches = false;
         Prompt = "One door hides gold. The others hide bats! Each guardian knows one clue.";
         Hint = "Ask the first guardian";
     }
@@ -74,7 +75,9 @@ public sealed partial class ClueDoor(int number, string symbol) : ObservableObje
     public int Number { get; } = number;
     public string Symbol { get; } = symbol;
     public bool OnEnd => Number is 1 or 4;
-    public bool IsSafe => Symbol == "star" && !OnEnd;
+    public bool HasStar => Symbol == "star";
+    public bool IsSafe => HasStar && !OnEnd;
+    [ObservableProperty] public partial bool ShowMatches { get; set; }
     public string Prize => IsSafe ? "chest" : "bat";
     [ObservableProperty] public partial bool IsOpen { get; set; }
 }

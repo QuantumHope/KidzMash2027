@@ -50,7 +50,7 @@ public class SandwichMachineTests
         var (result, log) = SandwichMachine.Run(SandwichMachine.FixedProgram);
 
         Assert.Equal(SandwichResult.Perfect, result);
-        Assert.Equal(9, log.Count);
+        Assert.Equal(6, log.Count);
     }
 
     [Fact]

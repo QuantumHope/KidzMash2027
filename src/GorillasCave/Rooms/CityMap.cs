@@ -13,6 +13,8 @@ public sealed class CityMap : Control
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(30) };
     private int _frame;
+    private static readonly Geometry StopSign = Geometry.Parse(
+        "M332,3 H352 L367,18 V38 L352,53 H332 L317,38 V18 Z");
 
     public CityMap()
     {
@@ -107,26 +109,33 @@ public sealed class CityMap : Control
             var (x,y,_) = CityDrive.PointAt(i);
             Box(x-3,y-3,6,6,"#FFD05A");
         }
-        void Light(int x, bool green)
+        void Light(int x, Signal signal)
         {
             Box(x-4,30,8,18,dark);
-            Box(x-30,6,60,31,dark);
-            ctx.DrawEllipse(Ink(green ? "#663340" : "#FF4147"),null,new Point(x-13,21),11,11);
-            ctx.DrawEllipse(Ink(green ? "#55FC81" : "#225749"),null,new Point(x+13,21),11,11);
+            Box(x-42,6,84,31,dark);
+            ctx.DrawEllipse(Ink(signal == Signal.Red ? "#FF4147" : "#663340"),null,new Point(x-26,21),11,11);
+            ctx.DrawEllipse(Ink(signal == Signal.Yellow ? "#FFDC36" : "#685535"),null,new Point(x,21),11,11);
+            ctx.DrawEllipse(Ink(signal == Signal.Green ? "#55FC81" : "#225749"),null,new Point(x+26,21),11,11);
         }
-        Light(134,drive.FirstGreen);
-        Light(594,drive.TurnGreen);
+        Light(134,drive.FirstSignal);
+        Light(582,drive.TurnSignal);
         Box(630,8,144,27,dark);
         Label(638,10,"Right on red OK");
-        Box(340,24,6,23,dark);
-        Box(310,5,66,32,white);
-        Box(313,8,60,26,"#CF2345");
-        Label(322,10,"STOP");
+        Box(339,50,6,14,dark);
+        ctx.DrawGeometry(null,new Pen(Ink(dark),6),StopSign);
+        ctx.DrawGeometry(Ink("#D51F33"),new Pen(Brushes.White,3),StopSign);
+        Label(322,17,"STOP");
 
         void Banana(int x, int y, bool flat, int phase)
         {
             double hop = flat ? 0 : Math.Round(10*Math.Abs(Math.Sin((_frame+phase)*0.16)));
             ctx.DrawEllipse(Ink("#770E1728"),null,new Point(x,y+10),17,4);
+            if (drive.Safe)
+            {
+                bool left = (_frame / 9 + phase) % 2 == 0;
+                ctx.DrawImage(SpriteLibrary.Bitmap("banana_dance", flipX: left), new Rect(x - 24, y - 38 - hop, 48, 48));
+                return;
+            }
             ctx.DrawImage(SpriteLibrary.Bitmap("banana"),new Rect(x-(flat ? 25 : 14),y+(flat ? 4 : -9)-hop,
                 flat ? 50 : 28,flat ? 6 : 18));
         }

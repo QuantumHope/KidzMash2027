@@ -17,6 +17,7 @@ public static class Synth
         return cue switch
         {
             Cue.Laugh => Laugh(),
+            Cue.Siren => Siren(),
             Cue.Step => Step(random),
             Cue.Crackle => Crackle(random),
             Cue.Cheer => Notes([(72, 0.07), (76, 0.07), (79, 0.07), (84, 0.22)], 0.32f),
@@ -35,6 +36,21 @@ public static class Synth
 
     /// <summary>A square wave softened a little so it doesn't buzz on big speakers.</summary>
     private static double Square(double phase) => Math.Tanh(4 * Math.Sin(2 * Math.PI * phase)) * 0.8;
+
+    private static float[] Siren()
+    {
+        var samples = Buffer(0.9);
+        double phase = 0;
+        for (int i = 0; i < samples.Length; i++)
+        {
+            double progress = (double)i / samples.Length;
+            double hz = 900 - 330 * Math.Cos(2 * Math.Tau * progress);
+            phase += hz / SampleRate;
+            double envelope = Math.Min(1, Math.Min(progress * 50, (1 - progress) * 10));
+            samples[i] = (float)(0.28 * envelope * Square(phase));
+        }
+        return samples;
+    }
 
     private static float[] Laugh()
     {

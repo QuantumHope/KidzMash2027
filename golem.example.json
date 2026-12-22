@@ -1,0 +1,4 @@
+{
+  "endpoint": "https://YOUR-RESOURCE.openai.azure.com",
+  "deployment": "YOUR-DEPLOYMENT"
+}

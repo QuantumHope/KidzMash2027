@@ -30,6 +30,68 @@ public class ShowSoundTests
     }
 
     [Fact]
+    public void Siren_marks_each_violation_once_and_skips_do_not_stack_sounds()
+    {
+        var (show, sound) = ShowWith("morality");
+        var room = (MoralityViewModel)show.Rooms[0];
+        room.Advance();
+        for (int i = 0; i < 600 && room.Running; i++) room.Tick();
+        // Two red lights, one stop sign and three collisions.
+        Assert.Equal(6, sound.Played.Count(c => c == Cue.Siren));
+
+        sound.Played.Clear();
+        room.RunRobotCommand.Execute(null);
+        room.Advance();
+        Assert.Single(sound.Played, c => c == Cue.Siren);
+
+        sound.Played.Clear();
+        foreach (var rule in room.Available.ToArray()) room.Toggle(rule);
+        room.Advance();
+        for (int i = 0; i < 600 && room.Running; i++) room.Tick();
+        Assert.DoesNotContain(Cue.Siren, sound.Played);
+        Assert.Contains(Cue.Cheer, sound.Played);
+    }
+
+    [Fact]
+    public void Guardians_show_the_intersection_only_after_the_vote_and_save_the_joke_for_a_win()
+    {
+        var (show, sound) = ShowWith("liars");
+        sound.Muted = true;
+        var stage = show.Stage(0);
+        var room = (LiarsViewModel)stage.Room;
+        foreach (var pick in room.Doors)
+        {
+            show.ResetRoom();
+            room.Advance();
+            room.Advance();
+            Assert.Null(stage.Quip);
+            Assert.All(room.Doors, d => Assert.False(d.ShowMatches));
+            room.OpenCommand.Execute(pick);
+            Assert.All(room.Doors, d => Assert.True(d.ShowMatches));
+            Assert.Equal(3, Assert.Single(room.Doors, d => d.HasStar && !d.OnEnd).Number);
+            Assert.Equal(pick.Number == 3, stage.Quip != null);
+        }
+    }
+
+    [Fact]
+    public void Sandwich_joke_waits_for_the_last_step_and_clears_on_rewind()
+    {
+        var (show, _) = ShowWith("machines");
+        var stage = show.Stage(0);
+        var room = (MachinesViewModel)stage.Room;
+        room.MoveTo(room.Lines[3], 2);
+        for (int i = 0; i < room.Lines.Count; i++)
+        {
+            Assert.Null(stage.Quip);
+            room.Advance();
+        }
+        Assert.NotNull(stage.Quip);
+        Assert.NotEmpty(room.Hint);
+        room.StepBackCommand.Execute(null);
+        Assert.Null(stage.Quip);
+    }
+
+    [Fact]
     public void Potion_reaction_matches_the_drawn_color()
     {
         var (show, sound) = ShowWith("potions");
@@ -42,6 +104,8 @@ public class ShowSoundTests
         Assert.Equal(blue ? Cue.Cheer : Cue.Oops, sound.Played[^1]);
         Assert.Equal(blue ? GorillaMood.Cheer : GorillaMood.Oops, stage.Mood);
         Assert.Equal(1, stage.MoodStamp);
+        Assert.Null(stage.Quip);
+        Assert.Equal(new[] { "Blue by 16!", "Red by 8!", "Blue by 2!" }, room.Chests.Select(c => c.MarginText));
     }
 
     [Fact]

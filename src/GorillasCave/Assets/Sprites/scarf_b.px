@@ -1,0 +1,33 @@
+# scarf
+palette:
+x #160F23
+w #FFF4D7
+y #FFD455
+b #283455
+s #FFDBAC
+h #AB87FA
+t #6651BE
+a #F68A32
+pixels:
+......xx..xx...
+...xxxaaaxax...
+..xaaaaaaaaax..
+...xaaaayyaaxx.
+..xaaaassaaasx.
+..xaaasssssssx.
+..xaxssswxssxx.
+..xasssswxssxx.
+...xsssssswssx.
+....xssssxxx...
+xyyyyyyyyyyyx..
+...xhhyyyyyhx..
+..xhhhtthhhhtx.
+..xhxttthwyhtx.
+..xxstthhyhhxsx
+..xsssxtthhhxx.
+...xxxhhhhhhx..
+....xbbxxbbx...
+...xbbx..xbbx..
+..xhhx....xhhx.
+..xwwx....xwwx.
+...xx......xx..

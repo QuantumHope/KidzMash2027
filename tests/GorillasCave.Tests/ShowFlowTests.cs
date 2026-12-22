@@ -1,20 +1,61 @@
+using GorillasCave.Rooms;
 using GorillasCave.Show;
 
 namespace GorillasCave.Tests;
 
 public class ShowFlowTests
 {
+    [Fact]
+    public void Gorilla_challenges_follow_the_destination_even_when_reordered_or_skipped()
+    {
+        var show = new ShowViewModel(RoomCatalog.DefaultRooms.Reverse().ToList()) { AnimateWalks = false };
+        var challenges = new HashSet<string>();
+        for (int i = 0; i < show.Rooms.Count; i++)
+        {
+            show.WalkTo(i);
+            var walk = Assert.IsType<WalkViewModel>(show.Current);
+            walk.Progress = 0;
+            var challenge = walk.Challenge;
+            Assert.True(challenges.Add(challenge));
+            if (show.Rooms[i].Id == "treasure") Assert.Contains("keys", challenge);
+
+            show.Next();
+            Assert.Same(walk, show.Current);
+            Assert.True(walk.IsDone);
+            Assert.Equal(challenge, walk.Challenge);
+        }
+    }
+
     private static ShowViewModel TwoRoomShow() =>
         new([new RoomInfo("potions", "Poison Potions", true), new RoomInfo("golem", "Password Golem", true)]) { AnimateWalks = false };
 
     [Fact]
-    public void Starts_on_the_title_and_next_goes_to_the_map()
+    public void Enter_the_cave_opens_the_full_danger_preview()
+    {
+        var show = new ShowViewModel(RoomCatalog.DefaultRooms.Where(room => room.Enabled).ToList());
+        var title = Assert.IsType<TitleViewModel>(show.Current);
+        title.StartCommand.Execute(null);
+
+        var stage = Assert.IsType<RoomStageViewModel>(show.Current);
+        var entrance = Assert.IsType<EntranceViewModel>(stage.Room);
+        Assert.Equal("Yikes! That's a lot of danger.", entrance.Headline);
+        Assert.True(entrance.AllRevealed);
+        Assert.True(entrance.ShowReadyButton);
+        show.Next();
+        Assert.True(entrance.IsReady);
+
+        stage.OpenMapCommand.Execute(null);
+        Assert.IsType<MapViewModel>(show.Current);
+    }
+
+    [Fact]
+    public void Without_an_entrance_next_walks_to_the_first_room()
     {
         var show = TwoRoomShow();
         Assert.IsType<TitleViewModel>(show.Current);
 
         show.Next();
-        Assert.IsType<MapViewModel>(show.Current);
+        Assert.Equal(0, Assert.IsType<WalkViewModel>(show.Current).Index);
     }
 
     [Fact]

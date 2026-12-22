@@ -105,12 +105,19 @@ public sealed partial class EntranceViewModel : RoomViewModel
         if (AllRevealed) FinishReveal();
     }
 
+    public void ShowDangers()
+    {
+        IsPeeking = true;
+        IsReady = false;
+        FinishReveal();
+    }
+
     private void FinishReveal()
     {
         _timer?.Stop();
         foreach (var d in Dangers) d.IsRevealed = true;
         Headline = Dangers.Count == 0 ? "Twisty tunnels and tricky puzzles!" : "Yikes! That's a lot of danger.";
-        Detail = "Only clever adventurers make it to the treasure.";
+        Detail = "Gorilla: Bet you can't get my Golden Banana!";
         Hint = "Press Next when the room is ready";
     }
 
@@ -120,8 +127,8 @@ public sealed partial class EntranceViewModel : RoomViewModel
         if (!IsPeeking) Peek();
         if (IsRevealing) FinishReveal();
         IsReady = true;
-        Headline = "We'll need luck, logic and big brains!";
-        Detail = "Are you ready? Shout READY!";
+        Headline = "Follow my torch, adventurers!";
+        Detail = "Wizard Matthew-Hope: Shout READY if you can outwit him!";
         Hint = "Press Next to enter the cave";
         Play(Cue.Cheer);
     }

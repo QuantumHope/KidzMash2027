@@ -58,8 +58,16 @@
                 </Border>
               </StackPanel>
             </c:Parchment>
-            <Button Classes="px" Content="Show inside" Command="{Binding RevealCommand}" IsEnabled="{Binding !Revealed}"
+            <Button Classes="px" Content="Show inside" Command="{Binding RevealCommand}" IsVisible="{Binding !Revealed}"
                     HorizontalAlignment="Stretch" />
+            <Border Background="#211A31" BorderBrush="#816381" BorderThickness="4" Height="66" IsVisible="{Binding Revealed}">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Classes="center light" Text="{Binding MarginText}" FontSize="25" />
+                <Border Width="280" Height="10" Background="#FF5268">
+                  <Border Width="{Binding BlueWidth}" Background="#48A8FF" HorizontalAlignment="Left" />
+                </Border>
+              </StackPanel>
+            </Border>
           </StackPanel>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

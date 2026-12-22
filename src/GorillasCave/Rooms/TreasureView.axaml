@@ -37,12 +37,7 @@
     </ItemsControl>
 
     <Canvas>
-      <!-- Stars and the banana only once the chest is open. -->
-      <c:PixelImage Sprite="star" Scale="5" Canvas.Left="470" Canvas.Top="380" IsVisible="{Binding IsOpen}" />
-      <c:PixelImage Sprite="star" Scale="4" Canvas.Left="770" Canvas.Top="360" IsVisible="{Binding IsOpen}" />
-      <c:PixelImage Sprite="star" Scale="3" Canvas.Left="430" Canvas.Top="480" IsVisible="{Binding IsOpen}" />
-      <c:PixelImage Sprite="star" Scale="3" Canvas.Left="820" Canvas.Top="470" IsVisible="{Binding IsOpen}" />
-      <c:PixelImage Sprite="banana" Scale="6" Canvas.Left="598" Canvas.Top="352" IsVisible="{Binding IsOpen}" />
+      <c:TreasureBurst ZIndex="1" Width="640" Height="224" Canvas.Left="320" Canvas.Top="316" IsVisible="{Binding IsOpen}" />
 
       <Border Background="#59000000" Width="180" Height="8" Canvas.Left="550" Canvas.Top="556" />
       <Panel Canvas.Left="560" Canvas.Top="420" Width="160" Height="140">

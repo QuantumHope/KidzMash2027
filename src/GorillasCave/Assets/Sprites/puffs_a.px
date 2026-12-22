@@ -1,0 +1,33 @@
+# puffs
+palette:
+x #160F23
+w #FFF4D7
+y #FFD455
+b #283455
+s #CA7548
+h #45DCC8
+t #21848F
+a #523153
+pixels:
+..xxx.....xxx..
+.xaaaxxxxxaaax.
+xaaxaaaaaaaxaax
+xaahhhhhhhhhxax
+.xxaaaaaaxaaax.
+..xaaassssssax.
+..xaassssxssxx.
+..xasssssxssxx.
+...xssswsssssx.
+....xssssxxsx..
+....xxsssssxx..
+...xhhyyyyyhx..
+..xhhhtthhhhtx.
+..xhxttthwyhtx.
+..xxstthhyhhxsx
+..xsssxtthhhxx.
+...xxxhhhhhhx..
+....xbbxxbbx...
+....xbxx.xbx...
+...xhhx..xhhx..
+...xwwx..xwwx..
+....xx....xx...

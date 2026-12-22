@@ -30,6 +30,21 @@ public sealed partial class MoralityViewModel : RoomViewModel
     [ObservableProperty] public partial int NotOkay { get; set; }
     private bool _showMoral;
 
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(RulesButtonText))]
+    public partial bool RulesVisible { get; set; }
+    public string RulesButtonText => RulesVisible ? "Hide rules" : "Show rules";
+
+    [RelayCommand]
+    private void ToggleRules()
+    {
+        RulesVisible = !RulesVisible;
+        if (!Running && !Drive.Arrived) SetEditorHint();
+    }
+
+    private void SetEditorHint() => Hint = RulesVisible
+        ? "Drag or tap a block to add or remove it"
+        : "Run the robot or show rules to edit its program";
+
     public void Toggle(RuleBlock block)
     {
         if (Running) return;
@@ -46,7 +61,7 @@ public sealed partial class MoralityViewModel : RoomViewModel
         Okay = NotOkay = 0;
         Prompt = Rules.Count == 0 ? "Can our robot get to school without squashing a banana?"
             : "Try the new rules. Watch both lights and the STOP sign!";
-        Hint = "Drag or tap a block to add or remove it";
+        SetEditorHint();
     }
 
     [RelayCommand]
@@ -64,12 +79,13 @@ public sealed partial class MoralityViewModel : RoomViewModel
     {
         if (!Running) return;
         Drive.Step();
-        if (Prompt != Drive.Message)
-        {
-            Prompt = Drive.Message;
-            if (Drive.HitBanana) Play(Cue.Oops);
-        }
-        if (!Drive.Arrived) return;
+        Prompt = Drive.Message;
+        if (Drive.Violation) Play(Cue.Siren);
+        if (Drive.Arrived) Finish();
+    }
+
+    private void Finish(bool skippedViolation = false)
+    {
         Running = false;
         CanVote = true;
         int flat = Drive.Bananas.Count(b => b.Flat);
@@ -79,7 +95,7 @@ public sealed partial class MoralityViewModel : RoomViewModel
             : Drive.TurnedOnRed ? "Safe at school! We stopped, checked and turned on red."
             : "Safe at school! Could we turn sooner at the second light?";
         Hint = Available.Count > 0 ? "Vote, then edit the rules or press Next" : "Vote, then press Next for the big idea";
-        Play(Drive.Safe ? Cue.Cheer : Cue.Oops);
+        Play(Drive.Safe ? Cue.Cheer : skippedViolation ? Cue.Siren : Cue.Oops);
     }
 
     [RelayCommand] private void VoteOkay() => Okay++;
@@ -87,7 +103,17 @@ public sealed partial class MoralityViewModel : RoomViewModel
 
     public override bool Advance()
     {
-        if (Running) { while (Running) Tick(); }
+        if (Running)
+        {
+            // Play at most one siren for the part of the drive the presenter skips.
+            bool violation = false;
+            while (!Drive.Arrived)
+            {
+                Drive.Step();
+                violation |= Drive.Violation;
+            }
+            Finish(violation);
+        }
         else if (!Drive.Arrived) RunRobot();
         else if (Available.Count > 0) Toggle(Blocks.First(Available.Contains));
         else if (!_showMoral)
@@ -104,6 +130,7 @@ public sealed partial class MoralityViewModel : RoomViewModel
     public override void Reset()
     {
         Running = false;
+        RulesVisible = false;
         Rules.Clear();
         Available.Clear();
         foreach (var block in Blocks) Available.Add(block);

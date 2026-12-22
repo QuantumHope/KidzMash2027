@@ -11,12 +11,15 @@
       <c:Torch Canvas.Left="90" Canvas.Top="130" />
       <c:Torch Canvas.Left="1078" Canvas.Top="130" />
       <c:PixelImage Sprite="star" Scale="5" Canvas.Left="60" Canvas.Top="500" />
-      <c:PixelImage Sprite="star" Scale="4" Canvas.Left="420" Canvas.Top="540" />
-      <c:PixelImage Sprite="chest_open" Scale="7" Canvas.Left="150" Canvas.Top="516" />
-      <c:PixelImage Sprite="banana" Scale="5" Canvas.Left="300" Canvas.Top="555" />
-      <c:ReactingGorilla Scale="6" FlipX="True" Canvas.Left="960" Canvas.Top="390" Mood="Cheer" RepeatEvery="3.5" />
-      <c:Parchment Canvas.Left="250" Canvas.Top="110" Width="700" Padding="28,26">
-        <StackPanel Spacing="16" HorizontalAlignment="Center">
+      <c:PixelImage Sprite="star" Scale="4" Canvas.Left="409" Canvas.Top="508" />
+      <c:PixelImage Sprite="chest_open" Scale="7" Canvas.Left="150" Canvas.Top="502" />
+      <c:PixelImage Sprite="banana_gold" Scale="6" Canvas.Left="292" Canvas.Top="522" />
+      <Viewbox Width="360" Canvas.Left="490" Canvas.Top="452">
+        <c:Adventurers />
+      </Viewbox>
+      <c:ReactingGorilla Scale="6" FlipX="True" Canvas.Left="980" Canvas.Top="390" PeelHat="True" Mood="Cheer" RepeatEvery="3.5" />
+      <c:Parchment Canvas.Left="250" Canvas.Top="28" Width="700" Padding="28,18">
+        <StackPanel Spacing="12" HorizontalAlignment="Center">
           <c:BlockText Text="YOU ESCAPED!" PixelSize="8" Shadow="#E8B23A" HorizontalAlignment="Center" />
           <StackPanel Orientation="Horizontal" Spacing="12">
             <StackPanel Width="192" Spacing="10">
@@ -38,7 +41,7 @@
               <TextBlock Classes="center" Text="Keep us safe" FontSize="24" />
             </StackPanel>
           </StackPanel>
-          <TextBlock Classes="center" Text="Show us how you solved each puzzle!" />
+          <TextBlock Classes="center" Text="You got the gold. I got a new hat!" />
           <Button Classes="px" Content="Play again" HorizontalAlignment="Center" Margin="0,8,0,0"
                   Command="{Binding RestartCommand}" />
         </StackPanel>

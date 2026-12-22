@@ -65,6 +65,13 @@ public sealed partial class PotionChest : ObservableObject
 
     public string Name { get; }
     public string[] Contents { get; }
+    public string MarginText => (2 * _blue - Size) switch
+    {
+        > 0 and var lead => $"Blue by {lead}!",
+        < 0 and var lead => $"Red by {-lead}!",
+        _ => "A tie!"
+    };
+    public double BlueWidth => 14 * _blue;
     public string Answer => $"{_blue} blue · {Size - _blue} red";
     [ObservableProperty] public partial int BlueCount { get; set; }
     [ObservableProperty] public partial int RedCount { get; set; }

@@ -14,10 +14,13 @@
       <c:PixelImage Sprite="guardian" Scale="6" FlipX="True" Canvas.Left="1056" Canvas.Top="416"
                     Recolor="p=#9C6A5A q=#7A4E44 r=#C89A8A" />
       <c:Parchment Canvas.Left="46" Canvas.Top="232" Width="440" Padding="16,12" IsVisible="{Binding FirstClue}">
-        <TextBlock Classes="center" TextWrapping="Wrap" Text="The safe door has a star." />
+        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+          <c:PixelImage Sprite="star" Scale="4" VerticalAlignment="Center" />
+          <TextBlock Classes="center" Text="The safe door has a star." />
+        </StackPanel>
       </c:Parchment>
       <c:Parchment Canvas.Left="794" Canvas.Top="232" Width="440" Padding="16,12" IsVisible="{Binding SecondClue}">
-        <TextBlock Classes="center" TextWrapping="Wrap" Text="Bats guard both ends!" />
+        <TextBlock Classes="center" TextWrapping="Wrap" Text="Gold is behind door 2 or 3." Foreground="#144373" />
       </c:Parchment>
     </Canvas>
     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,234,0,0" IsVisible="{Binding !SecondClue}">
@@ -32,7 +35,20 @@
         <DataTemplate x:DataType="r:ClueDoor">
           <Button Classes="bare" Command="{Binding $parent[UserControl].((r:LiarsViewModel)DataContext).OpenCommand}"
                   CommandParameter="{Binding}">
-            <Panel>
+            <StackPanel Spacing="8">
+              <Border Background="#E0181429" BorderBrush="#746185" BorderThickness="3" Padding="2,4" Height="48"
+                      IsVisible="{Binding ShowMatches}">
+                <Grid ColumnDefinitions="*,*,*">
+                  <Border Background="#716684" Height="5" Width="18" IsVisible="{Binding !HasStar}" />
+                  <Border Grid.Column="1" Background="#716684" Height="5" Width="18" IsVisible="{Binding OnEnd}" />
+                  <c:PixelImage Sprite="star" Scale="4" HorizontalAlignment="Center" IsVisible="{Binding HasStar}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Number}" Foreground="#94EDFF" FontWeight="Bold" FontSize="24"
+                             HorizontalAlignment="Center" IsVisible="{Binding !OnEnd}" />
+                  <c:PixelImage Grid.Column="2" Sprite="check" Scale="5" HorizontalAlignment="Center"
+                                IsVisible="{Binding IsSafe}" />
+                </Grid>
+              </Border>
+              <Panel>
               <c:PixelImage Sprite="door" Scale="7" IsVisible="{Binding !IsOpen}" />
               <c:PixelImage Sprite="door_open" Scale="7" IsVisible="{Binding IsOpen}" />
               <c:BlockText Text="{Binding Number}" PixelSize="5" Color="#F1E2BE" Shadow="#120C10"
@@ -40,7 +56,8 @@
               <c:PixelImage Sprite="{Binding Symbol}" Scale="6" VerticalAlignment="Top" Margin="0,81,0,0" IsVisible="{Binding !IsOpen}" HorizontalAlignment="Center" />
               <c:PixelImage Sprite="{Binding Prize}" Scale="5" IsVisible="{Binding IsOpen}"
                             HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" />
-            </Panel>
+              </Panel>
+            </StackPanel>
           </Button>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

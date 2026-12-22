@@ -9,7 +9,7 @@ namespace GorillasCave.Rooms;
 
 public sealed partial class MachinesViewModel : RoomViewModel
 {
-    private readonly List<Workbench> _frames = [];
+    public IReadOnlyList<Workbench> Frames { get; private set; } = [];
     private IReadOnlyList<string> _log = [];
     private SandwichResult _result;
     private bool _gaveHint;
@@ -21,14 +21,13 @@ public sealed partial class MachinesViewModel : RoomViewModel
     [ObservableProperty] public partial Workbench Bench { get; set; } = new();
     [ObservableProperty] public partial string Prompt { get; set; } = "";
     [ObservableProperty] public partial string MachineSays { get; set; } = "";
-    [ObservableProperty] public partial string? OutputSprite { get; set; }
     [ObservableProperty] public partial bool ShowMoral { get; set; }
 
     public string Progress => $"{Position} / {Lines.Count}";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Progress))]
-    [NotifyCanExecuteChangedFor(nameof(StepBackCommand), nameof(StepForwardCommand), nameof(RestartCommand))]
+    [NotifyCanExecuteChangedFor(nameof(StepBackCommand), nameof(RestartCommand))]
     public partial int Position { get; set; }
 
     [ObservableProperty]
@@ -44,7 +43,7 @@ public sealed partial class MachinesViewModel : RoomViewModel
             if (_result == SandwichResult.PeelInside)
             {
                 Select(Lines.First(l => l.Step == SandwichStep.PeelBanana));
-                Prompt = "Peel both bananas BEFORE putting the first one on the bread.";
+                Prompt = "Peel the banana BEFORE putting it on the bread.";
             }
             else Prompt = "Let's try a working program. Watch the order of the blocks.";
             Hint = "Drag a block or press Next for the fix";
@@ -95,10 +94,8 @@ public sealed partial class MachinesViewModel : RoomViewModel
     [RelayCommand(CanExecute = nameof(CanBack))]
     private void Restart() => Seek(0);
 
-    [RelayCommand(CanExecute = nameof(CanForward))]
     private void StepForward()
     {
-        if (!CanForward()) return;
         Seek(Position + 1);
         Play(CanForward() ? Cue.Blip : IsFixed ? Cue.Cheer : Cue.Oops);
     }
@@ -109,16 +106,10 @@ public sealed partial class MachinesViewModel : RoomViewModel
         Position = position;
         _gaveHint = ShowMoral = false;
         foreach (var line in Lines) line.IsRunning = line.Number == position;
-        Bench = position == 0 ? new() : _frames[position - 1];
-        MachineSays = position == 0 ? "BEEP. Ready to build a double-decker!" : _log[position - 1];
-        OutputSprite = CanForward() ? null : _result switch
-        {
-            SandwichResult.Perfect => "sandwich",
-            SandwichResult.PeelInside => "sandwich_yuck",
-            _ => null
-        };
+        Bench = Frames[position];
+        MachineSays = position == 0 ? "BEEP. Ready to build a sandwich!" : _log[position - 1];
         Prompt = CanForward() ? "What will the robot do next? Follow the blocks in order." : SandwichMachine.Explain(_result);
-        Hint = CanForward() ? "Drag blocks to reorder • Forward runs one block"
+        Hint = CanForward() ? "Drag blocks to reorder • Next runs one block"
             : IsFixed ? "Press Next for the big idea" : "Drag a block to fix the program";
     }
 
@@ -135,8 +126,9 @@ public sealed partial class MachinesViewModel : RoomViewModel
     private void Prepare()
     {
         for (int i = 0; i < Lines.Count; i++) Lines[i].Number = i + 1;
-        _frames.Clear();
-        (_result, _log) = SandwichMachine.Run(Lines.Select(l => l.Step), _frames);
+        var frames = new List<Workbench> { new() };
+        (_result, _log) = SandwichMachine.Run(Lines.Select(l => l.Step), frames);
+        Frames = frames;
         OnPropertyChanged(nameof(IsFixed));
         Seek(0);
         MoveUpCommand.NotifyCanExecuteChanged();

@@ -6,7 +6,10 @@
              x:DataType="r:DoorsViewModel">
   <Panel>
     <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1040" Padding="28,12">
-      <TextBlock Classes="prompt" Text="{Binding Prompt}" />
+      <StackPanel Spacing="10">
+        <c:BlockText Text="Do we switch?" PixelSize="7" HorizontalAlignment="Center" IsVisible="{Binding ShowQuestion}" />
+        <TextBlock Classes="prompt" Text="{Binding Prompt}" />
+      </StackPanel>
     </c:Parchment>
 
     <Button Classes="px" Content="Play 100 rounds" IsVisible="{Binding CanSimulate}" Command="{Binding SimulateCommand}"
@@ -19,10 +22,17 @@
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="r:DoorSlot">
-          <StackPanel Spacing="8">
-            <c:PixelImage Sprite="star" Scale="4" HorizontalAlignment="Center" Opacity="{Binding IsPicked, Converter={x:Static r:RoomConverters.ShowIf}}" />
-            <Button Classes="bare" Command="{Binding $parent[UserControl].((r:DoorsViewModel)DataContext).PickCommand}"
-                    CommandParameter="{Binding}">
+          <Button Classes="bare" VerticalAlignment="Bottom"
+                  Command="{Binding $parent[UserControl].((r:DoorsViewModel)DataContext).PickCommand}"
+                  CommandParameter="{Binding}">
+            <StackPanel Spacing="8">
+              <Panel IsVisible="{Binding $parent[UserControl].((r:DoorsViewModel)DataContext).IsChoosing}">
+                <Border Background="#F1E2BE" BorderBrush="#2B1D12" BorderThickness="4" Padding="0,10"
+                        Margin="0,0,0,10" IsVisible="{Binding !IsOpen}">
+                  <c:BlockText HorizontalAlignment="Center" PixelSize="3" Text="{Binding ActionLabel}" />
+                </Border>
+              </Panel>
+              <c:PixelImage Sprite="star" Scale="4" HorizontalAlignment="Center" Opacity="{Binding IsPicked, Converter={x:Static r:RoomConverters.ShowIf}}" />
               <Panel>
                 <c:PixelImage Sprite="door_open" Scale="7" />
                 <c:PixelImage Sprite="{Binding Behind}" Scale="5"
@@ -35,14 +45,10 @@
                   <c:PixelImage Sprite="door_panel" Scale="7" />
                   <c:BlockText Text="{Binding Label}" PixelSize="6" Color="#F1E2BE" Shadow="#120C10"
                                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0" />
-                  <TextBlock HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12"
-                             Foreground="#FFF6C0" FontSize="22" FontWeight="Bold"
-                             IsVisible="{Binding $parent[UserControl].((r:DoorsViewModel)DataContext).IsChoosing}"
-                             Text="{Binding ActionLabel}" />
                 </Panel>
               </Panel>
-            </Button>
-          </StackPanel>
+            </StackPanel>
+          </Button>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
@@ -83,68 +89,43 @@
     <Button Classes="px stone" Content="↻  Retry" Command="{Binding RetryCommand}" IsVisible="{Binding IsRevealed}"
             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,554,74,0" />
     <c:Parchment IsVisible="{Binding ShowMoral}" HorizontalAlignment="Center" VerticalAlignment="Top"
-                 Margin="0,214,0,0" Width="960" Padding="26,16">
-      <Grid ColumnDefinitions="*,*,*,260" RowDefinitions="Auto,72,72,72" ColumnSpacing="12" RowSpacing="10">
-        <Grid.Styles>
-          <Style Selector="Border.closed, Border.prize, Border.opened">
-            <Setter Property="Background" Value="#302539" />
-            <Setter Property="BorderBrush" Value="#51455C" />
+                 Margin="0,270,0,0" Width="1040" Padding="32,24">
+      <StackPanel Spacing="20">
+        <StackPanel.Styles>
+          <Style Selector="Border.win, Border.loss">
+            <Setter Property="Height" Value="84" />
+            <Setter Property="Background" Value="#793D49" />
+            <Setter Property="BorderBrush" Value="#2B1D12" />
             <Setter Property="BorderThickness" Value="4" />
           </Style>
-          <Style Selector="Border.prize">
-            <Setter Property="BorderBrush" Value="#FFCE53" />
+          <Style Selector="Border.win">
+            <Setter Property="Background" Value="#175844" />
           </Style>
-          <Style Selector="Border.opened">
-            <Setter Property="Background" Value="#645065" />
+          <Style Selector="c|BlockText">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="PixelSize" Value="4" />
           </Style>
-        </Grid.Styles>
-        <TextBlock Classes="center" Text="★ Your pick" />
-        <TextBlock Grid.Column="1" Classes="center" Text="Door 2" />
-        <TextBlock Grid.Column="2" Classes="center" Text="Door 3" />
-        <TextBlock Grid.Column="3" Classes="center" Text="Who wins?" />
-        <Border Grid.Row="1" Grid.Column="0" Classes="prize">
-          <c:PixelImage Sprite="banana_gold" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
-        </Border>
-        <Border Grid.Row="1" Grid.Column="1" Classes="closed">
-          <c:PixelImage Sprite="banana_rotten" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
-        </Border>
-        <Border Grid.Row="1" Grid.Column="2" Classes="opened">
-          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
-            <c:PixelImage Sprite="banana_rotten" Scale="3" />
-            <TextBlock Text="Opened" FontSize="21" Foreground="#FFF2D3" VerticalAlignment="Center" />
-          </StackPanel>
-        </Border>
-        <Border Grid.Row="2" Grid.Column="0" Classes="closed">
-          <c:PixelImage Sprite="banana_rotten" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
-        </Border>
-        <Border Grid.Row="2" Grid.Column="1" Classes="prize">
-          <c:PixelImage Sprite="banana_gold" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
-        </Border>
-        <Border Grid.Row="2" Grid.Column="2" Classes="opened">
-          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
-            <c:PixelImage Sprite="banana_rotten" Scale="3" />
-            <TextBlock Text="Opened" FontSize="21" Foreground="#FFF2D3" VerticalAlignment="Center" />
-          </StackPanel>
-        </Border>
-        <Border Grid.Row="3" Grid.Column="0" Classes="closed">
-          <c:PixelImage Sprite="banana_rotten" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
-        </Border>
-        <Border Grid.Row="3" Grid.Column="1" Classes="opened">
-          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
-            <c:PixelImage Sprite="banana_rotten" Scale="3" />
-            <TextBlock Text="Opened" FontSize="21" Foreground="#FFF2D3" VerticalAlignment="Center" />
-          </StackPanel>
-        </Border>
-        <Border Grid.Row="3" Grid.Column="2" Classes="prize">
-          <c:PixelImage Sprite="banana_gold" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
-        </Border>
-        <Border Grid.Row="1" Grid.Column="3" Background="#403952">
-          <TextBlock Classes="center light" VerticalAlignment="Center" FontWeight="Bold" Text="Stay   1 in 3" />
-        </Border>
-        <Border Grid.Row="2" Grid.RowSpan="2" Grid.Column="3" Background="#E8B23A">
-          <TextBlock Classes="center" VerticalAlignment="Center" FontWeight="Bold" Text="Switch   2 in 3" />
-        </Border>
-      </Grid>
+          <Style Selector="c|PixelImage">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+          </Style>
+        </StackPanel.Styles>
+        <Grid ColumnDefinitions="190,*,*,*,210" ColumnSpacing="6">
+          <c:BlockText Text="Stay" />
+          <Border Grid.Column="1" Classes="win"><c:PixelImage Sprite="banana_gold" Scale="5" /></Border>
+          <Border Grid.Column="2" Classes="loss"><c:PixelImage Sprite="banana_rotten" Scale="5" /></Border>
+          <Border Grid.Column="3" Classes="loss"><c:PixelImage Sprite="banana_rotten" Scale="5" /></Border>
+          <c:BlockText Grid.Column="4" Text="1 in 3" />
+        </Grid>
+        <Grid ColumnDefinitions="190,*,*,*,210" ColumnSpacing="6" IsVisible="{Binding ShowSwitchOdds}">
+          <c:BlockText Text="Switch" />
+          <Border Grid.Column="1" Classes="loss"><c:PixelImage Sprite="banana_rotten" Scale="5" /></Border>
+          <Border Grid.Column="2" Classes="win"><c:PixelImage Sprite="banana_gold" Scale="5" /></Border>
+          <Border Grid.Column="3" Classes="win"><c:PixelImage Sprite="banana_gold" Scale="5" /></Border>
+          <c:BlockText Grid.Column="4" Text="2 in 3" />
+        </Grid>
+      </StackPanel>
     </c:Parchment>
   </Panel>
 </UserControl>

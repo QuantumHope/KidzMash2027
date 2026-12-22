@@ -41,11 +41,16 @@ public sealed partial class DoorsViewModel : RoomViewModel
     public ObservableCollection<DoorSlot> Doors { get; }
 
     [ObservableProperty] public partial string Prompt { get; set; } = "";
+    public bool ShowQuestion => IsChoosing || ShowMoral;
+
+    [NotifyPropertyChangedFor(nameof(ShowQuestion))]
     [ObservableProperty] public partial bool IsChoosing { get; set; }
     [ObservableProperty] public partial bool IsRevealed { get; set; }
     [ObservableProperty] public partial bool IsSimulating { get; set; }
     [ObservableProperty] public partial bool HasSimulated { get; set; }
+    [NotifyPropertyChangedFor(nameof(ShowQuestion))]
     [ObservableProperty] public partial bool ShowMoral { get; set; }
+    [ObservableProperty] public partial bool ShowSwitchOdds { get; set; }
     [ObservableProperty] public partial int RoundsPlayed { get; set; }
     [ObservableProperty] public partial int StayWins { get; set; }
     [ObservableProperty] public partial int SwitchWins { get; set; }
@@ -88,8 +93,14 @@ public sealed partial class DoorsViewModel : RoomViewModel
         else if (!ShowMoral)
         {
             ShowMoral = true;
-            Prompt = "Two doors left. A 1 in 2 chance? No! The gorilla always reveals a rotten banana, never the golden one.";
-            Hint = "Every time your first pick is rotten, switching wins!";
+            Prompt = "Staying wins only when we pick gold first.";
+            Hint = "What if we picked a rotten banana first?";
+        }
+        else if (!ShowSwitchOdds)
+        {
+            ShowSwitchOdds = true;
+            Prompt = "Yes! Switching wins twice as often.";
+            Hint = "Picked rotten? The gorilla shows the other rotten one!";
             Play(Cue.Idea);
         }
         else return false;
@@ -137,8 +148,8 @@ public sealed partial class DoorsViewModel : RoomViewModel
     {
         foreach (var frame in Visit(door)) yield return frame;
         IsChoosing = true;
-        Prompt = $"Rotten banana! Click door {_game.Picked + 1} to stay or door {_game.SwitchDoor + 1} to switch.";
-        Hint = "The gorilla always shows a rotten banana. The gold stays hidden!";
+        Prompt = "The gorilla always shows us a rotten banana.";
+        Hint = $"Vote! Stay with door {_game.Picked + 1} or switch to door {_game.SwitchDoor + 1}?";
     }
 
     private IEnumerable<int> FinalReveal(DoorSlot choice)
@@ -242,8 +253,8 @@ public sealed partial class DoorsViewModel : RoomViewModel
         IsSimulating = false;
         HasSimulated = true;
         Prompt = $"After {SimulatedRounds} rounds: staying won {StayWins} times, switching won {SwitchWins}!";
+        Hint = "Why does switching help?";
         Play(Cue.Cheer);
-        Hint = "Press Next for the big idea";
     }
 
     private void UpdateTallyText()
@@ -266,7 +277,7 @@ public sealed partial class DoorsViewModel : RoomViewModel
         Laughing = FacingLeft = false;
         _game = new MontyHallGame(_random);
         foreach (var d in Doors) d.Close();
-        IsChoosing = IsRevealed = IsSimulating = HasSimulated = ShowMoral = false;
+        IsChoosing = IsRevealed = IsSimulating = HasSimulated = ShowMoral = ShowSwitchOdds = false;
         RoundsPlayed = StayWins = SwitchWins = 0;
         UpdateTallyText();
         Prompt = "One door hides the golden banana. Which door? Vote!";

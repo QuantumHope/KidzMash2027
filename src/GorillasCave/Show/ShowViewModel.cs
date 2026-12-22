@@ -2,11 +2,12 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GorillasCave.Audio;
+using GorillasCave.Rooms;
 
 namespace GorillasCave.Show;
 
 /// <summary>
-/// Runs the whole show: title, map, then a walk and a room for each level, then the finale.
+/// Runs the whole show: title, entrance, walks between rooms, then the finale.
 /// The presenter mostly just presses Next; Back, Map and the number keys are there for detours.
 /// </summary>
 public sealed partial class ShowViewModel : ObservableObject
@@ -67,6 +68,10 @@ public sealed partial class ShowViewModel : ObservableObject
     {
         switch (Current)
         {
+            case TitleViewModel when NextRoomIndex == 0 && Rooms.FirstOrDefault() is EntranceViewModel entrance:
+                entrance.ShowDangers();
+                JumpToRoom(0);
+                return;
             case RoomStageViewModel stage when stage.Room.Advance():
                 return;
             case RoomStageViewModel:
@@ -75,6 +80,7 @@ public sealed partial class ShowViewModel : ObservableObject
             case WalkViewModel walk when !walk.IsDone:
                 walk.Finish();
                 return;
+            case TitleViewModel:
             case MapViewModel:
                 WalkToNextRoom();
                 return;

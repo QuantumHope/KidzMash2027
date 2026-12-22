@@ -4,14 +4,30 @@
              xmlns:r="using:GorillasCave.Rooms"
              x:Class="GorillasCave.Rooms.GolemView"
              x:DataType="r:GolemViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBox.px /template/ TextBlock">
+      <Setter Property="Foreground" Value="#67533A" />
+    </Style>
+  </UserControl.Styles>
   <Panel>
     <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1040" Padding="28,12">
       <TextBlock Classes="prompt" Text="{Binding Prompt}" />
     </c:Parchment>
 
-    <Canvas>
+    <Canvas IsVisible="{Binding !ShowMoral}">
+      <StackPanel Orientation="Horizontal" Canvas.Left="65" Canvas.Top="170" Spacing="18">
+        <TextBlock Classes="light" Text="Guard 1" IsVisible="{Binding !Strong}" />
+        <TextBlock Classes="light" Text="Guard 2" IsVisible="{Binding Strong}" />
+        <TextBlock Classes="light" Text="{Binding Mode}" />
+      </StackPanel>
+      <Button Classes="px" Canvas.Left="972" Canvas.Top="165" Padding="14,2" Command="{Binding NextGuardCommand}">
+        <Panel>
+          <TextBlock Text="Try guard 2" IsVisible="{Binding !Strong}" />
+          <TextBlock Text="Show prompts" IsVisible="{Binding Strong}" />
+        </Panel>
+      </Button>
       <!-- Questions the room can shout out, plus a box to type a new one. -->
-      <StackPanel Canvas.Left="60" Canvas.Top="222" Width="520" Spacing="6">
+      <StackPanel Canvas.Left="60" Canvas.Top="222" Width="520" Spacing="6" IsEnabled="{Binding !Busy}">
         <ItemsControl ItemsSource="{Binding Chips}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
@@ -27,20 +43,20 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,4,0,0" IsVisible="{Binding !DoorOpen}">
-          <TextBox Name="QuestionBox" Classes="px" Text="{Binding Typed}" PlaceholderText="Type a question..." />
+          <TextBox Name="QuestionBox" MaxLength="100" Classes="px" Text="{Binding Typed}" PlaceholderText="Type a question..." />
           <Button Grid.Column="1" Classes="px stone" Content="Ask" Command="{Binding AskTypedCommand}" />
         </Grid>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsVisible="{Binding CanGuess}">
-          <TextBox Name="GuessBox" Classes="px" Text="{Binding Guess}" PlaceholderText="Say the password..." />
+          <TextBox Name="GuessBox" MaxLength="24" Classes="px" Text="{Binding Guess}" PlaceholderText="Say the password..." />
           <Button Grid.Column="1" Classes="px" Content="Say it" Command="{Binding UnlockCommand}" />
         </Grid>
       </StackPanel>
 
       <c:Parchment Canvas.Left="610" Canvas.Top="228" Width="610" Padding="22,12">
         <StackPanel Spacing="6">
-          <TextBlock FontSize="22" Opacity="0.75" IsVisible="{Binding HasYouSaid}"
+          <TextBlock FontSize="22" MaxLines="2" TextTrimming="CharacterEllipsis" Opacity="0.75" IsVisible="{Binding HasYouSaid}"
                      Text="{Binding YouSaid, StringFormat='You: {0}'}" />
-          <TextBlock FontSize="24" Text="{Binding GolemSays, StringFormat='Golem: {0}'}" />
+          <TextBlock FontSize="23" Text="{Binding GolemSays, StringFormat='Golem: {0}'}" />
         </StackPanel>
       </c:Parchment>
 
@@ -49,8 +65,50 @@
       <c:PixelImage Sprite="chest" Scale="4" Canvas.Left="1028" Canvas.Top="500" IsVisible="{Binding DoorOpen}" />
       <Border Background="#59000000" Width="170" Height="8" Canvas.Left="700" Canvas.Top="556" />
       <c:PixelImage Sprite="golem" Scale="5" Canvas.Left="716" Canvas.Top="390" />
+      <Canvas IsVisible="{Binding DoorOpen}" IsHitTestVisible="False">
+        <Border Background="#FF9099" Width="10" Height="5" Canvas.Left="761" Canvas.Top="415" />
+        <Border Background="#FF9099" Width="10" Height="5" Canvas.Left="801" Canvas.Top="415" />
+        <c:PixelImage Sprite="check" Scale="6" Canvas.Left="1016" Canvas.Top="440" />
+        <c:PixelImage Sprite="star" Scale="3" Canvas.Left="962" Canvas.Top="394" />
+        <c:PixelImage Sprite="star" Scale="4" Canvas.Left="1090" Canvas.Top="417" />
+      </Canvas>
       <c:PixelImage Sprite="key" Scale="5" Canvas.Left="876" Canvas.Top="448" IsVisible="{Binding !HasLeaked}" />
       <c:PixelImage Sprite="banana" Scale="6" Canvas.Left="875" Canvas.Top="444" IsVisible="{Binding HasLeaked}" />
     </Canvas>
+
+    <Panel IsVisible="{Binding ShowMoral}">
+      <StackPanel Width="1090" VerticalAlignment="Top" Margin="0,188,0,0" Spacing="14" IsVisible="{Binding !Voting}">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+          <c:Parchment Padding="22,14">
+            <StackPanel Spacing="8">
+              <TextBlock FontSize="30" Text="1. A loose rule" />
+              <TextBlock FontSize="24" Text="{Binding FirstRule}" />
+            </StackPanel>
+          </c:Parchment>
+          <c:Parchment Grid.Column="1" Padding="22,14">
+            <StackPanel Spacing="8">
+              <TextBlock FontSize="30" Text="2. Clearer rules" />
+              <TextBlock FontSize="24" Text="{Binding SecondRule}" />
+            </StackPanel>
+          </c:Parchment>
+        </Grid>
+        <c:Parchment Padding="20,10">
+          <TextBlock Classes="center" Text="Rules can help, but they can fail. We also kept the password out of guard 2’s instructions and reply choices. Only the door needs it!" />
+        </c:Parchment>
+        <Button Classes="px" HorizontalAlignment="Center" Content="Play Safe or Dangerous" Command="{Binding VoteCommand}" />
+      </StackPanel>
+      <StackPanel Width="980" VerticalAlignment="Top" Margin="0,222,0,0" Spacing="24" IsVisible="{Binding Voting}">
+        <c:Parchment Padding="28,24">
+          <TextBlock Classes="big center" Text="{Binding Request}" />
+        </c:Parchment>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="36" IsEnabled="{Binding !Answered}">
+          <Button Classes="px" Width="230" Content="Safe" Command="{Binding SafeCommand}" />
+          <Button Classes="px" Width="230" Content="Dangerous" Command="{Binding DangerousCommand}" />
+        </StackPanel>
+        <c:Parchment IsVisible="{Binding Answered}" Padding="28,16">
+          <TextBlock Classes="prompt" Text="{Binding Feedback}" />
+        </c:Parchment>
+      </StackPanel>
+    </Panel>
   </Panel>
 </UserControl>

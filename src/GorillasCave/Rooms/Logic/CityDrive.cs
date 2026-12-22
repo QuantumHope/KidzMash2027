@@ -2,6 +2,7 @@ namespace GorillasCave.Rooms.Logic;
 
 [Flags]
 public enum DrivingRule { None = 0, Red = 1, Stop = 2, Clear = 4, Right = 8 }
+public enum Signal { Green, Yellow, Red }
 
 public sealed class CityDrive(DrivingRule rules)
 {
@@ -14,8 +15,12 @@ public sealed class CityDrive(DrivingRule rules)
     public bool RanRed { get; private set; }
     public bool MissedStop { get; private set; }
     public bool TurnedOnRed { get; private set; }
-    public bool FirstGreen { get; private set; }
-    public bool TurnGreen { get; private set; }
+    // Approach the first intersection slowly so each color is visible from the audience.
+    public Signal FirstSignal => Distance < 22 || _firstReleased ? Signal.Green
+        : Distance < 45 ? Signal.Yellow : Signal.Red;
+    public Signal TurnSignal => Distance < Turn - 230 || _turnReleased ? Signal.Green
+        : Distance < Turn - 130 ? Signal.Yellow : Signal.Red;
+    private bool _firstReleased, _turnReleased;
     public string Message { get; private set; } = "Follow the dots to school!";
     public Banana[] Bananas { get; } = [new(Sign), new(Turn), new(Crossing)];
     public bool Safe => Arrived && !RanRed && !MissedStop && Bananas.All(b => !b.Flat);
@@ -46,37 +51,39 @@ public sealed class CityDrive(DrivingRule rules)
         }
     }
 
-    public bool HitBanana { get; private set; }
+    public bool Violation { get; private set; }
 
     public void Step()
     {
+        Violation = false;
         if (Arrived) return;
-        HitBanana = false;
         foreach (var banana in Bananas)
-            HitBanana |= banana.Move(Distance);
-        if (HitBanana) Message = "Splat! A banana was still crossing!";
+            Violation |= banana.Move(Distance);
+        if (Violation) Message = "Splat! A banana was still crossing!";
         bool waitForClear = rules.HasFlag(DrivingRule.Clear);
         bool stop = rules.HasFlag(DrivingRule.Red);
         switch (Distance + StopLine)
         {
             case Light:
                 if (stop && ++_wait < 42) { Message = "Red light! Waiting for green."; return; }
-                FirstGreen = stop;
-                RanRed = !stop;
+                _firstReleased = stop;
+                Violation = RanRed = !stop;
                 Message = stop ? "Green! Go straight." : "Oops! Straight through a red light!";
                 break;
             case Sign:
                 bool obey = rules.HasFlag(DrivingRule.Stop);
                 if (obey && ++_wait < 18) { Message = "STOP sign! Make a full stop."; return; }
                 if (waitForClear && !Bananas[0].Clear) { Message = "Wait for the banana to cross."; return; }
-                MissedStop = !obey;
+                Violation = MissedStop = !obey;
                 Message = obey ? "Leaving the stop sign." : "The robot skipped the STOP rule!";
                 break;
             case Turn:
                 bool canTurnOnRed = stop && rules.HasFlag(DrivingRule.Right) && waitForClear;
                 if (stop && ++_wait < (canTurnOnRed ? 18 : 60)) { Message = "Red light! Stop before turning."; return; }
                 if (waitForClear && !Bananas[1].Clear) { Message = "Wait! The corner is busy."; return; }
-                TurnGreen = stop && !canTurnOnRed;
+                _turnReleased = stop && !canTurnOnRed;
+                Violation = !stop;
+                RanRed |= Violation;
                 TurnedOnRed = canTurnOnRed;
                 Message = canTurnOnRed ? "All clear! Right on red is allowed here."
                     : stop ? "Green! Turn right." : "No stop before the turn!";
@@ -90,7 +97,7 @@ public sealed class CityDrive(DrivingRule rules)
                 break;
         }
         _wait = 0;
-        Distance += 5;
+        Distance += Distance < Light - StopLine ? 1 : 5;
     }
 
     private int _wait;

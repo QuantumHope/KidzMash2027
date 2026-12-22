@@ -13,11 +13,18 @@
       <c:Torch Canvas.Left="{Binding Torch4X}" Canvas.Top="150" />
       <c:PixelImage Sprite="door_open" Scale="8" Canvas.Left="{Binding ExitDoorX}" Canvas.Top="344" />
       <c:PixelImage Sprite="door" Scale="8" Canvas.Left="{Binding DoorX}" Canvas.Top="344" />
-      <Panel Canvas.Left="{Binding GorillaX}" Canvas.Top="420">
-        <Border Background="#59000000" Width="150" Height="8" Margin="20,136,0,0"
+      <Canvas Canvas.Left="{Binding GorillaX}" Canvas.Top="420">
+        <c:Adventurers Canvas.Left="-450" Canvas.Top="-45" Walking="{Binding IsWalking}" />
+        <Border Background="#59000000" Width="150" Height="8" Canvas.Left="20" Canvas.Top="136"
                 HorizontalAlignment="Left" VerticalAlignment="Top" />
-        <c:PixelImage Frames="gorilla_a,gorilla_b" Animate="{Binding IsWalking}" Scale="4" />
-      </Panel>
+        <c:PixelImage Frames="gorilla_a,gorilla_b" Animate="{Binding IsWalking}" IsVisible="{Binding IsWalking}" Scale="4" />
+        <c:PixelImage Sprite="gorilla_laugh" FlipX="True" IsVisible="{Binding IsDone}" Scale="4" />
+        <Border Canvas.Left="-390" Canvas.Top="-132" Width="680" Height="68"
+                Background="#FFF4D7" BorderBrush="#190F20" BorderThickness="5">
+          <TextBlock Classes="center" FontSize="30" VerticalAlignment="Center" Text="{Binding Challenge}" />
+        </Border>
+        <Polygon Points="0,0 36,0 18,36" Canvas.Left="54" Canvas.Top="-70" Fill="#FFF4D7" />
+      </Canvas>
     </Canvas>
     <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,36,0,0" Padding="40,20" MinWidth="520">
       <StackPanel Spacing="10" HorizontalAlignment="Center">

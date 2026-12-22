@@ -1,0 +1,33 @@
+# cap
+palette:
+x #160F23
+w #FFF4D7
+y #FFD455
+b #283455
+s #FFC18B
+h #EF5743
+t #A22C44
+a #733C30
+pixels:
+.....xxxxxxx....
+....xhhhhhhhx...
+...xhhhyhhhhx...
+...xtthhhhhhhxxx
+...xtttxxxxxxxxx
+...xaaassssssx..
+...xaxsssxssxx..
+...xsssssxssxx..
+....xsswsssssx..
+.....xsssxxsx...
+....xxsssssxx...
+...xhhyyyyyhx...
+..xhhhtthhhhtx..
+..xhxttthwyhtx..
+..xxstthhyhhxsx.
+..xsssxtthhhxx..
+...xxxhhhhhhx...
+....xbbxxbbx....
+...xbbx..xbbx...
+..xhhx....xhhx..
+..xwwx....xwwx..
+...xx......xx...

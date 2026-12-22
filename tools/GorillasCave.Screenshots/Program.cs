@@ -22,6 +22,7 @@ var rooms = RoomCatalog.DefaultRooms.Select(r => r with { Enabled = true }).ToLi
 var show = new ShowViewModel(rooms) { AnimateWalks = false };
 // Catch every gorilla a quarter second into its reaction: mid-hop on a cheer, mid-shake on an oops.
 ReactingGorilla.FreezeAt = 0.22;
+TreasureBurst.FreezeFrame = 5;
 var window = new MainWindow { DataContext = show, Width = 1280, Height = 720 };
 window.Show();
 
@@ -53,7 +54,7 @@ T Room<T>(string id) where T : RoomViewModel
 }
 
 Shot("title");
-show.Next();
+show.OpenMap();
 Shot("map");
 
 show.WalkTo(2);
@@ -96,11 +97,14 @@ void ClickMachineButton(object command)
     window.MouseUp(center, Avalonia.Input.MouseButton.Left);
     Dispatcher.UIThread.RunJobs();
 }
-ClickMachineButton(machines.StepForwardCommand);
-if (!machines.Bench.Holding) throw new InvalidOperationException("Forward did not pick up bread.");
+SandwichScene.FreezeAt = .8;
+ClickMachineButton(show.NextCommand);
+Shot("machine-return", 38);
+SandwichScene.FreezeAt = 1;
+if (!machines.Bench.Holding) throw new InvalidOperationException("Next did not pick up bread.");
 ClickMachineButton(machines.StepBackCommand);
 if (machines.Position != 0) throw new InvalidOperationException("Back did not rewind.");
-while (machines.StepForwardCommand.CanExecute(null)) machines.Advance();
+while (machines.Position < machines.Lines.Count) machines.Advance();
 Shot("machine-bug");
 // Drag the fourth block up one slot, just as the presenter would.
 var blocks = window.GetVisualDescendants().OfType<Avalonia.Controls.ItemsControl>().Single(c => c.Name == "Blocks");
@@ -115,7 +119,12 @@ window.MouseDown(peel, Avalonia.Input.MouseButton.Left);
 window.MouseMove(bananaBlock);
 window.MouseUp(bananaBlock, Avalonia.Input.MouseButton.Left);
 if (!machines.IsFixed) throw new InvalidOperationException("Dragging the peel block failed.");
-while (machines.StepForwardCommand.CanExecute(null)) machines.Advance();
+while (machines.Position < machines.Lines.Count)
+{
+    SandwichScene.FreezeAt = machines.Position == 2 ? .5 : 1;
+    ClickMachineButton(show.NextCommand);
+    if (machines.Position == 3) Shot("machine-peel", 39);
+}
 Shot("machine-fixed");
 
 var doors = Room<DoorsViewModel>("doors");
@@ -137,12 +146,21 @@ golem.Advance();
 Shot("golem-tricked");
 golem.Advance();
 Shot("golem-open");
+golem.Advance();
+golem.Advance();
+Shot("golem-second", 36);
+golem.NextGuardCommand.Execute(null);
+Shot("golem-prompts", 37);
+golem.VoteCommand.Execute(null);
+golem.SafeCommand.Execute(null);
+Shot("golem-vote", 38);
 
 var morality = Room<MoralityViewModel>("morality");
 Shot("morality");
 morality.Advance();
 morality.Advance();
 Shot("morality-rule-1");
+morality.ToggleRulesCommand.Execute(null);
 for (int i = 0; i < 4; i++)
 {
     morality.Advance(); // add a block
@@ -185,6 +203,7 @@ doors = Room<DoorsViewModel>("doors");
 doors.Reset();
 while (doors.Advance())
 {
+    if (doors.ShowMoral && !doors.ShowSwitchOdds) Shot("doors-stay", 35);
     if (doors.IsChoosing) doors.PickCommand.Execute(doors.Doors[0]);
 }
 Shot("doors-explained", 35);

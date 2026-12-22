@@ -24,7 +24,7 @@
     </c:Parchment>
     <Border Canvas.Left="52" Canvas.Top="166" Width="596" Height="450" Background="#19243B"
             BorderBrush="#536589" BorderThickness="3" CornerRadius="16" Padding="10,6">
-      <StackPanel Spacing="6">
+      <StackPanel Spacing="11">
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="10,0">
           <TextBlock Classes="label" Text="Robot program" />
           <Button Grid.Column="1" Classes="px stone" Padding="12,0" Content="↑ Up" Command="{Binding MoveUpCommand}" />
@@ -35,12 +35,12 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="r:ProgramLine">
               <Border Classes="slot" Classes.active="{Binding IsRunning}" Classes.selected="{Binding IsSelected}"
-                      Height="41" CornerRadius="9" Cursor="Hand">
+                      Height="48" CornerRadius="9" Cursor="Hand">
                 <Grid ColumnDefinitions="50,*,42">
                   <TextBlock Text="{Binding Number}" Classes="label" HorizontalAlignment="Center"
                              Classes.active="{Binding IsRunning}" />
                   <Path Grid.Column="1" Fill="{Binding Color}" Stroke="#11203B" StrokeThickness="2"
-                        Data="M8,0 H26 L34,7 H64 L72,0 H470 Q478,0 478,8 V33 Q478,41 470,41 H72 L64,48 H34 L26,41 H8 Q0,41 0,33 V8 Q0,0 8,0 Z" />
+                        Data="M8,0 H26 L34,7 H64 L72,0 H470 Q478,0 478,8 V40 Q478,48 470,48 H72 L64,55 H34 L26,48 H8 Q0,48 0,40 V8 Q0,0 8,0 Z" />
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" Margin="20,0,0,0">
                     <c:PixelImage Sprite="{Binding Icon}" Scale="2" Width="38" VerticalAlignment="Center" HorizontalAlignment="Center" />
                     <TextBlock Classes="label" Text="{Binding Text}" />
@@ -52,35 +52,17 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="22">
+          <Button Classes="px stone" Padding="14,6" Content="Restart" Command="{Binding RestartCommand}" />
+          <Button Classes="px stone" Content="◀ Back" Command="{Binding StepBackCommand}" />
+          <TextBlock Classes="label" Width="100" TextAlignment="Center" Text="{Binding Progress}" />
+        </StackPanel>
       </StackPanel>
     </Border>
     <c:Parchment Canvas.Left="672" Canvas.Top="166" Width="550" Padding="12,10">
       <TextBlock Classes="center" Text="{Binding MachineSays}" FontSize="22" />
     </c:Parchment>
-    <Border Canvas.Left="769" Canvas.Top="255" Width="20" Height="110" Background="#8A8AA2" BorderBrush="#161323" BorderThickness="4" />
-    <Border Canvas.Left="769" Canvas.Top="245" Width="373" Height="20" Background="#6FA4E8" BorderBrush="#161323" BorderThickness="4" />
-    <Canvas Canvas.Left="{Binding Bench.ClawX}" Canvas.Top="240">
-      <Canvas.Transitions><Transitions><DoubleTransition Property="Canvas.Left" Duration="0:0:0.25" /></Transitions></Canvas.Transitions>
-      <Border Width="42" Height="31" Background="#E8B23A" BorderBrush="#161323" BorderThickness="4" />
-      <Border Width="12" Height="20" Canvas.Top="30" Canvas.Left="15" Background="#8A8AA2" />
-      <Border Width="58" Height="24" Canvas.Top="47" Canvas.Left="-8" BorderBrush="#E8B23A" BorderThickness="9,9,9,0" />
-      <c:PixelImage Sprite="bread" Scale="6" Canvas.Left="-33" Canvas.Top="65" IsVisible="{Binding Bench.Holding}" />
-    </Canvas>
-    <c:PixelImage Sprite="machine" Scale="6" Canvas.Left="678" Canvas.Top="348" />
-    <Border Canvas.Left="892" Canvas.Top="476" Width="322" Height="32" Background="#52362A" BorderBrush="#D08D50" BorderThickness="0,8,0,0" />
-    <Border Canvas.Left="985" Canvas.Top="468" Width="172" Height="8" Background="#D4F8FF" />
-    <c:PixelImage Sprite="bread" Scale="6" Canvas.Left="1017" Canvas.Top="444" IsVisible="{Binding Bench.Bottom}" />
-    <c:PixelImage Sprite="{Binding Bench.First.Sprite}" Scale="5" Canvas.Left="{Binding Bench.First.X}" Canvas.Top="{Binding Bench.First.Y}" />
-    <c:PixelImage Sprite="bread" Scale="6" Canvas.Left="1017" Canvas.Top="{Binding Bench.MiddleY}" IsVisible="{Binding Bench.Middle}" />
-    <c:PixelImage Sprite="{Binding Bench.Second.Sprite}" Scale="5" Canvas.Left="{Binding Bench.Second.X}" Canvas.Top="{Binding Bench.Second.Y}" />
-    <c:PixelImage Sprite="bread" Scale="6" Canvas.Left="1017" Canvas.Top="{Binding Bench.TopY}" IsVisible="{Binding Bench.Top}" />
-    <TextBlock Canvas.Left="1150" Canvas.Top="370" Text="!" FontSize="74" FontWeight="Bold" Foreground="#FF835D" IsVisible="{Binding Bench.Stuck}" />
-    <c:PixelImage Sprite="{Binding OutputSprite}" Scale="4" Canvas.Left="1140" Canvas.Top="266" />
-    <StackPanel Canvas.Left="673" Canvas.Top="542" Orientation="Horizontal" Spacing="12">
-      <Button Classes="px stone" Padding="14,6" Content="Restart" Command="{Binding RestartCommand}" />
-      <Button Classes="px stone" Content="◀ Back" Command="{Binding StepBackCommand}" />
-      <TextBlock Classes="label" Width="100" TextAlignment="Center" Text="{Binding Progress}" />
-      <Button Classes="px" Content="Forward ▶" Command="{Binding StepForwardCommand}" />
-    </StackPanel>
+    <r:SandwichScene Width="1280" Height="620" ClipToBounds="True" IsHitTestVisible="False"
+                     Position="{Binding Position}" />
   </Canvas>
 </UserControl>

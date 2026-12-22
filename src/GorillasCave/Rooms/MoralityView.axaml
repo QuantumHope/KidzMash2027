@@ -34,8 +34,8 @@
         <Grid Name="Editor" RowDefinitions="Auto,*" RowSpacing="14" PointerPressed="Pick" PointerMoved="Drag"
               PointerReleased="Drop" PointerCaptureLost="Cancel">
           <StackPanel Name="Tray" Background="Transparent" Spacing="5">
-            <TextBlock Classes="code" Text="Rule blocks" Foreground="#BDD6FF"/>
-            <ItemsControl ItemsSource="{Binding Available}" ItemTemplate="{StaticResource Block}"/>
+            <Button Classes="px parch" Padding="12,2" Content="{Binding RulesButtonText}" Command="{Binding ToggleRulesCommand}"/>
+            <ItemsControl IsVisible="{Binding RulesVisible}" ItemsSource="{Binding Available}" ItemTemplate="{StaticResource Block}"/>
           </StackPanel>
           <Border Grid.Row="1" Name="ProgramArea" Background="#304160" CornerRadius="9">
             <StackPanel>
@@ -43,7 +43,7 @@
                 <TextBlock Classes="code" Text="▶  Drive to school"/>
               </Border>
               <ItemsControl ItemsSource="{Binding Rules}" ItemTemplate="{StaticResource Block}"/>
-              <TextBlock Classes="code" Foreground="#BDD6FF" Text="Drop a rule here" Margin="14,10" IsVisible="{Binding !Rules.Count}"/>
+              <TextBlock Classes="code" Foreground="#BDD6FF" Text="No rules yet" Margin="14,10" IsVisible="{Binding !Rules.Count}"/>
             </StackPanel>
           </Border>
           <Canvas Grid.RowSpan="2" IsHitTestVisible="False">

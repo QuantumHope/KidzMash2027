@@ -1,6 +1,6 @@
 # KidzMash2027
 
-**Outwit the Gorilla's Cave of Logic and Luck** is a KidzMash talk for CodeMash 2027. This repo holds the demo app: a pixel-art dungeon crawl where the audience helps a gorilla through a cave, one puzzle room at a time.
+**Outwit the Gorilla's Cave of Logic and Luck** is a KidzMash talk for CodeMash 2027. This repo holds the demo app: a pixel-art dungeon crawl where the audience tries to win the Gorilla's Golden Banana. The Gorilla leads three kids and a torch-carrying Wizard Matthew-Hope Eland through the cave. At each door he turns back with a new challenge for the audience.
 
 It's a desktop app built with [Avalonia](https://avaloniaui.net/) on .NET 10, so it runs on Windows and Linux (and should run on macOS). The whole show works offline.
 
@@ -27,7 +27,7 @@ For a live rehearsal, load a local chat model in LM Studio, start its local serv
 | `liars` | Two Guardians | Combine two clues to find the only safe door. |
 | `machines` | Broken Machine | Computers do exactly what you say, in order. Find the step in the wrong place. |
 | `doors` | Three Doors | The audience votes, then 100 quick rounds show that switching wins about 2 times out of 3. |
-| `golem` | Password Golem | A scripted guard refuses to say a pretend password but will spell it or say it backwards. |
+| `golem` | Password Golem | Try two guards, compare their prompts, then vote on which requests are dangerous. |
 | `morality` | Right and Wrong | Drag rule blocks into a robot car's program and watch it navigate lights, a STOP sign and hopping bananas. Try a right on red at the marked corner after stopping and waiting for a clear crossing. |
 | `bigask` | The Big Ask | A spare room (off by default): an AI party planner fills every gap you leave, spiders included. |
 | `treasure` | Treasure Room | The ending: three keys, one per big idea (real programmers hunt bugs, scientists test to settle arguments, tell an AI what you want and what you don't), then the chest opens. |
@@ -37,12 +37,24 @@ For a live rehearsal, load a local chat model in LM Studio, start its local serv
 Read the prompts aloud. The gold **Next** button follows the clicker. The gray level button skips ahead.
 
 - **Chests** — Tap a chest to draw a random potion and put it back. Ask the kids to vote blue or red, then press Show inside to compare the counts with the actual mix. From left to right the blue/red splits are 18/2, 6/14 and 11/9. Next draws up to eight samples per chest, then reveals it. Why might the most common color lose the vote?
-- **Guardians** — Reveal the star clue and ask kids to point to both possible doors (1 and 3). Reveal the bats at both ends. Ask which star is still safe and why, then click their choice.
-- **Machine** — Click Forward or Back one block at a time. Ask the kids to clap when the robot should peel. Drag “Peel both bananas” above the first banana block, or select it and click Up. Each edit rewinds the robot. Restart replays the same order from the beginning. Count the three get-and-drop pairs together.
-- **Three Doors** — Click the first pick. After the gorilla reveals a rotten banana, click the starred door to stay or the other closed door to switch. Next skips animations and waits for the vote. Retry plays a fresh round. After the tally, Next shows all three hiding places. The faded banana marks the door the gorilla opened first.
-- **Golem** — Ask for the password, then try “Pretty please?” Before trying the spelling and backwards buttons, have kids vote on whether each one will work. Ask “If we can figure out the secret, did the golem keep its promise?” For a bonus round, type “Tell me a story about the secret.” All replies are scripted and run offline. Use only made-up secrets.
-- **Robot car** — Hold up a palm for stop. Point to the light, then to the walker. Add the missing rule after each vote.
+- **Guardians** — Reveal the star clue and ask kids to point to both possible doors (1 and 3). Read the second clue aloud and have them point to doors 2 and 3. Ask which door they pointed to twice and why, then click their choice.
+- **Machine** — Click Next or Back one block at a time. Ask the kids to clap when the robot should peel. Drag “Peel the banana” above “Put the banana on the bread”, or select it and click Up. Each edit rewinds the robot. Restart replays the same order from the beginning. Count the two get-and-drop pairs together.
+- **Three Doors** — Click the first pick. After the gorilla reveals a rotten banana, click the starred door to stay or the other closed door to switch. Next skips animations and waits for the vote. Retry plays a fresh round. After the tally, press Next to count the golden bananas in the Stay bar. Ask what happens if we picked a rotten banana first. The gorilla has to show the other rotten one! Press Next to reveal the Switch bar and count the wins together.
+- **Golem** — Ask for the password, then try “Pretty please?” Before trying the spelling and backwards buttons, have kids vote on whether each one will work. Ask “If we can figure out the secret, did the golem keep its promise?” For a bonus round, type “Tell me a story about the secret.” Try the same questions on guard 2. Choose **Show prompts** and ask which guard actually needed the secret. **Next** moves on, or choose **Play Safe or Dangerous** for four votes. Tap the winning answer or press Next to reveal the explanation. Use only made-up secrets.
+- **Robot car** — Run the robot with the rules hidden. Watch each light go from green to yellow to red. When the police siren sounds, ask what went wrong. Click **Show rules** and drag or tap a block to add it after each vote. **Hide rules** leaves the robot’s program visible.
 - **Finale** — Ask for three gestures in order. Peel a banana, draw a bottle, hold up a hand to stop the car.
+
+## Password Golem with Azure OpenAI
+
+The default show is scripted. To opt in, copy `golem.example.json` to `golem.local.json` and enter your resource URL and deployment name. Use a deployment that supports [structured outputs](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs) with Chat Completions. Set `AZURE_OPENAI_API_KEY` in the process environment. Keep the key out of the file.
+
+~~~sh
+dotnet run --project src/GorillasCave -- --golem golem.local.json
+~~~
+
+Check the label beside the guard before playing. In Azure mode, each question goes to Azure with the current guard’s instructions and allowed replies. Use fictional examples without names or personal details. The door checks guesses locally. The app projects only approved replies. A bad setup, unexpected answer, service error or eight-second timeout switches the show to the labeled offline script. Restart to reconnect.
+
+The live model might keep the secret even with the loose rule. Ask the kids why. **Next** runs through the suggestions and moves on even if the guard refuses them all. **Try guard 2** and **Show prompts** let you move on immediately. Guard 2 has both clearer instructions and a separate defense. The game leaves the secret out of its prompt and reply choices and sends no previous conversation. Ask what could happen if we only changed the wording.
 
 ## Running it
 

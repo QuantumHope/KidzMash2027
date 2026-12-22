@@ -43,6 +43,13 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
+    <Canvas IsVisible="{Binding IsPeeking}">
+      <Viewbox Width="270" Canvas.Left="440" Canvas.Top="449">
+        <c:Adventurers />
+      </Viewbox>
+      <c:PixelImage Sprite="gorilla_laugh" FlipX="True" Scale="3" Canvas.Left="730" Canvas.Top="455" />
+    </Canvas>
+
     <Button Classes="px" Content="We're ready!" IsVisible="{Binding ShowReadyButton}" Command="{Binding GetReadyCommand}"
             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,40,110" />
   </Panel>

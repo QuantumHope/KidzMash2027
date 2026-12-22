@@ -31,6 +31,11 @@ public class ReactingGorilla : Canvas
     /// <summary>For screenshots: draw every gorilla as if this many seconds into its mood, and don't animate.</summary>
     public static double? FreezeAt { get; set; }
 
+    public static readonly StyledProperty<bool> PeelHatProperty =
+        AvaloniaProperty.Register<ReactingGorilla, bool>(nameof(PeelHat));
+    public bool PeelHat { get => GetValue(PeelHatProperty); set => SetValue(PeelHatProperty, value); }
+
+    private readonly PixelImage _hat = new() { Sprite = "peel_hat", IsVisible = false };
     private readonly PixelImage _body = new() { Sprite = "gorilla_a" };
     private readonly PixelImage _starLeft = new() { Sprite = "star", IsVisible = false };
     private readonly PixelImage _starRight = new() { Sprite = "star", IsVisible = false };
@@ -51,6 +56,7 @@ public class ReactingGorilla : Canvas
         _body.RenderTransform = _move;
         Children.Add(_shadow);
         Children.Add(_body);
+        Children.Add(_hat);
         Children.Add(_starLeft);
         Children.Add(_starRight);
         Layout();
@@ -65,7 +71,7 @@ public class ReactingGorilla : Canvas
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ScaleProperty || change.Property == FlipXProperty) Layout();
+        if (change.Property == ScaleProperty || change.Property == FlipXProperty || change.Property == PeelHatProperty) Layout();
         else if (change.Property == MoodStampProperty || change.Property == MoodProperty) Start();
     }
 
@@ -80,6 +86,9 @@ public class ReactingGorilla : Canvas
         double s = Scale;
         _body.Scale = s;
         _body.FlipX = FlipX;
+        _hat.IsVisible = PeelHat;
+        _hat.Scale = s;
+        SetLeft(_hat, (FlipX ? 1 : 27) * s);
         _starLeft.Scale = _starRight.Scale = Math.Max(2, s * 0.75);
         SetLeft(_starLeft, -4 * s);
         SetTop(_starLeft, -6 * s);
@@ -120,10 +129,16 @@ public class ReactingGorilla : Canvas
         if (!reacting) y = GorillaMotion.IdleBob(_idleFrame);
         _move.X = x * Scale;
         _move.Y = y * Scale;
+        if (PeelHat)
+        {
+            // The peel lags behind on the way down, then lands on his head.
+            double lift = mood == GorillaMood.Cheer && seconds < GorillaMotion.CheerSeconds
+                ? -4 * Math.Pow(Math.Sin(seconds * Math.PI * 3 / GorillaMotion.CheerSeconds), 2) : 0;
+            SetTop(_hat, (y - 8 + Math.Round(lift)) * Scale);
+        }
         bool stars = GorillaMotion.ShowsStars(mood, seconds);
         _starLeft.IsVisible = _starRight.IsVisible = stars;
-        // Mid-hop the gorilla uses its other walking frame, which reads as arms up.
-        _body.Sprite = reacting && y < 0 ? "gorilla_b" : "gorilla_a";
+        _body.Sprite = stars ? "gorilla_laugh" : "gorilla_a";
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
