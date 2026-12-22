@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -14,7 +15,10 @@ namespace GorillasCave.Rooms;
 /// </summary>
 public sealed partial class EntranceViewModel : RoomViewModel
 {
-    public static readonly TimeSpan RevealGap = TimeSpan.FromMilliseconds(450);
+    private const int CardGapMs = 450;
+    private const int WalkMs = 2700;
+    private const int LookMs = 450;
+    private const int LaughMs = 900;
 
     private DispatcherTimer? _timer;
 
@@ -24,15 +28,12 @@ public sealed partial class EntranceViewModel : RoomViewModel
 
     [ObservableProperty] public partial string Headline { get; set; } = "";
     [ObservableProperty] public partial string Detail { get; set; } = "";
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowReadyButton))]
-    public partial bool IsPeeking { get; set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowReadyButton))]
-    public partial bool IsReady { get; set; }
-
-    public bool ShowReadyButton => IsPeeking && !IsReady;
+    [ObservableProperty] public partial bool IsPeeking { get; set; }
+    [ObservableProperty] public partial bool IsReady { get; set; }
+    [ObservableProperty] public partial bool IsWalking { get; set; }
+    [ObservableProperty] public partial double HeroesLeft { get; set; }
+    [ObservableProperty] public partial string GorillaSprite { get; set; } = "gorilla_down";
+    [ObservableProperty] public partial double GorillaTop { get; set; } = 455;
 
     public bool IsRevealing => _timer is { IsEnabled: true };
 
@@ -70,62 +71,72 @@ public sealed partial class EntranceViewModel : RoomViewModel
     }
 
     [RelayCommand]
-    private void Peek()
+    private void Peek() => ShowDangers(animate: true);
+
+    public void ShowDangers(bool animate)
     {
-        if (IsPeeking) return;
+        _timer?.Stop();
         IsPeeking = true;
+        IsReady = false;
+        if (!animate)
+        {
+            FinishReveal();
+            return;
+        }
+
         Headline = "What's waiting inside?";
         Detail = "Look out for...";
         Hint = "";
         foreach (var d in Dangers) d.IsRevealed = false;
 
-        if (Dangers.Count == 0)
-        {
-            FinishReveal();
-            return;
-        }
-
-        _timer?.Stop();
-        _timer = new DispatcherTimer { Interval = RevealGap };
-        _timer.Tick += (_, _) => RevealNext();
+        var clock = Stopwatch.StartNew();
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(25) };
+        _timer.Tick += (_, _) => UpdateEntrance(clock.ElapsedMilliseconds);
         _timer.Start();
-        RevealNext();
+        UpdateEntrance(0);
     }
 
-    private void RevealNext()
+    internal void UpdateEntrance(long elapsedMs)
     {
-        var next = Dangers.FirstOrDefault(d => !d.IsRevealed);
-        if (next is null)
+        if (!IsRevealing) return;
+        for (int i = 0; i < Dangers.Count && i * CardGapMs <= elapsedMs; i++)
+        {
+            if (Dangers[i].IsRevealed) continue;
+            Dangers[i].IsRevealed = true;
+            Play(Cue.Blip);
+        }
+
+        // Keep the party walking until the last card, even with the spare room enabled.
+        int arrival = Math.Max(WalkMs, (Dangers.Count - 1) * CardGapMs);
+        IsWalking = elapsedMs < arrival;
+        HeroesLeft = Math.Round(-270 + 710 * Math.Min(1, (double)elapsedMs / arrival));
+        long laugh = elapsedMs - arrival - LookMs;
+        if (laugh >= LaughMs)
         {
             FinishReveal();
             return;
         }
-        next.IsRevealed = true;
-        Play(Cue.Blip);
-        if (AllRevealed) FinishReveal();
-    }
 
-    public void ShowDangers()
-    {
-        IsPeeking = true;
-        IsReady = false;
-        FinishReveal();
+        GorillaSprite = IsWalking ? "gorilla_down" : laugh < 0 ? "gorilla_a" : "gorilla_laugh";
+        // Three short hops in time with the laugh.
+        GorillaTop = 455 - (laugh < 0 ? 0 : Math.Round(9 * Math.Abs(Math.Sin(3 * Math.PI * laugh / LaughMs))));
     }
 
     private void FinishReveal()
     {
         _timer?.Stop();
+        IsWalking = false;
+        HeroesLeft = 440;
+        GorillaSprite = "gorilla_laugh";
+        GorillaTop = 455;
         foreach (var d in Dangers) d.IsRevealed = true;
         Headline = Dangers.Count == 0 ? "Twisty tunnels and tricky puzzles!" : "Yikes! That's a lot of danger.";
         Detail = "Gorilla: Bet you can't get my Golden Banana!";
         Hint = "Press Next when the room is ready";
     }
 
-    [RelayCommand]
     private void GetReady()
     {
-        if (!IsPeeking) Peek();
-        if (IsRevealing) FinishReveal();
         IsReady = true;
         Headline = "Follow my torch, adventurers!";
         Detail = "Wizard Matthew-Hope: Shout READY if you can outwit him!";
@@ -137,6 +148,7 @@ public sealed partial class EntranceViewModel : RoomViewModel
     {
         _timer?.Stop();
         foreach (var d in Dangers) d.IsRevealed = false;
+        IsWalking = false;
         IsPeeking = false;
         IsReady = false;
         Headline = "Welcome, adventurers!";

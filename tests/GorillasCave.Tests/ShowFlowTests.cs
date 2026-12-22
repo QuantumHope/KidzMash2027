@@ -38,9 +38,23 @@ public class ShowFlowTests
 
         var stage = Assert.IsType<RoomStageViewModel>(show.Current);
         var entrance = Assert.IsType<EntranceViewModel>(stage.Room);
+        Assert.True(entrance.IsWalking);
+        Assert.Equal(-270, entrance.HeroesLeft);
+        Assert.Equal("gorilla_down", entrance.GorillaSprite);
+        entrance.UpdateEntrance(1350);
+        Assert.InRange(entrance.HeroesLeft, 0, 439);
+        entrance.UpdateEntrance(2700);
+        Assert.False(entrance.IsWalking);
+        Assert.Equal(440, entrance.HeroesLeft);
+        Assert.Equal("gorilla_a", entrance.GorillaSprite);
+        entrance.UpdateEntrance(3300);
+        Assert.Equal("gorilla_laugh", entrance.GorillaSprite);
+        Assert.True(entrance.GorillaTop < 455);
+        Assert.DoesNotContain("Yikes!", entrance.Headline);
+        entrance.UpdateEntrance(4050);
+        Assert.False(entrance.IsRevealing);
         Assert.Equal("Yikes! That's a lot of danger.", entrance.Headline);
         Assert.True(entrance.AllRevealed);
-        Assert.True(entrance.ShowReadyButton);
         show.Next();
         Assert.True(entrance.IsReady);
 

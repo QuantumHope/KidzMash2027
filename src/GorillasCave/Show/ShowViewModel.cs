@@ -69,7 +69,7 @@ public sealed partial class ShowViewModel : ObservableObject
         switch (Current)
         {
             case TitleViewModel when NextRoomIndex == 0 && Rooms.FirstOrDefault() is EntranceViewModel entrance:
-                entrance.ShowDangers();
+                entrance.ShowDangers(AnimateWalks);
                 JumpToRoom(0);
                 return;
             case RoomStageViewModel stage when stage.Room.Advance():
@@ -197,7 +197,12 @@ public sealed partial class ShowViewModel : ObservableObject
         var previous = Current;
         if (previous is WalkViewModel oldWalk) oldWalk.Stop();
         // A gorilla still mid-cheer would replay that cheer the next time the room is shown.
-        if (previous is RoomStageViewModel oldStage) oldStage.Calm();
+        if (previous is RoomStageViewModel oldStage)
+        {
+            if (oldStage.Room is EntranceViewModel { IsRevealing: true } entrance)
+                entrance.Advance(); // Settle the preview before leaving the room.
+            oldStage.Calm();
+        }
         Position = position;
 
         if (position == 0) Current = Title;
