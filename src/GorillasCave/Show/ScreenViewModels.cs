@@ -246,6 +246,7 @@ public sealed partial class RoomStageViewModel : ObservableObject
     private string? VictoryLine() => Room switch
     {
         EntranceViewModel => "Whoa! You woke up the bats!",
+        LiarsViewModel { Mystery: true } => "Coco! You left me the peels?!",
         LiarsViewModel => "Two clues?! I only have one brain!",
         MachinesViewModel => "You fixed lunch! Can you debug broccoli?",
         DoorsViewModel { HasSimulated: true } => "100 rounds! My door arm is tired.",

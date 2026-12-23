@@ -29,12 +29,7 @@ public sealed partial class LiarsViewModel : RoomViewModel
     [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
     public partial bool CanChoose { get; set; }
 
-    public IReadOnlyList<DuckKid> Kids { get; } =
-    [
-        new("Ada", "puffs_a", "star", "banana"),
-        new("Bo", "cap_a", "star", "key"),
-        new("Cy", "scarf_a", "banana", "key")
-    ];
+    public BananaCase Case { get; } = new();
 
     public override bool Advance()
     {
@@ -75,32 +70,33 @@ public sealed partial class LiarsViewModel : RoomViewModel
             ? round == 0 ? "Gold! Only door 3 has a star in the middle." : "Gold! Door 4 is even, has a key and is away from the ends."
             : $"Bats! Door {door.Number} {door.Reason}.";
         Hint = "Press R to replay Two Guardians";
-        ActionText = round == 0 ? "Try six doors" : "CodeMash mystery";
+        ActionText = round == 0 ? "Try six doors" : "Banana mystery";
         ShowAction = true;
         Play(door.IsSafe ? Cue.Cheer : Cue.Oops);
     }
 
     [RelayCommand]
-    private void PickKid(DuckKid kid)
+    private void CheckCase()
     {
-        if (!Mystery || Solved || kid.Crossed) return;
-        if (kid.Matches)
+        if (!Mystery || Solved) return;
+        if (Case.Cells.All(c => c.Match == (c.Mark == "O")))
         {
             Solve();
             return;
         }
 
-        kid.Crossed = true;
-        Hint = $"{kid.Name} has no {(kid.First == "star" ? "key" : "star")}. Try again!";
+        Hint = Case.Cells.Any(c => c.Match && c.Mark == "X" || !c.Match && c.Mark == "O")
+            ? "Check your marks against the clues"
+            : "One O per row and column";
         Play(Cue.Oops);
     }
 
     private void Solve()
     {
         Solved = true;
-        foreach (var kid in Kids) kid.Crossed = !kid.Matches;
-        Prompt = "QUACK! Bo squeezed the duck!";
-        Hint = "Only Bo has both the star and the key!";
+        foreach (var cell in Case.Cells) cell.Mark = cell.Match ? "O" : "X";
+        Prompt = "Coco ate King Banana's favorite bananas!";
+        Hint = "That leaves grapes for Pip and bananas for Coco.";
         Play(Cue.Cheer);
     }
 
@@ -113,11 +109,11 @@ public sealed partial class LiarsViewModel : RoomViewModel
         opened = CanChoose = Solved = false;
         Mystery = index == 2;
         foreach (var door in Doors) door.IsOpen = door.Crossed = door.ShowMatches = false;
-        foreach (var kid in Kids) kid.Crossed = false;
+        foreach (var cell in Case.Cells) cell.Mark = "";
         if (Mystery)
         {
-            Prompt = "QUACK! Who squeezed the duck?";
-            Hint = "Pick the kid with both pictures";
+            Prompt = "Who ate King Banana's favorite bananas?";
+            Hint = "Click a square: X, O, then blank";
             return;
         }
 
@@ -160,16 +156,4 @@ public sealed partial class ClueDoor(int number, string symbol, int count) : Obs
     {
         if (!IsOpen) Crossed = !Crossed;
     }
-}
-
-public sealed partial class DuckKid(string name, string sprite, string first, string second) : ObservableObject
-{
-    public string Name { get; } = name;
-    public string Sprite { get; } = sprite;
-    public string First { get; } = first;
-    public string? FirstColor => First == "star" ? "y=#FF9944" : null;
-    public string Second { get; } = second;
-    public string Label => $"{Name}: {First} and {Second}";
-    public bool Matches => First == "star" && Second == "key";
-    [ObservableProperty] public partial bool Crossed { get; set; }
 }

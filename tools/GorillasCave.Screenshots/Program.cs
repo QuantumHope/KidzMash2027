@@ -107,10 +107,15 @@ liars.Advance();
 liars.Advance();
 window.MouseMove(new Point(20, 20));
 Shot("guardians-case", 36);
-ClickRoomButton(liars.PickKidCommand, liars.Kids[0]);
-if (!liars.Kids[0].Crossed) throw new InvalidOperationException("Ada was not ruled out.");
-ClickRoomButton(liars.PickKidCommand, liars.Kids[1]);
-if (!liars.Solved) throw new InvalidOperationException("Bo did not solve the mystery.");
+foreach (var cell in liars.Case.Cells.Where(c => c.Match))
+{
+    ClickRoomButton(cell.CycleCommand);
+    if (cell.Mark != "X") throw new InvalidOperationException("Grid did not mark an exclusion.");
+    ClickRoomButton(cell.CycleCommand);
+}
+ClickRoomButton(liars.CheckCaseCommand);
+if (!liars.Solved) throw new InvalidOperationException("Correct fruit matches did not solve the mystery.");
+window.MouseMove(new Point(20, 20));
 Shot("guardians-solved", 36);
 
 var machines = Room<MachinesViewModel>("machines");
