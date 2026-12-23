@@ -72,45 +72,68 @@ Shot("entrance-ready");
 
 var potions = Room<PotionsViewModel>("potions");
 Shot("potions");
-foreach (var chest in potions.Chests)
-    for (int i = 0; i < 8; i++) chest.Draw();
+for (int i = 0; i < 8; i++) potions.Advance();
 Shot("potions-picked");
-foreach (var chest in potions.Chests) chest.Reveal();
+potions.RevealCommand.Execute(null);
 Shot("potions-tested");
+for (int round = 2; round <= 3; round++)
+{
+    potions.Advance();
+    Shot($"potions-round-{round}", 10);
+    for (int i = 0; i < 9; i++) potions.Advance();
+    Shot($"potions-answer-{round}", 10);
+}
+potions.Advance();
+Shot("potions-careers", 10);
 
 var liars = Room<LiarsViewModel>("liars");
 Shot("guardians");
 liars.Advance();
 liars.Advance();
+ClickRoomButton(liars.Doors[1].ToggleCommand);
+if (!liars.Doors[1].Crossed || !liars.CanChoose) throw new InvalidOperationException("Marking a door failed.");
+ClickRoomButton(liars.Doors[3].ToggleCommand);
 Shot("guardians-question");
-liars.Advance();
+ClickRoomButton(liars.OpenCommand, liars.Doors[2]);
+if (!liars.Doors[2].IsOpen) throw new InvalidOperationException("Door did not open.");
 Shot("guardians-treasure");
+for (int i = 0; i < 4; i++) liars.Advance();
+liars.Doors[0].ToggleCommand.Execute(null);
+Shot("guardians-six", 36);
+liars.Advance();
+liars.Advance();
+Shot("guardians-case", 36);
+var square = liars.Grids[0].Cells[0];
+ClickRoomButton(square.CycleCommand);
+if (square.Mark != "X") throw new InvalidOperationException("Grid did not mark an exclusion.");
+liars.Advance();
+Shot("guardians-solved", 36);
 
 var machines = Room<MachinesViewModel>("machines");
-void ClickMachineButton(object command)
+void ClickRoomButton(object command, object? parameter = null)
 {
     var button = window.GetVisualDescendants().OfType<Avalonia.Controls.Button>()
-        .Single(b => b.Command == command);
+        .Single(b => b.Command == command && (parameter == null || b.CommandParameter == parameter));
     var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
     window.MouseDown(center, Avalonia.Input.MouseButton.Left);
     window.MouseUp(center, Avalonia.Input.MouseButton.Left);
     Dispatcher.UIThread.RunJobs();
 }
-ClickMachineButton(machines.StepForwardCommand);
+ClickRoomButton(machines.StepForwardCommand);
 if (!machines.Bench.Holding) throw new InvalidOperationException("Forward did not pick up bread.");
-ClickMachineButton(machines.StepBackCommand);
+ClickRoomButton(machines.StepBackCommand);
 if (machines.Position != 0) throw new InvalidOperationException("Back did not rewind.");
 while (machines.StepForwardCommand.CanExecute(null)) machines.Advance();
 Shot("machine-bug");
-// Drag the fourth block up one slot, just as the presenter would.
+// Drag the fifth block up one slot, just as the presenter would.
 var blocks = window.GetVisualDescendants().OfType<Avalonia.Controls.ItemsControl>().Single(c => c.Name == "Blocks");
 Point BlockCenter(int index)
 {
     var row = blocks.ContainerFromIndex(index)!;
     return row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), window)!.Value;
 }
-var peel = BlockCenter(3);
-var bananaBlock = BlockCenter(2);
+var peel = BlockCenter(4);
+var bananaBlock = BlockCenter(3);
 window.MouseDown(peel, Avalonia.Input.MouseButton.Left);
 window.MouseMove(bananaBlock);
 window.MouseUp(bananaBlock, Avalonia.Input.MouseButton.Left);

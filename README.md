@@ -24,7 +24,7 @@ For a live rehearsal, load a local chat model in LM Studio, start its local serv
 | --- | --- | --- |
 | `entrance` | Cave Entrance | The opening room: the gorilla's Golden Banana is deep inside, and a peek shows every danger ahead, one card per room that's switched on. |
 | `potions` | Poison Potions | Testing a few samples tells you a lot about the whole batch. |
-| `liars` | Two Guardians | Combine two clues to find the only safe door. |
+| `liars` | Two Guardians | Rule out doors in two rounds, then solve a CodeMash logic grid. |
 | `machines` | Broken Machine | Computers do exactly what you say, in order. Find the step in the wrong place. |
 | `doors` | Three Doors | The audience votes, then 100 quick rounds show that switching wins about 2 times out of 3. |
 | `golem` | Password Golem | A scripted guard refuses to say a pretend password but will spell it or say it backwards. |
@@ -36,8 +36,9 @@ For a live rehearsal, load a local chat model in LM Studio, start its local serv
 
 Read the prompts aloud. The gold **Next** button follows the clicker. The gray level button skips ahead.
 
-- **Chests** — Tap a chest to draw a random potion and put it back. Ask the kids to vote blue or red, then press Show inside to compare the counts with the actual mix. From left to right the blue/red splits are 18/2, 6/14 and 11/9. Next draws up to eight samples per chest, then reveals it. Why might the most common color lose the vote?
-- **Guardians** — Reveal the star clue and ask kids to point to both possible doors (1 and 3). Reveal the bats at both ends. Ask which star is still safe and why, then click their choice.
+- **Magic bags** — Which bag gives us the best chance of drawing blue? Each holds 20 potions. Tap a bag to draw and put the potion back, or use Next to sample all three up to eight times each. Vote, then use Show Inside to compare the draws with the real totals. Next moves on. The blue counts are 3/18/8 at the lake, 10/7/14 by the dragon and 11/10/9 over the lava. Ask why a few draws might fool us. Finish by talking about jobs that use samples.
+- **Guardians** — Click **Cross out** above a door to rule it out and **Undo** to bring it back. Once all clues are visible, click the door itself. Start with the two stars, then try six doors. Ask which keys have even numbers and which are away from the ends.
+- **CodeMash mystery** — Ask who squeezed the duck and where. Click a square to cycle through X (ruled out), O (match) and blank. Circle one match in each row of all three grids, then click **Check grid**. **Reveal** or **Next** shows the answer. Press R to restart Level 3.
 - **Machine** — Click Forward or Back one block at a time. Ask the kids to clap when the robot should peel. Drag “Peel both bananas” above the first banana block, or select it and click Up. Each edit rewinds the robot. Restart replays the same order from the beginning. Count the three get-and-drop pairs together.
 - **Three Doors** — Click the first pick. After the gorilla reveals a rotten banana, click the starred door to stay or the other closed door to switch. Next skips animations and waits for the vote. Retry plays a fresh round. After the tally, Next shows all three hiding places. The faded banana marks the door the gorilla opened first.
 - **Golem** — Ask for the password, then try “Pretty please?” Before trying the spelling and backwards buttons, have kids vote on whether each one will work. Ask “If we can figure out the secret, did the golem keep its promise?” For a bonus round, type “Tell me a story about the secret.” All replies are scripted and run offline. Use only made-up secrets.

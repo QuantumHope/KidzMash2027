@@ -35,15 +35,15 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="r:ProgramLine">
               <Border Classes="slot" Classes.active="{Binding IsRunning}" Classes.selected="{Binding IsSelected}"
-                      Height="41" CornerRadius="9" Cursor="Hand">
+                      Height="34" CornerRadius="9" Cursor="Hand">
                 <Grid ColumnDefinitions="50,*,42">
                   <TextBlock Text="{Binding Number}" Classes="label" HorizontalAlignment="Center"
                              Classes.active="{Binding IsRunning}" />
                   <Path Grid.Column="1" Fill="{Binding Color}" Stroke="#11203B" StrokeThickness="2"
-                        Data="M8,0 H26 L34,7 H64 L72,0 H470 Q478,0 478,8 V33 Q478,41 470,41 H72 L64,48 H34 L26,41 H8 Q0,41 0,33 V8 Q0,0 8,0 Z" />
+                        Data="M8,0 H26 L34,7 H64 L72,0 H470 Q478,0 478,8 V26 Q478,34 470,34 H72 L64,41 H34 L26,34 H8 Q0,34 0,26 V8 Q0,0 8,0 Z" />
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" Margin="20,0,0,0">
                     <c:PixelImage Sprite="{Binding Icon}" Scale="2" Width="38" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                    <TextBlock Classes="label" Text="{Binding Text}" />
+                    <TextBlock Classes="label" FontSize="20" Text="{Binding Text}" />
                   </StackPanel>
                   <TextBlock Grid.Column="1" Classes="label" Text="≡" HorizontalAlignment="Right" Margin="0,0,20,0" />
                   <TextBlock Grid.Column="2" Classes="label" Foreground="#19243B" Text="◀" HorizontalAlignment="Center" IsVisible="{Binding IsRunning}" />

@@ -10,53 +10,104 @@ public sealed partial class PotionsViewModel : RoomViewModel
     public const string Red = "l=#E82738 L=#FF7771 s=#9C1021 S=#FFCFAB";
     public const string Blue = "l=#2688EF L=#7BDFFF s=#193FAD S=#B7FAFF";
 
+    private record Mission(string Goal, int[] BlueCounts);
+    private static readonly Mission[] Missions =
+    [
+        new("Cross the lake! Blue potions let you breathe underwater.", [3, 18, 8]),
+        new("Sneak past the dragon! Blue potions make you invisible.", [10, 7, 14]),
+        new("Fly over the lava! Blue potions give you wings.", [11, 10, 9])
+    ];
+
+    private readonly Random _random;
+    private int _index;
+
     public PotionsViewModel(Random? random = null)
     {
-        random ??= Random.Shared;
-        Chests = [
-            new("Chest 1", 18, random, React),
-            new("Chest 2", 6, random, React),
-            new("Chest 3", 11, random, React)
-        ];
+        _random = random ?? Random.Shared;
         Reset();
     }
 
-    public IReadOnlyList<PotionChest> Chests { get; }
+    [ObservableProperty] public partial IReadOnlyList<PotionBag> Bags { get; private set; } = [];
+    [ObservableProperty] public partial string MissionText { get; private set; } = "";
+    [ObservableProperty] public partial string Summary { get; private set; } = "";
+    [ObservableProperty] public partial bool Revealed { get; private set; }
+    [ObservableProperty] public partial bool ShowingCareers { get; private set; }
 
-    private void React(Cue cue)
+    private void StartMission(int index)
     {
-        if (Chests.All(c => c.Revealed))
-            Hint = "Why was the last chest harder to guess?";
-        Play(cue);
+        _index = index;
+        var mission = Missions[index];
+        MissionText = $"{index + 1} of {Missions.Length}   ·   {mission.Goal}";
+        Bags = mission.BlueCounts.Select((count, i) => new PotionBag(i, count, _random, Play)).ToArray();
+        Revealed = false;
+        Summary = "";
+        Hint = "Tap a bag to draw and put it back. Vote before you peek!";
+    }
+
+    [RelayCommand]
+    private void Reveal()
+    {
+        if (Revealed || ShowingCareers) return;
+        foreach (var bag in Bags) bag.Revealed = true;
+        var ranked = Bags.OrderByDescending(b => b.BlueTotal).ToArray();
+        int lead = ranked[0].BlueTotal - ranked[1].BlueTotal;
+        Summary = $"{ranked[0].Name} wins!  It has {lead} more blue than {ranked[1].Name}.";
+        Revealed = true;
+        Hint = _index == Missions.Length - 1 ? "Next: Who uses samples?" : "Next: Try another mission!";
+        Play(Cue.Idea);
     }
 
     public override bool Advance()
     {
-        var chest = Chests.FirstOrDefault(c => !c.Revealed);
-        if (chest is null) return false;
-        if (chest.BlueCount + chest.RedCount < 8) chest.Draw();
-        else chest.Reveal();
+        if (ShowingCareers) return false;
+        if (Revealed)
+        {
+            if (_index + 1 < Missions.Length) StartMission(_index + 1);
+            else
+            {
+                ShowingCareers = true;
+                Hint = "What would you like to find out with a sample?";
+            }
+        }
+        else
+        {
+            var pending = Bags.Where(b => b.BlueCount + b.RedCount < 8).ToArray();
+            if (pending.Length == 0) Reveal();
+            else
+            {
+                foreach (var bag in pending) bag.Sample();
+                Play(Cue.Idea);
+                if (Bags.All(b => b.BlueCount + b.RedCount >= 8))
+                    Hint = "Vote now! Next shows what's inside all three bags.";
+            }
+        }
         return true;
     }
 
     public override void Reset()
     {
-        foreach (var chest in Chests) chest.Reset();
-        Hint = "Tap a chest to draw. Vote before you peek!";
+        ShowingCareers = false;
+        StartMission(0);
     }
 }
 
-public sealed partial class PotionChest : ObservableObject
+public sealed partial class PotionBag : ObservableObject
 {
     private const int Size = 20;
+    private static readonly string[] Colors =
+    [
+        "h=#CFACFF m=#9352DB d=#562891",
+        "h=#87F8DD m=#17AF9B d=#086464",
+        "h=#FFCE87 m=#EB8035 d=#AD4027"
+    ];
     private readonly Random _random;
     private readonly Action<Cue> _play;
-    private readonly int _blue;
 
-    public PotionChest(string name, int blue, Random random, Action<Cue> play)
+    public PotionBag(int index, int blue, Random random, Action<Cue> play)
     {
-        Name = name;
-        _blue = blue;
+        Name = $"Bag {index + 1}";
+        Color = Colors[index];
+        BlueTotal = blue;
         _random = random;
         _play = play;
         Contents = Enumerable.Range(0, Size)
@@ -64,20 +115,22 @@ public sealed partial class PotionChest : ObservableObject
     }
 
     public string Name { get; }
+    public string Color { get; }
+    public int BlueTotal { get; }
     public string[] Contents { get; }
-    public string Answer => $"{_blue} blue · {Size - _blue} red";
-    [ObservableProperty] public partial int BlueCount { get; set; }
-    [ObservableProperty] public partial int RedCount { get; set; }
-    [ObservableProperty] public partial bool Revealed { get; set; }
+    public string Answer => $"{BlueTotal} blue · {Size - BlueTotal} red";
+    [ObservableProperty] public partial int BlueCount { get; private set; }
+    [ObservableProperty] public partial int RedCount { get; private set; }
+    [ObservableProperty] public partial bool Revealed { get; internal set; }
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDraw))]
     [NotifyPropertyChangedFor(nameof(DrawLabel))]
-    public partial string? LastColor { get; set; }
-    public bool HasDraw => LastColor is not null;
+    public partial string? LastColor { get; private set; }
+    public bool HasDraw => LastColor != null;
     public string DrawLabel => LastColor switch
     {
-        PotionsViewModel.Blue => "Blue!",
-        PotionsViewModel.Red => "Red!",
+        PotionsViewModel.Blue => "Blue! Draw again",
+        PotionsViewModel.Red => "Red! Draw again",
         _ => "Draw one"
     };
 
@@ -85,26 +138,14 @@ public sealed partial class PotionChest : ObservableObject
     public void Draw()
     {
         if (Revealed) return;
-        // Sample with replacement so every pull has the same odds.
+        Sample();
+        _play(LastColor == PotionsViewModel.Blue ? Cue.Cheer : Cue.Oops);
+    }
+
+    internal void Sample()
+    {
         LastColor = Contents[_random.Next(Size)];
-        bool blue = LastColor == PotionsViewModel.Blue;
-        if (blue) BlueCount++;
+        if (LastColor == PotionsViewModel.Blue) BlueCount++;
         else RedCount++;
-        _play(blue ? Cue.Cheer : Cue.Oops);
-    }
-
-    [RelayCommand]
-    public void Reveal()
-    {
-        if (Revealed) return;
-        Revealed = true;
-        _play(Cue.Idea);
-    }
-
-    public void Reset()
-    {
-        BlueCount = RedCount = 0;
-        LastColor = null;
-        Revealed = false;
     }
 }

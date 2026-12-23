@@ -7,74 +7,144 @@ namespace GorillasCave.Rooms;
 
 public sealed partial class LiarsViewModel : RoomViewModel
 {
-    public IReadOnlyList<ClueDoor> Doors { get; } =
-        [new(1, "star"), new(2, "key"), new(3, "star"), new(4, "key")];
+    private static readonly string[][] Clues =
+    [
+        ["The safe door has a star.", "Bats guard both ends!"],
+        ["The safe door has a key.", "Its number is even.", "Bats guard both ends!"]
+    ];
 
+    private int round;
+    private int revealed;
+    private bool opened;
     public LiarsViewModel() => Reset();
 
+    [ObservableProperty] public partial IReadOnlyList<ClueDoor> Doors { get; set; } = [];
     [ObservableProperty] public partial string Prompt { get; set; } = "";
-    [ObservableProperty] public partial bool FirstClue { get; set; }
-    [ObservableProperty] public partial bool SecondClue { get; set; }
+    [ObservableProperty] public partial string ClueText { get; set; } = "";
+    [ObservableProperty] public partial string ActionText { get; set; } = "";
+    [ObservableProperty] public partial bool Mystery { get; set; }
+    [ObservableProperty] public partial bool Solved { get; set; }
+    [ObservableProperty] public partial bool ShowAction { get; set; }
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
     public partial bool CanChoose { get; set; }
 
+    public IReadOnlyList<CaseGrid> Grids { get; } = CaseGrid.CreateCase();
+
     public override bool Advance()
     {
-        if (!SecondClue) RevealClue();
+        if (Mystery)
+        {
+            if (Solved) return false;
+            Solve();
+        }
+        else if (opened) StartRound(round + 1);
         else if (CanChoose) Open(Doors.Single(d => d.IsSafe));
-        else return false;
+        else
+        {
+            revealed++;
+            ClueText = string.Join("    /    ", Clues[round].Take(revealed));
+            CanChoose = revealed == Clues[round].Length;
+            ShowAction = !CanChoose;
+            ActionText = $"Get clue {revealed + 1}";
+            Prompt = CanChoose ? "Which door fits every clue? How do you know?" : "Which doors can we rule out now?";
+            Hint = CanChoose ? "Click a door to open it" : "Click above a door to cross it out or undo";
+            Play(CanChoose ? Cue.Idea : Cue.Blip);
+        }
         return true;
     }
 
     [RelayCommand]
-    private void RevealClue()
-    {
-        if (!FirstClue)
-        {
-            FirstClue = true;
-            Prompt = "Point to every door that could still be safe.";
-            Hint = "Ask the second guardian";
-            Play(Cue.Blip);
-        }
-        else if (!SecondClue)
-        {
-            SecondClue = CanChoose = true;
-            Prompt = "Which door fits BOTH clues? How do you know?";
-            Hint = "Click the door the kids choose";
-            Play(Cue.Idea);
-        }
-    }
+    private void NextPuzzle() => Advance();
 
     [RelayCommand(CanExecute = nameof(CanChoose))]
     private void Open(ClueDoor door)
     {
+        if (!CanChoose) return;
+        opened = true;
         CanChoose = false;
+        door.Crossed = false;
         door.IsOpen = true;
         Prompt = door.IsSafe
-            ? $"Gold! Door {door.Number} is the only star door in the middle."
-            : door.OnEnd
-                ? $"Bats! Door {door.Number} is on an end. Which star is in the middle?"
-                : $"Bats! Door {door.Number} is in the middle, but it has a key. Which one has a star?";
-        Hint = door.IsSafe ? "" : "Press R to try again, or Next to move on";
+            ? round == 0 ? "Gold! Only door 3 has a star in the middle." : "Gold! Door 4 is even, has a key and is away from the ends."
+            : $"Bats! Door {door.Number} {door.Reason}.";
+        Hint = "Press R to replay Level 3";
+        ActionText = round == 0 ? "Try six doors" : "CodeMash mystery";
+        ShowAction = true;
         Play(door.IsSafe ? Cue.Cheer : Cue.Oops);
     }
 
-    public override void Reset()
+    [RelayCommand]
+    private void CheckCase()
     {
-        FirstClue = SecondClue = CanChoose = false;
-        foreach (var door in Doors) door.IsOpen = false;
-        Prompt = "One door hides gold. The others hide bats! Each guardian knows one clue.";
-        Hint = "Ask the first guardian";
+        if (Grids.All(g => g.Cells.All(c => c.Correct))) Solve();
+        else
+        {
+            Hint = Grids.Any(g => g.Cells.Count(c => c.Mark == "O") < 3)
+                ? "Circle one match per row in all three grids"
+                : "Check your circles and crosses against the clues";
+            Play(Cue.Oops);
+        }
+    }
+
+    private void Solve()
+    {
+        Solved = true;
+        foreach (var cell in Grids.SelectMany(g => g.Cells)) cell.Reveal();
+        Prompt = "Bo squeezed the duck on stage! Ada and Cy both ruled out the duck.";
+        Hint = "Robot in the lab. Duck on stage. Badge in the arcade.";
+        Play(Cue.Cheer);
+    }
+
+    public override void Reset() => StartRound(0);
+
+    private void StartRound(int index)
+    {
+        round = index;
+        revealed = 0;
+        opened = CanChoose = Solved = false;
+        Mystery = index == 2;
+        foreach (var door in Doors) door.IsOpen = door.Crossed = false;
+        foreach (var cell in Grids.SelectMany(g => g.Cells)) cell.Reset();
+        if (Mystery)
+        {
+            Prompt = "QUACK! Who squeezed the rubber duck at CodeMash, and where?";
+            Hint = "Click a square to cycle through X, O and blank";
+            return;
+        }
+
+        string[] symbols = index == 0 ? ["star", "key", "star", "key"] : ["key", "star", "key", "key", "star", "key"];
+        Doors = symbols.Select((symbol, i) => new ClueDoor(i + 1, symbol, symbols.Length)).ToArray();
+        Prompt = index == 0 ? "One door hides gold. The others hide bats!" : "Six doors, three clues, one pile of gold!";
+        ClueText = "";
+        ActionText = "Get clue 1";
+        ShowAction = true;
+        Hint = "Click above a door to cross it out or undo";
     }
 }
 
-public sealed partial class ClueDoor(int number, string symbol) : ObservableObject
+public sealed partial class ClueDoor(int number, string symbol, int count) : ObservableObject
 {
     public int Number { get; } = number;
     public string Symbol { get; } = symbol;
-    public bool OnEnd => Number is 1 or 4;
-    public bool IsSafe => Symbol == "star" && !OnEnd;
+    public bool OnEnd => Number == 1 || Number == count;
+    public string? Reason => (count, Symbol) switch
+    {
+        _ when OnEnd => "is on an end",
+        (4, "key") => "has a key",
+        (6, "star") => "has a star",
+        (6, _) when Number % 2 != 0 => "has an odd number",
+        _ => null
+    };
+    public bool IsSafe => Reason == null;
     public string Prize => IsSafe ? "chest" : "bat";
-    [ObservableProperty] public partial bool IsOpen { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(MarkLabel))] public partial bool IsOpen { get; set; }
+    public string MarkLabel => IsOpen ? "Opened" : Crossed ? "Undo" : "Cross out";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(MarkLabel))] public partial bool Crossed { get; set; }
+
+    [RelayCommand]
+    private void Toggle()
+    {
+        if (!IsOpen) Crossed = !Crossed;
+    }
 }

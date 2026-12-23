@@ -36,9 +36,9 @@ public class ShowSoundTests
         var room = (PotionsViewModel)show.Rooms[0];
         var stage = show.Stage(0);
 
-        var chest = room.Chests[0];
-        chest.Draw();
-        bool blue = chest.LastColor == PotionsViewModel.Blue;
+        var bag = room.Bags[0];
+        bag.Draw();
+        bool blue = bag.LastColor == PotionsViewModel.Blue;
         Assert.Equal(blue ? Cue.Cheer : Cue.Oops, sound.Played[^1]);
         Assert.Equal(blue ? GorillaMood.Cheer : GorillaMood.Oops, stage.Mood);
         Assert.Equal(1, stage.MoodStamp);
@@ -108,7 +108,7 @@ public class ShowSoundTests
         show.OpenMap();
         sound.Played.Clear();
 
-        room.Chests[0].Draw();
+        room.Bags[0].Draw();
 
         Assert.Empty(sound.Played);
         Assert.Equal(GorillaMood.Idle, show.Stage(0).Mood);
@@ -119,7 +119,7 @@ public class ShowSoundTests
     {
         var (show, _) = ShowWith("potions", "liars");
         var room = (PotionsViewModel)show.Rooms[0];
-        room.Chests[0].Draw();
+        room.Bags[0].Draw();
         Assert.NotEqual(GorillaMood.Idle, show.Stage(0).Mood);
 
         show.JumpToRoom(1);
