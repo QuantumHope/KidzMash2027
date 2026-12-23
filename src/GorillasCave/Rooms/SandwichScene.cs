@@ -112,10 +112,13 @@ public sealed class SandwichScene : Control
         bool fetching = !before.Holding && after.Holding;
         bool dropping = after.Slices > before.Slices;
         double travel = fetching ? Ease(t / .46) - Ease((t - .54) / .46) : 0;
-        double x = center + 285 * travel;
+        bool fetchingFruit = !before.HoldingBanana && after.HoldingBanana;
+        var target = before.First.Placed ? before.Second : before.First;
+        double reach = fetchingFruit ? Ease(t / .5) - Ease((t - .5) / .5) : 0;
+        double x = center + 285 * travel + (target.X + 35 - center) * reach;
         double lower = dropping ? Ease(t / .42) - Ease((t - .56) / .44) : 0;
-        double tip = 315 + (after.StackY - 345) * lower;
-        double grip = dropping ? Ease((t - .4) / .14) - Ease((t - .78) / .22) : 0;
+        double tip = 315 + Math.Max(0, after.StackY - 345) * lower + (target.Y - 315) * reach;
+        double grip = dropping || (before.HoldingBanana && !after.HoldingBanana) ? Ease((t - .4) / .14) - Ease((t - .78) / .22) : 0;
         if (before == after && end > 0) x += 10 * Math.Sin(t * Math.PI * 4) * Math.Sin(t * Math.PI);
         Box(Outline, x - 22, 239, 44, 32);
         Box(Gold, x - 18, 243, 36, 24);
@@ -126,30 +129,39 @@ public sealed class SandwichScene : Control
         Box(Gold, x - jaw, tip - 15, 9, 19);
         Box(Gold, x + jaw - 9, tip - 15, 9, 19);
 
-        if (before.Slices > 0) Sprite("bread", center - 54, 458, 6);
-        double move = before.OnBread || before.Dropped ? 1 :
-            after.OnBread || after.Dropped ? Ease(t) : 0;
-        double fruitX = 902 + (after.Dropped ? 256 : 134) * move;
-        double fruitY = 445 + (after.Dropped ? 115 : -27) * move - 110 * Math.Sin(Math.PI * move);
-        double peel = before.Peeled ? 1 : after.Peeled ? Ease(t) : 0;
-        fruitY -= 52 * Math.Sin(Math.PI * peel);
-        if (peel > 0)
-            using (ctx.PushClip(new Rect(fruitX + 70 * (1 - peel), fruitY, 70 * peel, 45)))
-                Sprite("banana_peeled", fruitX, fruitY, 5);
-        if (peel < 1)
+        if (before.Bottom) Sprite("bread", center - 54, 458, 6);
+        DrawBanana(before.First, after.First);
+        if (before.Middle) Sprite("bread", center - 54, before.MiddleY, 6);
+        DrawBanana(before.Second, after.Second);
+        if (before.Top) Sprite("bread", center - 54, before.TopY, 6);
+
+        void DrawBanana(Banana from, Banana to)
         {
-            // Uncover the fruit from the stem, curling the loose skin down as it goes.
-            double seam = 70 * (1 - peel);
-            using (ctx.PushClip(new Rect(fruitX, fruitY, seam, 45)))
-                Sprite("banana", fruitX, fruitY, 5);
-            for (int i = 0; i < 10 * Math.Sin(Math.PI * peel); i++)
-                Box(Gold, fruitX + seam + i * 4, fruitY + 33 - seam * .4 + i * i * .48, 7, 10);
+            double move = fetchingFruit && !from.Placed && from == target ? Ease((t - .5) / .5)
+                : to.Placed && !from.Placed ? Ease((t - .4) / .6) : 0;
+            double fruitX = from.X + (to.X - from.X) * move;
+            double fruitY = from.Y + (to.Y - from.Y) * move;
+            double peel = from.Peeled ? 1 : to.Peeled ? Ease(t) : 0;
+            if (!before.HoldingBanana || from != target)
+                fruitY -= 32 * Math.Sin(Math.PI * peel);
+            if (peel > 0)
+                using (ctx.PushClip(new Rect(fruitX + 70 * (1 - peel), fruitY, 70 * peel, 45)))
+                    Sprite("banana_peeled", fruitX, fruitY, 5);
+            if (peel < 1)
+            {
+                // Uncover the fruit from the stem, curling the loose skin down as it goes.
+                double seam = 70 * (1 - peel);
+                using (ctx.PushClip(new Rect(fruitX, fruitY, seam, 45)))
+                    Sprite("banana", fruitX, fruitY, 5);
+                for (int i = 0; i < 10 * Math.Sin(Math.PI * peel); i++)
+                    Box(Gold, fruitX + seam + i * 4, fruitY + 33 - seam * .4 + i * i * .48, 7, 10);
+            }
         }
-        if (before.Top) Sprite("bread", center - 54, before.StackY, 6);
+
         if (before.Holding || (fetching && t >= .5))
         {
             double fall = Math.Clamp((t - .46) / .32, 0, 1);
-            double y = dropping && t >= .46 ? after.StackY - 30 * (1 - fall * fall) : tip;
+            double y = dropping && t >= .46 ? after.StackY - Math.Min(30, after.StackY - 315) * (1 - fall * fall) : tip;
             Sprite("bread", x - 54, y, 6);
         }
         if (end == _frames.Count - 1 && t == 1 && room.IsFixed && _frames == room.Frames)
@@ -177,7 +189,7 @@ public sealed class SandwichScene : Control
             Box(pink, left + 2 * pixel, top + 4 * pixel, pixel, pixel);
         }
 
-        if (after.Stuck && move == 1)
+        if (before.Stuck || (after.Stuck && t == 1))
         {
             Box(Brushes.Coral, 1170, 405, 12, 32);
             Box(Brushes.Coral, 1170, 444, 12, 12);

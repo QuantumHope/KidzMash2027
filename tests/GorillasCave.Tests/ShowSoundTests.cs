@@ -61,13 +61,14 @@ public class ShowSoundTests
         sound.Muted = true;
         var stage = show.Stage(0);
         var room = (LiarsViewModel)stage.Room;
-        foreach (var pick in room.Doors)
+        for (int i = 0; i < room.Doors.Count; i++)
         {
             show.ResetRoom();
             room.Advance();
             room.Advance();
             Assert.Null(stage.Quip);
             Assert.All(room.Doors, d => Assert.False(d.ShowMatches));
+            var pick = room.Doors[i];
             room.OpenCommand.Execute(pick);
             Assert.All(room.Doors, d => Assert.True(d.ShowMatches));
             Assert.Equal(3, Assert.Single(room.Doors, d => d.HasStar && !d.OnEnd).Number);
@@ -81,7 +82,7 @@ public class ShowSoundTests
         var (show, _) = ShowWith("machines");
         var stage = show.Stage(0);
         var room = (MachinesViewModel)stage.Room;
-        room.MoveTo(room.Lines[3], 2);
+        room.MoveTo(room.Lines[4], 3);
         for (int i = 0; i < room.Lines.Count; i++)
         {
             Assert.Null(stage.Quip);
@@ -100,14 +101,14 @@ public class ShowSoundTests
         var room = (PotionsViewModel)show.Rooms[0];
         var stage = show.Stage(0);
 
-        var chest = room.Chests[0];
-        chest.Draw();
-        bool blue = chest.LastColor == PotionsViewModel.Blue;
+        var bag = room.Bags[0];
+        bag.Draw();
+        bool blue = bag.LastColor == PotionsViewModel.Blue;
         Assert.Equal(blue ? Cue.Cheer : Cue.Oops, sound.Played[^1]);
         Assert.Equal(blue ? GorillaMood.Cheer : GorillaMood.Oops, stage.Mood);
         Assert.Equal(1, stage.MoodStamp);
         Assert.Null(stage.Quip);
-        Assert.Equal(new[] { "Blue by 16!", "Red by 8!", "Blue by 2!" }, room.Chests.Select(c => c.MarginText));
+        Assert.Equal(new[] { "Red by 14!", "Blue by 16!", "Red by 4!" }, room.Bags.Select(c => c.MarginText));
     }
 
     [Fact]
@@ -174,7 +175,7 @@ public class ShowSoundTests
         show.OpenMap();
         sound.Played.Clear();
 
-        room.Chests[0].Draw();
+        room.Bags[0].Draw();
 
         Assert.Empty(sound.Played);
         Assert.Equal(GorillaMood.Idle, show.Stage(0).Mood);
@@ -185,7 +186,7 @@ public class ShowSoundTests
     {
         var (show, _) = ShowWith("potions", "liars");
         var room = (PotionsViewModel)show.Rooms[0];
-        room.Chests[0].Draw();
+        room.Bags[0].Draw();
         Assert.NotEqual(GorillaMood.Idle, show.Stage(0).Mood);
 
         show.JumpToRoom(1);

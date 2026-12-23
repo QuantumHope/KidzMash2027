@@ -24,7 +24,7 @@
     </c:Parchment>
     <Border Canvas.Left="52" Canvas.Top="166" Width="596" Height="450" Background="#19243B"
             BorderBrush="#536589" BorderThickness="3" CornerRadius="16" Padding="10,6">
-      <StackPanel Spacing="11">
+      <StackPanel Spacing="6">
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="10,0">
           <TextBlock Classes="label" Text="Robot program" />
           <Button Grid.Column="1" Classes="px stone" Padding="12,0" Content="↑ Up" Command="{Binding MoveUpCommand}" />
@@ -35,15 +35,15 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="r:ProgramLine">
               <Border Classes="slot" Classes.active="{Binding IsRunning}" Classes.selected="{Binding IsSelected}"
-                      Height="48" CornerRadius="9" Cursor="Hand">
+                      Height="34" CornerRadius="9" Cursor="Hand">
                 <Grid ColumnDefinitions="50,*,42">
                   <TextBlock Text="{Binding Number}" Classes="label" HorizontalAlignment="Center"
                              Classes.active="{Binding IsRunning}" />
                   <Path Grid.Column="1" Fill="{Binding Color}" Stroke="#11203B" StrokeThickness="2"
-                        Data="M8,0 H26 L34,7 H64 L72,0 H470 Q478,0 478,8 V40 Q478,48 470,48 H72 L64,55 H34 L26,48 H8 Q0,48 0,40 V8 Q0,0 8,0 Z" />
+                        Data="M8,0 H26 L34,7 H64 L72,0 H470 Q478,0 478,8 V26 Q478,34 470,34 H72 L64,41 H34 L26,34 H8 Q0,34 0,26 V8 Q0,0 8,0 Z" />
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" Margin="20,0,0,0">
                     <c:PixelImage Sprite="{Binding Icon}" Scale="2" Width="38" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                    <TextBlock Classes="label" Text="{Binding Text}" />
+                    <TextBlock Classes="label" FontSize="20" Text="{Binding Text}" />
                   </StackPanel>
                   <TextBlock Grid.Column="1" Classes="label" Text="≡" HorizontalAlignment="Right" Margin="0,0,20,0" />
                   <TextBlock Grid.Column="2" Classes="label" Foreground="#19243B" Text="◀" HorizontalAlignment="Center" IsVisible="{Binding IsRunning}" />
@@ -52,11 +52,6 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="22">
-          <Button Classes="px stone" Padding="14,6" Content="Restart" Command="{Binding RestartCommand}" />
-          <Button Classes="px stone" Content="◀ Back" Command="{Binding StepBackCommand}" />
-          <TextBlock Classes="label" Width="100" TextAlignment="Center" Text="{Binding Progress}" />
-        </StackPanel>
       </StackPanel>
     </Border>
     <c:Parchment Canvas.Left="672" Canvas.Top="166" Width="550" Padding="12,10">
@@ -64,5 +59,10 @@
     </c:Parchment>
     <r:SandwichScene Width="1280" Height="620" ClipToBounds="True" IsHitTestVisible="False"
                      Position="{Binding Position}" />
+    <StackPanel Orientation="Horizontal" Canvas.Left="748" Canvas.Top="538" Spacing="22">
+      <Button Classes="px stone" Padding="14,6" Content="Restart" Command="{Binding RestartCommand}" />
+      <Button Classes="px stone" Content="◀ Back" Command="{Binding StepBackCommand}" />
+      <TextBlock Classes="label" Width="100" TextAlignment="Center" Text="{Binding Progress}" />
+    </StackPanel>
   </Canvas>
 </UserControl>

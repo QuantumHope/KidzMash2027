@@ -39,6 +39,7 @@ public class RoomTests
         room.MoveUpCommand.Execute(null);
         room.MoveUpCommand.Execute(null);
         room.MoveUpCommand.Execute(null);
+        room.MoveUpCommand.Execute(null);
 
         Assert.Equal(SandwichStep.PeelBanana, room.Lines[0].Step);
         Assert.True(room.IsFixed);
@@ -49,7 +50,7 @@ public class RoomTests
     public void Broken_machine_finishes_after_an_unhelpful_shuffle()
     {
         var room = new MachinesViewModel();
-        var banana = room.Lines.First(l => l.Step == SandwichStep.PutBananaOnBread);
+        var banana = room.Lines.First(l => l.Step == SandwichStep.DropBanana);
         room.SelectCommand.Execute(banana);
         room.MoveUpCommand.Execute(null);
 
@@ -58,36 +59,51 @@ public class RoomTests
     }
 
     [Fact]
-    public void Chests_sample_with_replacement_and_reveal_without_changing_the_counts()
+    public void Bags_sample_with_replacement_and_reveal_together()
     {
         var room = new PotionsViewModel(new Random(17));
-        Assert.Equal([18, 6, 11], room.Chests.Select(c => c.Contents.Count(color => color == PotionsViewModel.Blue)));
-        foreach (var chest in room.Chests)
+        foreach (var bag in room.Bags)
         {
-            Assert.Equal(20, chest.Contents.Length);
-            Assert.Equal(0, chest.BlueCount + chest.RedCount);
-            int blue = 0;
-            for (int i = 0; i < 100; i++)
-            {
-                chest.DrawCommand.Execute(null);
-                if (chest.LastColor == PotionsViewModel.Blue) blue++;
-                else Assert.Equal(PotionsViewModel.Red, chest.LastColor);
-            }
-            Assert.InRange(blue, 1, 99);
-            chest.RevealCommand.Execute(null);
-            chest.Draw();
-            Assert.True(chest.Revealed);
-            Assert.Equal(blue, chest.BlueCount);
-            Assert.Equal(100 - blue, chest.RedCount);
+            Assert.Equal(20, bag.Contents.Length);
+            for (int i = 0; i < 100; i++) bag.DrawCommand.Execute(null);
+            Assert.Equal(100, bag.BlueCount + bag.RedCount);
         }
+
+        room.RevealCommand.Execute(null);
+        Assert.All(room.Bags, bag =>
+        {
+            Assert.True(bag.Revealed);
+            bag.Draw();
+            Assert.Equal(100, bag.BlueCount + bag.RedCount);
+        });
+        Assert.True(room.Advance());
+        Assert.All(room.Bags, bag => Assert.Null(bag.LastColor));
+    }
+
+    [Fact]
+    public void Missions_get_closer_then_show_careers_before_leaving()
+    {
+        var room = new PotionsViewModel();
+        foreach (var (winner, gap) in new[] { ("Bag 2", 10), ("Bag 3", 4), ("Bag 1", 1) })
+        {
+            Assert.False(room.ShowingCareers);
+            Assert.False(room.Revealed);
+            var ranked = room.Bags.OrderByDescending(b => b.BlueTotal).ToArray();
+            Assert.Equal(winner, ranked[0].Name);
+            Assert.Equal(gap, ranked[0].BlueTotal - ranked[1].BlueTotal);
+            for (int i = 0; i < 8; i++) Assert.True(room.Advance());
+            Assert.All(room.Bags, b => Assert.Equal(8, b.BlueCount + b.RedCount));
+            Assert.True(room.Advance());
+            Assert.True(room.Revealed);
+            Assert.Contains(winner, room.Summary);
+            Assert.True(room.Advance());
+        }
+        Assert.True(room.ShowingCareers);
         Assert.False(room.Advance());
         room.Reset();
-        Assert.All(room.Chests, chest =>
-        {
-            Assert.False(chest.Revealed);
-            Assert.Null(chest.LastColor);
-            Assert.Equal(0, chest.BlueCount + chest.RedCount);
-        });
+        Assert.False(room.ShowingCareers);
+        Assert.False(room.Revealed);
+        Assert.StartsWith("1 of 3", room.MissionText);
     }
 
     [Theory]
@@ -184,16 +200,21 @@ public class RoomTests
     {
         var frames = new List<Workbench>();
         SandwichMachine.Run(SandwichMachine.BuggyProgram, frames);
-        Assert.True(frames[2].Stuck);
+        Assert.True(frames[3].Stuck);
         frames.Clear();
         SandwichMachine.Run(SandwichMachine.FixedProgram, frames);
-        Assert.True(frames[2].Peeled);
+        Assert.True(frames[3].Peeled);
         Assert.False(frames[2].OnBread);
-        Assert.True(frames[3].OnBread);
+        Assert.True(frames[3].HoldingBanana);
+        Assert.False(frames[3].OnBread);
+        Assert.True(frames[4].OnBread);
+        Assert.False(frames[4].HoldingBanana);
+        Assert.True(frames[7].HoldingBanana);
+        Assert.Equal(2, frames[8].Bananas);
         Assert.False(frames[^1].Stuck);
         Assert.True(frames[^1].Top);
-        Assert.Equal([0, 1, 1, 1, 1, 2], frames.Select(f => f.Slices));
-        Assert.Equal([0, 4], frames.Select((f, i) => f.Holding ? i : -1).Where(i => i >= 0));
+        Assert.Equal([0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3], frames.Select(f => f.Slices));
+        Assert.Equal([0, 5, 9], frames.Select((f, i) => f.Holding ? i : -1).Where(i => i >= 0));
     }
 
     [Fact]
@@ -228,7 +249,7 @@ public class RoomTests
         }
         Assert.False(room.StepBackCommand.CanExecute(null));
         room.Advance();
-        room.MoveTo(room.Lines[3], 2);
+        room.MoveTo(room.Lines[4], 3);
         Assert.Equal(0, room.Position);
         Assert.True(room.IsFixed);
         Assert.False(room.Bench.Holding);
@@ -379,8 +400,8 @@ public class RoomTests
         Assert.True(safe.IsOpen);
         room.Reset();
         Assert.False(safe.IsOpen);
-        Assert.False(room.FirstClue);
-        Assert.False(room.SecondClue);
+        Assert.Empty(room.ClueText);
+        Assert.False(room.CanChoose);
         Assert.False(room.OpenCommand.CanExecute(safe));
     }
 
@@ -388,7 +409,7 @@ public class RoomTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(4)]
-    public void After_the_wrong_guardian_door_Next_moves_on_without_changing_the_scene(int number)
+    public void After_the_wrong_guardian_door_Next_starts_the_harder_round(int number)
     {
         var room = new LiarsViewModel();
         room.Advance();
@@ -397,8 +418,8 @@ public class RoomTests
         var prompt = room.Prompt;
 
         Assert.Contains("Bats", prompt);
-        Assert.False(room.Advance());
-        Assert.Equal(prompt, room.Prompt);
+        Assert.True(room.Advance());
+        Assert.Equal(6, room.Doors.Count);
         Assert.False(room.OpenCommand.CanExecute(room.Doors[2]));
     }
 }

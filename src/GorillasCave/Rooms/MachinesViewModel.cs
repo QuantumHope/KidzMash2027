@@ -43,7 +43,7 @@ public sealed partial class MachinesViewModel : RoomViewModel
             if (_result == SandwichResult.PeelInside)
             {
                 Select(Lines.First(l => l.Step == SandwichStep.PeelBanana));
-                Prompt = "Peel the banana BEFORE putting it on the bread.";
+                Prompt = "Peel both bananas BEFORE dropping the first one over the plate.";
             }
             else Prompt = "Let's try a working program. Watch the order of the blocks.";
             Hint = "Drag a block or press Next for the fix";
@@ -141,14 +141,14 @@ public sealed partial class ProgramLine(SandwichStep step) : ObservableObject
     public SandwichStep Step { get; } = step;
     public string Icon => Step switch
     {
-        SandwichStep.PutBananaOnBread => "banana",
+        SandwichStep.GetBanana or SandwichStep.DropBanana => "banana",
         SandwichStep.PeelBanana => "banana_peeled",
         _ => "bread"
     };
     public string Color => Step switch
     {
         SandwichStep.GetBread => "#2466C3",
-        SandwichStep.DropBread => "#6947BB",
+        SandwichStep.DropBread or SandwichStep.DropBanana => "#6947BB",
         SandwichStep.PeelBanana => "#B34A09",
         _ => "#087666"
     };
