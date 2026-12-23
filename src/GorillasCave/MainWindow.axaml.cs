@@ -66,8 +66,8 @@ public partial class MainWindow : Window
             case PresenterAction.Reset:
                 show.ResetRoom();
                 break;
-            case PresenterAction.JumpToRoom:
-                show.JumpToRoom(command.Room);
+            case PresenterAction.JumpToLevel:
+                show.JumpToLevel(command.Level);
                 break;
             case PresenterAction.ToggleSound:
                 show.ToggleSound();

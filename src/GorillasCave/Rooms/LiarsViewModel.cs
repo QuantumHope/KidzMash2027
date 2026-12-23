@@ -69,7 +69,7 @@ public sealed partial class LiarsViewModel : RoomViewModel
         Prompt = door.IsSafe
             ? round == 0 ? "Gold! Only door 3 has a star in the middle." : "Gold! Door 4 is even, has a key and is away from the ends."
             : $"Bats! Door {door.Number} {door.Reason}.";
-        Hint = "Press R to replay Level 3";
+        Hint = "Press R to replay Two Guardians";
         ActionText = round == 0 ? "Try six doors" : "CodeMash mystery";
         ShowAction = true;
         Play(door.IsSafe ? Cue.Cheer : Cue.Oops);

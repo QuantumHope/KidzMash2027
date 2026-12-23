@@ -68,8 +68,8 @@ Shot("entrance");
 entrance.Advance();
 entrance.Advance();
 Shot("entrance-dangers");
-entrance.Advance();
-Shot("entrance-ready");
+show.Next();
+Shot("walk-to-level-one");
 
 var potions = Room<PotionsViewModel>("potions");
 Shot("potions");

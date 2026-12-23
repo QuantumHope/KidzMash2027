@@ -22,7 +22,7 @@ public sealed partial class TitleViewModel(ShowViewModel show) : ObservableObjec
 /// <summary>One stop on the dungeon map.</summary>
 public sealed record MapNode(int Index, int Number, string Name, bool IsDone, bool IsNext, double X, double Y)
 {
-    public string NumberText => Number.ToString();
+    public string NumberText => Number == 0 ? "INTRO" : Number.ToString();
     public bool IsLocked => !IsDone && !IsNext;
 }
 
@@ -39,18 +39,19 @@ public sealed partial class MapViewModel : ObservableObject
         double left = 150, right = 1090;
         double step = count > 1 ? (right - left) / (count - 1) : 0;
         Nodes = new ObservableCollection<MapNode>(show.Rooms.Select((room, i) =>
-            new MapNode(i, i + 1, room.Name, show.IsDone(i), i == next, count > 1 ? left + i * step : 640, RowY[i % RowY.Length])));
+            new MapNode(i, room.Level, room.Name, show.IsDone(i), i == next, count > 1 ? left + i * step : 640, RowY[i % RowY.Length])));
 
         var focus = Nodes.FirstOrDefault(n => n.IsNext) ?? Nodes[^1];
         // The gorilla stands just above the door it's heading for.
         GorillaX = focus.X - 48;
         GorillaY = focus.Y - 124;
-        Subtitle = show.CompletedCount == 0
-            ? $"{NumberWord(count)} levels. Start at the glowing door."
-            : show.CompletedCount >= count
-                ? "Every level done. Time to escape!"
-                : $"{show.CompletedCount} down, {count - show.CompletedCount} to go. Head for the glowing door.";
-        EnterText = next < count ? $"Enter level {next + 1}" : "Escape the cave!";
+        int completed = show.CompletedCount;
+        Subtitle = next == count ? "Every level done. Time to escape!"
+            : show.LevelCount == 0 ? "Start at the glowing door."
+            : completed == 0 ? $"{NumberWord(show.LevelCount)} {(show.LevelCount == 1 ? "level" : "levels")}. Start at the glowing door."
+            : $"{completed} down, {show.LevelCount - completed} to go. Head for the glowing door.";
+        EnterText = next == count ? "Escape the cave!"
+            : show.Rooms[next].Level == 0 ? "Enter the cave" : $"Enter level {show.Rooms[next].Level}";
     }
 
     public ShowViewModel Show { get; }
@@ -91,7 +92,7 @@ public sealed partial class WalkViewModel : ObservableObject
         Show = show;
         Index = index;
         var room = show.Rooms[index];
-        LevelText = $"LEVEL {index + 1} OF {show.Rooms.Count}";
+        LevelText = room.Level == 0 ? "INTRODUCTION" : $"LEVEL {room.Level} OF {show.LevelCount}";
         RoomName = room.Name;
         Challenge = room.Id.ToLowerInvariant() switch
         {
@@ -212,9 +213,12 @@ public sealed partial class RoomStageViewModel : ObservableObject
     public RoomViewModel Room { get; }
     public int Index { get; }
 
-    public string LevelLabel => $"LEVEL {Index + 1} · {Room.Name.ToUpperInvariant()}";
+    public bool ShowContinue => Room.Level > 0;
+    public string LevelLabel => Room.Level == 0 ? Room.Name.ToUpperInvariant()
+        : $"LEVEL {Room.Level} · {Room.Name.ToUpperInvariant()}";
 
-    public string ContinueText => Index + 1 < Show.Rooms.Count ? $"On to level {Index + 2}" : "Escape the cave!";
+    public string ContinueText => Index + 1 >= Show.Rooms.Count ? "Escape the cave!"
+        : Show.Rooms[Index + 1].Level == 0 ? "Introduction" : $"On to level {Show.Rooms[Index + 1].Level}";
 
     [ObservableProperty] public partial GorillaMood Mood { get; private set; }
 

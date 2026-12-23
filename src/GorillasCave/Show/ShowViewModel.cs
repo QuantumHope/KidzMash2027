@@ -20,7 +20,10 @@ public sealed partial class ShowViewModel : ObservableObject
     public ShowViewModel(IReadOnlyList<RoomInfo> rooms, IReadOnlyList<string>? configWarnings = null, ISoundPlayer? sound = null)
     {
         Sound = sound ?? new SilentPlayer();
-        Rooms = rooms.Select((info, i) => RoomCatalog.Create(info, i + 1)).ToList();
+        int level = 0;
+        Rooms = rooms.Select(info => RoomCatalog.Create(info,
+            info.Id.Equals("entrance", StringComparison.OrdinalIgnoreCase) ? 0 : ++level)).ToList();
+        LevelCount = level;
         foreach (var room in Rooms) room.Attach(Rooms);
         _stages = Rooms.Select((room, i) => new RoomStageViewModel(this, room, i)).ToArray();
         ConfigWarnings = configWarnings ?? [];
@@ -57,7 +60,8 @@ public sealed partial class ShowViewModel : ObservableObject
 
     public int NextRoomIndex => Enumerable.Range(0, Rooms.Count).FirstOrDefault(i => !_done.Contains(i), Rooms.Count);
 
-    public int CompletedCount => _done.Count;
+    public int LevelCount { get; }
+    public int CompletedCount => _done.Count(i => Rooms[i].Level > 0);
 
     public bool IsDone(int room) => _done.Contains(room);
 
@@ -131,7 +135,13 @@ public sealed partial class ShowViewModel : ObservableObject
         GoTo(next < Rooms.Count ? WalkPosition(next) : FinalePosition);
     }
 
-    /// <summary>Jumps straight into a room, skipping the walk. Used by the number keys.</summary>
+    public void JumpToLevel(int level)
+    {
+        if (level < 1 || level > LevelCount) return;
+        JumpToRoom(_stages.First(stage => stage.Room.Level == level).Index);
+    }
+
+    /// <summary>Jumps straight into a room by its zero-based position, including the introduction.</summary>
     public void JumpToRoom(int room)
     {
         if (room >= 0 && room < Rooms.Count) GoTo(RoomPosition(room));

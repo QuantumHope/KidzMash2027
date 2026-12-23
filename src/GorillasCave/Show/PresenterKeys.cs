@@ -16,7 +16,7 @@ public enum PresenterAction
     Map,
     Title,
     Reset,
-    JumpToRoom,
+    JumpToLevel,
     ToggleHelp,
     ToggleFullScreen,
 
@@ -36,7 +36,7 @@ public enum PresenterAction
 /// </summary>
 public static class PresenterKeys
 {
-    public readonly record struct Command(PresenterAction Action, int Room = -1);
+    public readonly record struct Command(PresenterAction Action, int Level = -1);
 
     /// <param name="typing">True while a text box has focus, so letters and numbers type instead of steering the show.</param>
     public static Command Map(Key key, bool typing)
@@ -67,8 +67,8 @@ public static class PresenterKeys
             Key.OemMinus or Key.Subtract => new(PresenterAction.VolumeDown),
             Key.OemPlus or Key.Add => new(PresenterAction.VolumeUp),
             Key.B or Key.OemPeriod or Key.Decimal => new(PresenterAction.Ignore),
-            >= Key.D1 and <= Key.D9 => new(PresenterAction.JumpToRoom, key - Key.D1),
-            >= Key.NumPad1 and <= Key.NumPad9 => new(PresenterAction.JumpToRoom, key - Key.NumPad1),
+            >= Key.D1 and <= Key.D9 => new(PresenterAction.JumpToLevel, key - Key.D0),
+            >= Key.NumPad1 and <= Key.NumPad9 => new(PresenterAction.JumpToLevel, key - Key.NumPad0),
             _ => new(PresenterAction.None),
         };
     }

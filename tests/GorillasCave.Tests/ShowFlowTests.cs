@@ -56,10 +56,24 @@ public class ShowFlowTests
         Assert.Equal("Yikes! That's a lot of danger.", entrance.Headline);
         Assert.True(entrance.AllRevealed);
         show.Next();
-        Assert.True(entrance.IsReady);
+        var walk = Assert.IsType<WalkViewModel>(show.Current);
+        Assert.Equal("LEVEL 1 OF 7", walk.LevelText);
+        Assert.Equal("Poison Potions", walk.RoomName);
+        Assert.False(stage.ShowContinue);
+        Assert.Equal("CAVE ENTRANCE", stage.LevelLabel);
+        Assert.Equal(0, show.CompletedCount);
 
-        stage.OpenMapCommand.Execute(null);
-        Assert.IsType<MapViewModel>(show.Current);
+        show.OpenMap();
+        var map = Assert.IsType<MapViewModel>(show.Current);
+        Assert.Equal("INTRO", map.Nodes[0].NumberText);
+        Assert.Equal("1", map.Nodes[1].NumberText);
+        Assert.Equal("Enter level 1", map.EnterText);
+        Assert.StartsWith("Seven levels", map.Subtitle);
+        show.JumpToLevel(1);
+        var first = Assert.IsType<RoomStageViewModel>(show.Current);
+        Assert.True(first.ShowContinue);
+        Assert.Equal("LEVEL 1 · POISON POTIONS", first.LevelLabel);
+        Assert.Equal("On to level 2", first.ContinueText);
     }
 
     [Fact]
@@ -69,7 +83,9 @@ public class ShowFlowTests
         Assert.IsType<TitleViewModel>(show.Current);
 
         show.Next();
-        Assert.Equal(0, Assert.IsType<WalkViewModel>(show.Current).Index);
+        Assert.Equal("LEVEL 1 OF 2", Assert.IsType<WalkViewModel>(show.Current).LevelText);
+        show.JumpToLevel(1);
+        Assert.Same(show.Stage(0), show.Current);
     }
 
     [Fact]

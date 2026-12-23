@@ -299,8 +299,8 @@ public class PresenterKeyTests
     [Fact]
     public void Number_keys_jump_to_that_level()
     {
-        Assert.Equal(new PresenterKeys.Command(PresenterAction.JumpToRoom, 2), PresenterKeys.Map(Key.D3, false));
-        Assert.Equal(new PresenterKeys.Command(PresenterAction.JumpToRoom, 0), PresenterKeys.Map(Key.NumPad1, false));
+        Assert.Equal(new PresenterKeys.Command(PresenterAction.JumpToLevel, 3), PresenterKeys.Map(Key.D3, false));
+        Assert.Equal(new PresenterKeys.Command(PresenterAction.JumpToLevel, 1), PresenterKeys.Map(Key.NumPad1, false));
     }
 }
 
@@ -352,7 +352,7 @@ public class EntranceAndTreasureTests
     }
 
     [Fact]
-    public void Entrance_beats_welcome_then_dangers_then_ready()
+    public void Entrance_ends_at_Yikes_after_skipping_the_reveal()
     {
         var sound = new RecordingPlayer();
         var show = new ShowViewModel(
@@ -370,10 +370,8 @@ public class EntranceAndTreasureTests
         Assert.True(entrance.Advance()); // skip the rest of the reveal
         Assert.True(entrance.AllRevealed);
 
-        Assert.True(entrance.Advance()); // ready
-        Assert.True(entrance.IsReady);
-        Assert.Equal(Cue.Cheer, sound.Played[^1]);
-
+        Assert.StartsWith("Yikes!", entrance.Headline);
+        Assert.DoesNotContain(Cue.Cheer, sound.Played);
         Assert.False(entrance.Advance());
 
         entrance.Reset();

@@ -38,7 +38,7 @@
         <TextBlock Classes="light center small" Text="{Binding Room.Hint}" />
       </StackPanel>
       <Button Grid.Column="2" VerticalAlignment="Center" Classes="px" Content="Next ▶" Command="{Binding Show.NextCommand}" />
-      <Button Grid.Column="3" VerticalAlignment="Center" Classes="px stone" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" />
+      <Button Grid.Column="3" VerticalAlignment="Center" Classes="px stone" IsVisible="{Binding ShowContinue}" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" />
     </Grid>
   </Panel>
 </UserControl>

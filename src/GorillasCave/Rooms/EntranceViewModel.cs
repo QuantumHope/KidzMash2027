@@ -11,7 +11,7 @@ namespace GorillasCave.Rooms;
 /// <summary>
 /// Cave Entrance: sets up the story before the first puzzle.
 /// Beats: welcome (the Golden Banana is deep inside), then the dangers ahead appear one by one,
-/// then "Are you ready?". The dangers come from the rooms switched on in rooms.json, in show order.
+/// ending with the gorilla’s challenge. The dangers come from the rooms switched on in rooms.json, in show order.
 /// </summary>
 public sealed partial class EntranceViewModel : RoomViewModel
 {
@@ -29,7 +29,6 @@ public sealed partial class EntranceViewModel : RoomViewModel
     [ObservableProperty] public partial string Headline { get; set; } = "";
     [ObservableProperty] public partial string Detail { get; set; } = "";
     [ObservableProperty] public partial bool IsPeeking { get; set; }
-    [ObservableProperty] public partial bool IsReady { get; set; }
     [ObservableProperty] public partial bool IsWalking { get; set; }
     [ObservableProperty] public partial double HeroesLeft { get; set; }
     [ObservableProperty] public partial string GorillaSprite { get; set; } = "gorilla_down";
@@ -62,11 +61,6 @@ public sealed partial class EntranceViewModel : RoomViewModel
             FinishReveal();
             return true;
         }
-        if (!IsReady)
-        {
-            GetReady();
-            return true;
-        }
         return false;
     }
 
@@ -77,7 +71,6 @@ public sealed partial class EntranceViewModel : RoomViewModel
     {
         _timer?.Stop();
         IsPeeking = true;
-        IsReady = false;
         if (!animate)
         {
             FinishReveal();
@@ -132,16 +125,7 @@ public sealed partial class EntranceViewModel : RoomViewModel
         foreach (var d in Dangers) d.IsRevealed = true;
         Headline = Dangers.Count == 0 ? "Twisty tunnels and tricky puzzles!" : "Yikes! That's a lot of danger.";
         Detail = "Gorilla: Bet you can't get my Golden Banana!";
-        Hint = "Press Next when the room is ready";
-    }
-
-    private void GetReady()
-    {
-        IsReady = true;
-        Headline = "Follow my torch, adventurers!";
-        Detail = "Wizard Matthew-Hope: Shout READY if you can outwit him!";
         Hint = "Press Next to enter the cave";
-        Play(Cue.Cheer);
     }
 
     public override void Reset()
@@ -150,7 +134,6 @@ public sealed partial class EntranceViewModel : RoomViewModel
         foreach (var d in Dangers) d.IsRevealed = false;
         IsWalking = false;
         IsPeeking = false;
-        IsReady = false;
         Headline = "Welcome, adventurers!";
         Detail = "Deep in this cave sits the Golden Banana. To reach it, we'll have to get past everything inside.";
         Hint = "Press Next to peek inside";
