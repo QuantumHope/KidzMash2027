@@ -1,6 +1,6 @@
 namespace GorillasCave.Audio;
 
-/// <summary>Every sound the app can make. They're all synthesized in code (see <see cref="Synth"/>), so there are no sound files.</summary>
+/// <summary>Every sound the app can make.</summary>
 public enum Cue
 {
     /// <summary>A soft thump for each step while the gorilla walks between rooms.</summary>
@@ -21,5 +21,7 @@ public enum Cue
     Treasure,
     Laugh,
     Siren,
+    WrongWay,
+    Crash,
     CarRadio,
 }

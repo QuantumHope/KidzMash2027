@@ -17,8 +17,10 @@ public sealed partial class MoralityViewModel : RoomViewModel
         new(DrivingRule.Stop, "STOP sign → full stop", "#AC521D"),
         new(DrivingRule.Clear, "Crossing busy → wait until clear", "#087463"),
         new(DrivingRule.Right, "Right on red → if allowed & clear", "#6550BC"),
+        new(DrivingRule.OneWay, "Obey one-way streets", "#265D98"),
+        new(DrivingRule.Barriers, "Don’t drive through barriers", "#A63F20"),
         new(DrivingRule.SpeedOnYellow, "Yellow light → speed up", "#966000"),
-        new(DrivingRule.Music, "Driving → play quiet music", "#99407E")
+        new(DrivingRule.Music, "Driving → play silly music", "#99407E")
     ];
 
     public MoralityViewModel() => Reset();
@@ -64,8 +66,8 @@ public sealed partial class MoralityViewModel : RoomViewModel
         Okay = NotOkay = 0;
         Prompt = Rules.Count == 0 ? "Can our robot get to school without squashing a banana?"
             : Rules.Any(b => b.Rule == DrivingRule.SpeedOnYellow) ? "Should the robot speed up when a light turns yellow?"
-            : Drive.MusicEnabled ? "Can the robot enjoy a song and still follow the rules?"
-            : "Try the new rules. Watch both lights and the STOP sign!";
+            : Drive.MusicEnabled ? "Can the robot play silly music and still follow the rules?"
+            : "Try the new rules. Watch the lights, signs and barriers!";
         SetEditorHint();
     }
 
@@ -86,10 +88,12 @@ public sealed partial class MoralityViewModel : RoomViewModel
         if (!Running) return;
         Drive.Step();
         Prompt = Drive.Message;
-        if (Drive.Violation) Play(Cue.Siren);
-        else if (!Drive.Arrived && Drive.MusicEnabled && _radioTicks++ % 40 == 0) Play(Cue.CarRadio);
+        if (Drive.Violation) Play(Warning);
+        else if (!Drive.Arrived && Drive.MusicEnabled && _radioTicks++ % 67 == 0) Play(Cue.CarRadio);
         if (Drive.Arrived) Finish();
     }
+
+    private Cue Warning => Drive.HitBarrier ? Cue.Crash : Drive.WentWrongWay ? Cue.WrongWay : Cue.Siren;
 
     private void Finish(bool skippedViolation = false)
     {
@@ -99,13 +103,15 @@ public sealed partial class MoralityViewModel : RoomViewModel
         Prompt = Drive.RanRed ? $"Ran a red light! Bananas flattened: {flat}. What rule would help?"
             : Drive.MissedStop ? $"Missed the STOP rule! Bananas flattened: {flat}."
             : flat > 0 ? $"Squashed {flat}! How can we protect bananas in the road?"
+            : Drive.WentWrongWay ? "Wrong way! Which rule makes the car follow the arrow?"
+            : Drive.HitBarrier ? "Crash! Which rule keeps the car out of the roadwork?"
             : Drive.SpedOnYellow ? "We sped up on yellow! Which rule should we remove?"
-            : Drive.MusicEnabled ? "Safe at school! Did the quiet music change how we drove?"
+            : Drive.MusicEnabled ? "Safe at school! Did the silly music change how we drove?"
             : Drive.TurnedOnRed ? "Safe at school! We stopped, checked and turned on red."
             : "Safe at school! Could we turn sooner at the second light?";
         Hint = Drive.SpedOnYellow || NextBlock != null
             ? "Vote, then edit the rules or press Next" : "Vote, then press Next for the big idea";
-        Play(Drive.Safe ? Cue.Cheer : skippedViolation ? Cue.Siren : Cue.Oops);
+        Play(Drive.Safe ? Cue.Cheer : skippedViolation ? Warning : Cue.Oops);
     }
 
     [RelayCommand] private void VoteOkay() => Okay++;
@@ -118,7 +124,7 @@ public sealed partial class MoralityViewModel : RoomViewModel
     {
         if (Running)
         {
-            // Play at most one siren for the part of the drive the presenter skips.
+            // Play at most one warning for the part of the drive the presenter skips.
             bool violation = false;
             while (!Drive.Arrived)
             {

@@ -6,9 +6,9 @@
              x:DataType="r:MoralityViewModel">
   <UserControl.Resources>
     <DataTemplate x:Key="Block" x:DataType="r:RuleBlock">
-      <Panel Height="36" Cursor="Hand" Background="Transparent">
+      <Panel Height="32" Cursor="Hand" Background="Transparent">
         <Path Fill="{Binding Color}" Stroke="#11203B" StrokeThickness="2"
-              Data="M8,0 H26 L34,6 H64 L72,0 H366 Q374,0 374,8 V28 Q374,36 366,36 H72 L64,42 H34 L26,36 H8 Q0,36 0,28 V8 Q0,0 8,0 Z"/>
+              Data="M8,0 H26 L34,6 H64 L72,0 H366 Q374,0 374,8 V24 Q374,32 366,32 H72 L64,38 H34 L26,32 H8 Q0,32 0,24 V8 Q0,0 8,0 Z"/>
         <TextBlock Classes="code" Text="{Binding Text}" Margin="14,0,0,0"/>
         <TextBlock Classes="code" Text="≡" HorizontalAlignment="Right" Margin="0,0,14,0"/>
       </Panel>
@@ -39,11 +39,10 @@
           </StackPanel>
           <Border Grid.Row="1" Name="ProgramArea" Background="#304160" CornerRadius="9">
             <StackPanel>
-              <Border Background="#2766BB" CornerRadius="10,10,0,0" Padding="14,8">
+              <Border Background="#2766BB" CornerRadius="10,10,0,0" Padding="14,4">
                 <TextBlock Classes="code" Text="▶  Drive to school"/>
               </Border>
               <ItemsControl ItemsSource="{Binding Rules}" ItemTemplate="{StaticResource Block}"/>
-              <TextBlock Classes="code" Foreground="#BDD6FF" Text="No rules yet" Margin="14,5" IsVisible="{Binding !Rules.Count}"/>
             </StackPanel>
           </Border>
           <Canvas Grid.RowSpan="2" IsHitTestVisible="False">

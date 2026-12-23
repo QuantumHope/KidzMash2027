@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Audio/Samples/*.pcm" />
     <AvaloniaResource Include="Assets/**" />
     <!-- Room order lives next to the app so it can be edited without rebuilding. -->
     <None Update="rooms.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

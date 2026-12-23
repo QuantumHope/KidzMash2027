@@ -1,9 +1,7 @@
 namespace GorillasCave.Audio;
 
 /// <summary>
-/// Makes every sound in the app from scratch: square waves, sine waves and noise, shaped with simple envelopes.
-/// Chiptune-style beeps fit the pixel look, and because nothing is loaded from a file the sounds are all original
-/// and work with no internet and no extra downloads.
+/// Renders synthesized cues and packaged driving sounds for the offline mixer.
 /// </summary>
 public static class Synth
 {
@@ -18,7 +16,7 @@ public static class Synth
         {
             Cue.Laugh => Laugh(),
             Cue.Siren => Siren(),
-            Cue.CarRadio => Notes([(60, 0.15), (64, 0.15), (67, 0.3), (69, 0.15), (67, 0.15), (64, 0.3)], 0.09f),
+            Cue.CarRadio or Cue.Crash or Cue.WrongWay => Sample(cue),
             Cue.Step => Step(random),
             Cue.Crackle => Crackle(random),
             Cue.Cheer => Notes([(72, 0.07), (76, 0.07), (79, 0.07), (84, 0.22)], 0.32f),
@@ -29,6 +27,17 @@ public static class Synth
             Cue.Treasure => Fanfare(random),
             _ => [],
         };
+    }
+
+    // Mono signed 16-bit little-endian PCM at the mixer rate.
+    private static float[] Sample(Cue cue)
+    {
+        using var stream = typeof(Synth).Assembly.GetManifestResourceStream($"GorillasCave.Audio.Samples.{cue}.pcm")
+            ?? throw new InvalidOperationException($"Missing audio for {cue}");
+        using var reader = new BinaryReader(stream);
+        var samples = new float[stream.Length / 2];
+        for (int i = 0; i < samples.Length; i++) samples[i] = reader.ReadInt16() / 32768f;
+        return samples;
     }
 
     private static float[] Buffer(double seconds) => new float[(int)(seconds * SampleRate)];

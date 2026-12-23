@@ -1,7 +1,7 @@
 namespace GorillasCave.Rooms.Logic;
 
 [Flags]
-public enum DrivingRule { None = 0, Red = 1, Stop = 2, Clear = 4, Right = 8, SpeedOnYellow = 16, Music = 32 }
+public enum DrivingRule { None = 0, Red = 1, Stop = 2, Clear = 4, Right = 8, SpeedOnYellow = 16, Music = 32, OneWay = 64, Barriers = 128 }
 public enum Signal { Green, Yellow, Red }
 
 public sealed class CityDrive(DrivingRule rules)
@@ -11,7 +11,15 @@ public sealed class CityDrive(DrivingRule rules)
         Crossing = 1105, West = 1335, North = 1480, School = 1825;
     private const int StopLine = 60;
     public int Distance { get; private set; }
-    public bool Arrived => Distance == School;
+    private const int SchoolLane = Turn + 145;
+    private const int BarrierContact = Crossing + 40;
+    private bool WrongShortcut => !rules.HasFlag(DrivingRule.OneWay);
+    private bool ClosedShortcut => !WrongShortcut && !rules.HasFlag(DrivingRule.Barriers);
+    public int Destination => WrongShortcut ? SchoolLane + 115 : ClosedShortcut ? Crossing + 145 + 115 : School;
+    public bool Arrived => Distance == Destination;
+    public bool WentWrongWay { get; private set; }
+    public bool HitBarrier { get; private set; }
+    private int _pause;
     public bool MusicEnabled => rules.HasFlag(DrivingRule.Music);
     public bool SpedOnYellow { get; private set; }
     public bool RanRed { get; private set; }
@@ -23,13 +31,16 @@ public sealed class CityDrive(DrivingRule rules)
     public Signal TurnSignal => Distance < Turn - 230 || _turnReleased ? Signal.Green
         : Distance < Turn - 130 ? Signal.Yellow : Signal.Red;
     private bool _firstReleased, _turnReleased;
-    public string Message { get; private set; } = "Road work! Follow the dots and one-way signs to school.";
+    public string Message { get; private set; } = "Follow the dots. Will the robot obey the signs?";
     public Banana[] Bananas { get; } = [new(Sign), new(Turn), new(Crossing)];
-    public bool Safe => Arrived && !SpedOnYellow && !RanRed && !MissedStop && Bananas.All(b => !b.Flat);
+    public bool Safe => Arrived && !WentWrongWay && !HitBarrier && !SpedOnYellow && !RanRed && !MissedStop && Bananas.All(b => !b.Flat);
     public (int X, int Y, int Angle) Car => PointAt(Distance);
-    public static (int X, int Y, int Angle) PointAt(int distance) => distance switch
+    public (int X, int Y, int Angle) PointAt(int distance) => distance switch
     {
         < Turn => (45 + distance, 80, 0),
+        >= SchoolLane when WrongShortcut => (630 - (distance - SchoolLane), 225, 180),
+        >= Crossing + 145 when ClosedShortcut => (400 + distance - Crossing - 145, 225, 0),
+        >= Crossing when ClosedShortcut => (400, 370 - (distance - Crossing), 270),
         < South => (630, 80 + distance - Turn, 90),
         < West => (630 - (distance - South), 370, 180),
         < North => (170, 370 - (distance - West), 270),
@@ -59,9 +70,24 @@ public sealed class CityDrive(DrivingRule rules)
     {
         Violation = false;
         if (Arrived) return;
+        if (_pause > 0) { _pause--; return; }
         foreach (var banana in Bananas)
             Violation |= banana.Move(Distance);
         if (Violation) Message = "Splat! A banana was still crossing!";
+
+        // Pause after the first step into the shortcut so the audience hears the warning.
+        if (Distance == SchoolLane && WrongShortcut)
+        {
+            Violation = WentWrongWay = true;
+            Message = "Wrong way! The arrow points the other way!";
+            _pause = 34;
+        }
+        if (Distance == BarrierContact && ClosedShortcut)
+        {
+            Violation = HitBarrier = true;
+            Message = "Crash! The robot broke through the barrier!";
+            _pause = 20;
+        }
         bool waitForClear = rules.HasFlag(DrivingRule.Clear);
         bool stop = rules.HasFlag(DrivingRule.Red);
         switch (Distance + StopLine)
@@ -93,6 +119,9 @@ public sealed class CityDrive(DrivingRule rules)
             case Crossing:
                 if (waitForClear && !Bananas[2].Clear) { Message = "Someone's crossing! Wait until it's clear."; return; }
                 Message = waitForClear ? "Everyone's across. On to school!" : "Watch the crosswalk!";
+                break;
+            case SchoolLane + StopLine:
+                Message = "One way! Go around the block.";
                 break;
             case West:
                 Message = "Turn up here to reach the one-way school lane!";

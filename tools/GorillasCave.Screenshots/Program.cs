@@ -204,7 +204,7 @@ morality.Advance();
 Shot("morality-rule-1");
 morality.ToggleRulesCommand.Execute(null);
 Shot("morality-tray", 23);
-for (int i = 0; i < 4; i++)
+for (int i = 0; i < 6; i++)
 {
     morality.Advance(); // add a block
     morality.Advance(); // start

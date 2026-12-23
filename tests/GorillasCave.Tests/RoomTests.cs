@@ -309,7 +309,8 @@ public class RoomTests
         Assert.Empty(room.Rules);
         room.Advance();
         room.Advance();
-        Assert.All(room.Drive.Bananas, b => Assert.True(b.Flat));
+        Assert.Equal(2, room.Drive.Bananas.Count(b => b.Flat));
+        Assert.True(room.Drive.WentWrongWay);
         room.Reset();
         Assert.False(room.CanVote);
         Assert.Equal(0, room.Drive.Distance);
@@ -319,7 +320,8 @@ public class RoomTests
     [Fact]
     public void Yellow_speed_bursts_warn_twice_without_skipping_stops_and_music_preserves_the_route()
     {
-        var rules = DrivingRule.Red | DrivingRule.Stop | DrivingRule.Clear | DrivingRule.Right;
+        var rules = DrivingRule.Red | DrivingRule.Stop | DrivingRule.Clear | DrivingRule.Right
+            | DrivingRule.OneWay | DrivingRule.Barriers;
         var normal = new CityDrive(rules);
         var music = new CityDrive(rules | DrivingRule.Music);
         var fast = new CityDrive(rules | DrivingRule.SpeedOnYellow);
@@ -353,7 +355,7 @@ public class RoomTests
     [Fact]
     public void Right_on_red_requires_a_stop_and_clear_crossing()
     {
-        var basic = DrivingRule.Red | DrivingRule.Stop;
+        var basic = DrivingRule.Red | DrivingRule.Stop | DrivingRule.OneWay | DrivingRule.Barriers;
         var normal = new CityDrive(basic | DrivingRule.Clear);
         var faster = new CityDrive(basic | DrivingRule.Clear | DrivingRule.Right);
         var unsafeDrive = new CityDrive(basic | DrivingRule.Right);

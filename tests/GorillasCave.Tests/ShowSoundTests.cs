@@ -37,13 +37,15 @@ public class ShowSoundTests
         var room = (MoralityViewModel)show.Rooms[0];
         room.Advance();
         for (int i = 0; i < 600 && room.Running; i++) room.Tick();
-        // Two red lights, one stop sign and three collisions.
-        Assert.Equal(6, sound.Played.Count(c => c == Cue.Siren));
+        // Two red lights, one stop sign and two collisions before the shortcut.
+        Assert.Equal(5, sound.Played.Count(c => c == Cue.Siren));
+        Assert.Single(sound.Played, c => c == Cue.WrongWay);
 
         sound.Played.Clear();
         room.RunRobotCommand.Execute(null);
         room.Advance();
-        Assert.Single(sound.Played, c => c == Cue.Siren);
+        Assert.Single(sound.Played, c => c == Cue.WrongWay);
+        Assert.DoesNotContain(Cue.Siren, sound.Played);
 
         sound.Played.Clear();
         foreach (var rule in room.Available.Where(b => b.Rule != DrivingRule.SpeedOnYellow).ToArray()) room.Toggle(rule);
@@ -52,6 +54,32 @@ public class ShowSoundTests
         Assert.Contains(Cue.CarRadio, sound.Played);
         Assert.DoesNotContain(Cue.Siren, sound.Played);
         Assert.Contains(Cue.Cheer, sound.Played);
+    }
+
+    [Theory]
+    [InlineData(DrivingRule.Barriers, Cue.WrongWay)]
+    [InlineData(DrivingRule.OneWay, Cue.Crash)]
+    [InlineData(DrivingRule.OneWay | DrivingRule.Barriers, Cue.Cheer)]
+    public void School_shortcuts_change_the_route_and_warn_once(DrivingRule directions, Cue expected)
+    {
+        var (show, sound) = ShowWith("morality");
+        var room = (MoralityViewModel)show.Rooms[0];
+        var rules = DrivingRule.Red | DrivingRule.Stop | DrivingRule.Clear | directions;
+        foreach (var block in room.Available.Where(b => rules.HasFlag(b.Rule)).ToArray()) room.Toggle(block);
+        room.Advance();
+        var drive = room.Drive;
+        for (int i = 0; i < 650 && room.Running; i++) room.Tick();
+        Assert.True(drive.Arrived);
+        Assert.Equal((515, 225), (drive.Car.X, drive.Car.Y));
+        Assert.Equal(expected == Cue.Cheer, drive.Safe);
+        Assert.Equal(expected == Cue.Crash, drive.HitBarrier);
+        Assert.Equal(expected == Cue.WrongWay, drive.WentWrongWay);
+        Assert.Equal(expected, Assert.Single(sound.Played, c => c is Cue.WrongWay or Cue.Crash or Cue.Siren or Cue.Cheer));
+
+        sound.Played.Clear();
+        room.RunRobotCommand.Execute(null);
+        room.Advance();
+        Assert.Equal(expected, sound.Played.Last());
     }
 
     [Fact]

@@ -103,10 +103,11 @@ public sealed class CityMap : Control
         Label(483,268,"SCHOOL");
         Box(506,258,18,9,white);
         foreach (int x in new[]{170,400,630}) Box(x-36,48,4,64,white);
+        static (int X, int Y) Crosswalk(CityDrive.Banana b) =>
+            (b.Position == CityDrive.Turn ? 630 : 400, b.Position == CityDrive.Crossing ? 370 : 80);
         foreach (var b in drive.Bananas)
         {
-            int x = b.Position == CityDrive.Turn ? 630 : 400;
-            int y = b.Position == CityDrive.Crossing ? 370 : 80;
+            var (x,y) = Crosswalk(b);
             for (int i=-30;i<=30;i+=10) Box(x-20,y+i,40,5,"#B4C1CA");
         }
         // Close both north shortcuts and the cut-through from the south.
@@ -125,7 +126,16 @@ public sealed class CityMap : Control
         }
         Roadworks(170,152);
         Roadworks(400,152);
-        Roadworks(400,297);
+        if (!drive.HitBarrier) Roadworks(400,297);
+        else
+        {
+            // Leave the broken ends on the curbs.
+            foreach (int x in new[] { 359, 421 })
+            {
+                Box(x,290,20,14,white);
+                Box(x+5,290,8,14,"#E7581B");
+            }
+        }
         void OneWay(int x, int y, int direction)
         {
             Box(x-67,y-14,134,28,white);
@@ -137,9 +147,9 @@ public sealed class CityMap : Control
         }
         OneWay(515,172,1);
         OneWay(285,318,-1);
-        for (int i=drive.Distance+15; i<=CityDrive.School; i+=15)
+        for (int i=drive.Distance+15; i<=drive.Destination; i+=15)
         {
-            var (x,y,_) = CityDrive.PointAt(i);
+            var (x,y,_) = drive.PointAt(i);
             Box(x-3,y-3,6,6,"#FFD05A");
         }
         void Light(int x, Signal signal)
@@ -174,7 +184,7 @@ public sealed class CityMap : Control
         }
         foreach (var b in drive.Bananas)
         {
-            var (x,y,_) = CityDrive.PointAt(b.Position);
+            var (x,y) = Crosswalk(b);
             int sideways = Math.Clamp((b.Offset - 10) * 2, 0, 58);
             Banana(x + sideways, y + b.Offset, b.Flat, b.Position);
         }
