@@ -29,14 +29,16 @@ public sealed partial class LiarsViewModel : RoomViewModel
     [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
     public partial bool CanChoose { get; set; }
 
-    public BananaCase Case { get; } = new();
+    private readonly MonkeyCase[] cases = MonkeyCase.CreateCases();
+    [ObservableProperty] public partial MonkeyCase Case { get; private set; } = null!;
 
     public override bool Advance()
     {
         if (Mystery)
         {
-            if (Solved) return false;
-            Solve();
+            if (!Solved) Solve();
+            else if (round + 1 < Clues.Length + cases.Length) StartRound(round + 1);
+            else return false;
         }
         else if (opened) StartRound(round + 1);
         else if (CanChoose) Open(Doors.Single(d => d.IsSafe));
@@ -95,8 +97,8 @@ public sealed partial class LiarsViewModel : RoomViewModel
     {
         Solved = true;
         foreach (var cell in Case.Cells) cell.Mark = cell.Match ? "O" : "X";
-        Prompt = "Coco ate King Banana's favorite bananas!";
-        Hint = "That leaves grapes for Pip and bananas for Coco.";
+        Prompt = Case.Answer;
+        Hint = Case.Hint;
         Play(Cue.Cheer);
     }
 
@@ -107,12 +109,13 @@ public sealed partial class LiarsViewModel : RoomViewModel
         round = index;
         revealed = 0;
         opened = CanChoose = Solved = false;
-        Mystery = index == 2;
+        Mystery = index >= Clues.Length;
+        Case = cases[Mystery ? index - Clues.Length : 0];
         foreach (var door in Doors) door.IsOpen = door.Crossed = door.ShowMatches = false;
         foreach (var cell in Case.Cells) cell.Mark = "";
         if (Mystery)
         {
-            Prompt = "Who ate King Banana's favorite bananas?";
+            Prompt = Case.Question;
             Hint = "Click a square: X, O, then blank";
             return;
         }

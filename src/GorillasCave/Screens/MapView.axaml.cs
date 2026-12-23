@@ -83,7 +83,7 @@ public partial class MapView : UserControl
                 Children =
                 {
                     new BlockText { Text = node.NumberText, PixelSize = 4, HorizontalAlignment = HorizontalAlignment.Center },
-                    new TextBlock { Text = node.Name, FontSize = 20, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center },
+                    new TextBlock { Text = node.Name, Background = new SolidColorBrush(Palette.Parchment), FontSize = 20, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center },
                 },
             };
             Canvas.SetLeft(label, node.X - 95);

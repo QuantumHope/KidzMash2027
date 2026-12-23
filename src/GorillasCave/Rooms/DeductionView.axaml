@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls"
+             xmlns:r="using:GorillasCave.Rooms"
+             x:Class="GorillasCave.Rooms.DeductionView"
+             x:DataType="r:DeductionViewModel">
+  <StackPanel Margin="0,104,0,0" VerticalAlignment="Top" HorizontalAlignment="Center" Spacing="14">
+    <c:Parchment HorizontalAlignment="Center" Padding="30,14">
+      <TextBlock Classes="prompt" Text="Use clues to rule things out. That's deduction!" />
+    </c:Parchment>
+    <UniformGrid Columns="2" Width="1140" Height="392">
+      <c:Parchment Margin="8" Padding="18,14">
+        <Grid ColumnDefinitions="112,*">
+          <c:PixelImage Sprite="lens" Scale="5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+            <TextBlock FontSize="30" Foreground="#622983" Text="Detectives" />
+            <TextBlock FontSize="24" TextWrapping="Wrap" Text="A gem vanished at noon. Could a thief miles away have grabbed it?" />
+          </StackPanel>
+        </Grid>
+      </c:Parchment>
+      <c:Parchment Margin="8" Padding="18,14">
+        <Grid ColumnDefinitions="112,*">
+          <c:PixelImage Sprite="robot" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+            <TextBlock FontSize="30" Foreground="#622983" Text="Programmers" />
+            <TextBlock FontSize="24" TextWrapping="Wrap" Text="The robot froze on step 3. Could step 5 have caused it?" />
+          </StackPanel>
+        </Grid>
+      </c:Parchment>
+      <c:Parchment Margin="8" Padding="18,14">
+        <Grid ColumnDefinitions="112,*">
+          <c:PixelImage Sprite="car" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+            <TextBlock FontSize="30" Foreground="#622983" Text="Mechanics" />
+            <TextBlock FontSize="24" TextWrapping="Wrap" Text="One headlight works. Can the car battery be completely dead?" />
+          </StackPanel>
+        </Grid>
+      </c:Parchment>
+      <c:Parchment Margin="8" Padding="18,14">
+        <Grid ColumnDefinitions="112,*">
+          <c:PixelImage Sprite="paw" Scale="6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+            <TextBlock FontSize="30" Foreground="#622983" Text="Wildlife trackers" />
+            <TextBlock FontSize="24" TextWrapping="Wrap" Text="Count the toes. Could a bird with three toes leave this paw print?" />
+          </StackPanel>
+        </Grid>
+      </c:Parchment>
+    </UniformGrid>
+  </StackPanel>
+</UserControl>

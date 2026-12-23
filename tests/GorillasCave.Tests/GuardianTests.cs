@@ -31,19 +31,22 @@ public class GuardianTests
         Assert.Equal(4, Assert.Single(room.Doors, d => d.IsSafe).Number);
     }
 
-    [Fact]
-    public void Picture_clues_allow_exactly_one_assignment()
+    [Theory]
+    [InlineData(0, "banana", "Coco")]
+    [InlineData(1, "key", "Pip")]
+    [InlineData(2, "bat", "Zig")]
+    public void Picture_clues_allow_exactly_one_assignment(int index, string target, string suspect)
     {
-        var puzzle = new BananaCase();
-        var solution = Assert.Single(from a in puzzle.Fruits
-                                     from b in puzzle.Fruits
-                                     from c in puzzle.Fruits
+        var puzzle = MonkeyCase.CreateCases()[index];
+        var solution = Assert.Single(from a in puzzle.Items
+                                     from b in puzzle.Items
+                                     from c in puzzle.Items
                                      where a != b && b != c && a != c
                                      let picks = puzzle.Monkeys.Zip(new[] { a, b, c }).ToDictionary()
-                                     where puzzle.Clues.All(clue => picks[clue.Suspect] != clue.Fruit)
+                                     where puzzle.Clues.All(clue => (picks[clue.Suspect] == clue.Item) == clue.Match)
                                      select picks);
-        Assert.All(puzzle.Monkeys, monkey => Assert.Equal(monkey.Fruit, solution[monkey]));
-        Assert.Equal("Coco", solution.Single(pair => pair.Value == "banana").Key.Name);
+        Assert.All(puzzle.Monkeys, monkey => Assert.Equal(monkey.Item, solution[monkey]));
+        Assert.Equal(suspect, solution.Single(pair => pair.Value == target).Key.Name);
     }
 
     [Fact]
@@ -68,7 +71,8 @@ public class GuardianTests
         Assert.Empty(wrong.Mark);
         room.CheckCaseCommand.Execute(null);
         Assert.True(room.Solved);
-        Assert.False(room.Advance());
+        Assert.True(room.Advance());
+        Assert.Contains("key", room.Prompt);
         room.Reset();
         Assert.False(room.Mystery);
         Assert.False(room.Solved);
@@ -79,10 +83,16 @@ public class GuardianTests
     public void Clicker_reveals_the_grid_then_moves_on()
     {
         var room = BananaRound();
-        Assert.True(room.Advance());
-        Assert.True(room.Solved);
-        Assert.All(room.Case.Cells, cell => Assert.Equal(cell.Match ? "O" : "X", cell.Mark));
-        Assert.False(room.Advance());
+        foreach (string target in new[] { "bananas", "key", "bat" })
+        {
+            Assert.Contains(target, room.Prompt);
+            Assert.False(room.Solved);
+            Assert.All(room.Case.Cells, cell => Assert.Empty(cell.Mark));
+            Assert.True(room.Advance());
+            Assert.True(room.Solved);
+            Assert.All(room.Case.Cells, cell => Assert.Equal(cell.Match ? "O" : "X", cell.Mark));
+            Assert.Equal(target != "bat", room.Advance());
+        }
     }
 
     private static LiarsViewModel BananaRound()

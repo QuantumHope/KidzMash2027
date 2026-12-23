@@ -105,18 +105,29 @@ liars.Doors[0].ToggleCommand.Execute(null);
 Shot("guardians-six", 36);
 liars.Advance();
 liars.Advance();
-window.MouseMove(new Point(20, 20));
-Shot("guardians-case", 36);
-foreach (var cell in liars.Case.Cells.Where(c => c.Match))
+void PlayMystery(string name, string solution)
 {
-    ClickRoomButton(cell.CycleCommand);
-    if (cell.Mark != "X") throw new InvalidOperationException("Grid did not mark an exclusion.");
-    ClickRoomButton(cell.CycleCommand);
+    window.MouseMove(new Point(20, 20));
+    Shot($"guardians-{name}", 36);
+    foreach (var cell in liars.Case.Cells.Where(c => c.Match))
+    {
+        ClickRoomButton(cell.CycleCommand);
+        if (cell.Mark != "X") throw new InvalidOperationException("Grid did not mark an exclusion.");
+        ClickRoomButton(cell.CycleCommand);
+    }
+    ClickRoomButton(liars.CheckCaseCommand);
+    if (!liars.Solved) throw new InvalidOperationException("Correct picture matches did not solve the mystery.");
+    window.MouseMove(new Point(20, 20));
+    Shot($"guardians-{solution}", 36);
 }
-ClickRoomButton(liars.CheckCaseCommand);
-if (!liars.Solved) throw new InvalidOperationException("Correct fruit matches did not solve the mystery.");
-window.MouseMove(new Point(20, 20));
-Shot("guardians-solved", 36);
+PlayMystery("case", "solved");
+liars.Advance();
+PlayMystery("key", "key-solved");
+liars.Advance();
+PlayMystery("pets", "pets-solved");
+
+Room<DeductionViewModel>("deduction");
+Shot("deduction-careers", 36);
 
 var machines = Room<MachinesViewModel>("machines");
 void ClickRoomButton(object command, object? parameter = null)

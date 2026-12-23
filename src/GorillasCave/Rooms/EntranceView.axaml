@@ -21,27 +21,29 @@
     </Canvas>
 
     <!-- The dangers ahead, one card per room in the show. -->
-    <ItemsControl ItemsSource="{Binding Dangers}" IsVisible="{Binding IsPeeking}"
-                  HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,240,0,0">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate>
-          <StackPanel Orientation="Horizontal" Spacing="16" />
-        </ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="r:DangerCard">
-          <Panel Width="158" Height="190">
-            <c:Parchment IsVisible="{Binding IsRevealed}" Padding="10,10">
-              <Grid RowDefinitions="*,Auto">
-                <c:PixelImage Sprite="{Binding Sprite}" Recolor="{Binding Recolor}" Scale="{Binding Scale}"
-                              HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <TextBlock Grid.Row="1" Classes="center small" Text="{Binding Line}" TextWrapping="Wrap" />
-              </Grid>
-            </c:Parchment>
-          </Panel>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    <Viewbox MaxWidth="1240" StretchDirection="DownOnly" IsVisible="{Binding IsPeeking}"
+             HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,240,0,0">
+      <ItemsControl ItemsSource="{Binding Dangers}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" Spacing="16" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="r:DangerCard">
+            <Panel Width="158" Height="190">
+              <c:Parchment IsVisible="{Binding IsRevealed}" Padding="10,10">
+                <Grid RowDefinitions="*,Auto">
+                  <c:PixelImage Sprite="{Binding Sprite}" Recolor="{Binding Recolor}" Scale="{Binding Scale}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="1" Classes="center small" Text="{Binding Line}" TextWrapping="Wrap" />
+                </Grid>
+              </c:Parchment>
+            </Panel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Viewbox>
 
     <Canvas IsVisible="{Binding IsPeeking}">
       <Viewbox Width="270" Canvas.Left="{Binding HeroesLeft}" Canvas.Top="449">

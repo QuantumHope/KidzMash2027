@@ -28,9 +28,6 @@ public sealed record MapNode(int Index, int Number, string Name, bool IsDone, bo
 
 public sealed partial class MapViewModel : ObservableObject
 {
-    // Six slots across the map, winding up and down like a path through the cave.
-    private static readonly double[] RowY = [340, 460, 330, 455, 335, 460, 330, 455, 335];
-
     public MapViewModel(ShowViewModel show)
     {
         Show = show;
@@ -39,7 +36,7 @@ public sealed partial class MapViewModel : ObservableObject
         double left = 150, right = 1090;
         double step = count > 1 ? (right - left) / (count - 1) : 0;
         Nodes = new ObservableCollection<MapNode>(show.Rooms.Select((room, i) =>
-            new MapNode(i, room.Level, room.Name, show.IsDone(i), i == next, count > 1 ? left + i * step : 640, RowY[i % RowY.Length])));
+            new MapNode(i, room.Level, room.Name, show.IsDone(i), i == next, count > 1 ? left + i * step : 640, i % 2 == 0 ? 284 : 466)));
 
         var focus = Nodes.FirstOrDefault(n => n.IsNext) ?? Nodes[^1];
         // The gorilla stands just above the door it's heading for.
@@ -98,6 +95,7 @@ public sealed partial class WalkViewModel : ObservableObject
         {
             "potions" => "Bet my potions fool you!",
             "liars" => "Two clues. Still think you can beat me?",
+            "deduction" => "Who gets paid to solve puzzles?",
             "machines" => "Can you spot my sneaky sandwich bug?",
             "doors" => "Feeling lucky? Pick a door!",
             "golem" => "My golem NEVER tells secrets!",
@@ -246,7 +244,7 @@ public sealed partial class RoomStageViewModel : ObservableObject
     private string? VictoryLine() => Room switch
     {
         EntranceViewModel => "Whoa! You woke up the bats!",
-        LiarsViewModel { Mystery: true } => "Coco! You left me the peels?!",
+        LiarsViewModel { Mystery: true } room => room.Case.Joke,
         LiarsViewModel => "Two clues?! I only have one brain!",
         MachinesViewModel => "You fixed lunch! Can you debug broccoli?",
         DoorsViewModel { HasSimulated: true } => "100 rounds! My door arm is tired.",

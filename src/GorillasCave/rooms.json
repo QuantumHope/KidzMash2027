@@ -3,6 +3,7 @@
     { "id": "entrance", "name": "Cave Entrance",   "on": true },
     { "id": "potions",  "name": "Poison Potions",  "on": true },
     { "id": "liars",    "name": "Two Guardians",   "on": true },
+    { "id": "deduction", "name": "Deduction at Work", "on": true },
     { "id": "machines", "name": "Broken Machine",  "on": true },
     { "id": "doors",    "name": "Three Doors",     "on": true },
     { "id": "golem",    "name": "Password Golem",  "on": true },
