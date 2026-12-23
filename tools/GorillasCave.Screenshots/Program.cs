@@ -105,11 +105,12 @@ liars.Doors[0].ToggleCommand.Execute(null);
 Shot("guardians-six", 36);
 liars.Advance();
 liars.Advance();
+window.MouseMove(new Point(20, 20));
 Shot("guardians-case", 36);
-var square = liars.Grids[0].Cells[0];
-ClickRoomButton(square.CycleCommand);
-if (square.Mark != "X") throw new InvalidOperationException("Grid did not mark an exclusion.");
-liars.Advance();
+ClickRoomButton(liars.PickKidCommand, liars.Kids[0]);
+if (!liars.Kids[0].Crossed) throw new InvalidOperationException("Ada was not ruled out.");
+ClickRoomButton(liars.PickKidCommand, liars.Kids[1]);
+if (!liars.Solved) throw new InvalidOperationException("Bo did not solve the mystery.");
 Shot("guardians-solved", 36);
 
 var machines = Room<MachinesViewModel>("machines");

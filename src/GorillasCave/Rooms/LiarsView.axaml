@@ -6,7 +6,10 @@
              x:DataType="r:LiarsViewModel">
   <Panel>
     <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1120" Padding="28,12">
-      <TextBlock Classes="prompt" Text="{Binding Prompt}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="18">
+        <c:PixelImage Sprite="duck" Scale="4" IsVisible="{Binding Mystery}" />
+        <TextBlock Classes="prompt" Text="{Binding Prompt}" VerticalAlignment="Center" />
+      </StackPanel>
     </c:Parchment>
 
     <Panel IsVisible="{Binding !Mystery}">
@@ -55,64 +58,49 @@
       </ItemsControl>
     </Panel>
 
-    <StackPanel IsVisible="{Binding Mystery}" Margin="0,182,0,0" VerticalAlignment="Top" Spacing="10">
-      <c:Parchment HorizontalAlignment="Center" Width="1110" Padding="24,12">
-        <StackPanel Spacing="4">
-          <TextBlock Classes="center" Text="Each kid took a different gadget to a different place." />
-          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-            <TextBlock Text="1. The robot rolled through the lab." />
-            <TextBlock Grid.Row="1" Text="2. Ada didn't have the duck." />
-            <TextBlock Grid.Column="1" Text="3. Cy wore the blinking badge." />
-            <TextBlock Grid.Column="1" Grid.Row="1" Text="4. Nobody in the arcade had the duck." />
-          </Grid>
+    <StackPanel IsVisible="{Binding Mystery}" Margin="0,194,0,0" VerticalAlignment="Top" Spacing="20">
+      <c:Parchment HorizontalAlignment="Center" Padding="28,10">
+        <StackPanel Orientation="Horizontal" Spacing="20" AutomationProperties.Name="Find the star and the key">
+          <TextBlock Classes="prompt" Text="Find both" VerticalAlignment="Center" />
+          <c:PixelImage Sprite="star" Recolor="y=#FF9944" Scale="7" />
+          <TextBlock Classes="big" Text="+" VerticalAlignment="Center" />
+          <c:PixelImage Sprite="key" Scale="7" VerticalAlignment="Center" />
         </StackPanel>
       </c:Parchment>
-      <ItemsControl ItemsSource="{Binding Grids}" HorizontalAlignment="Center" IsHitTestVisible="{Binding !Solved}">
+      <ItemsControl ItemsSource="{Binding Kids}" HorizontalAlignment="Center" IsHitTestVisible="{Binding !Solved}">
         <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12" /></ItemsPanelTemplate>
+          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="32" /></ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="r:CaseGrid">
-            <c:Parchment Padding="12,10">
-              <Grid ColumnDefinitions="84,258" RowDefinitions="36,150">
-                <ItemsControl ItemsSource="{Binding Columns}" Grid.Column="1">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                      <TextBlock Text="{Binding}" Width="86" TextAlignment="Center" FontSize="22" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <ItemsControl ItemsSource="{Binding Rows}" Grid.Row="1">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                      <TextBlock Height="50" VerticalAlignment="Center" Padding="6,9" Text="{Binding}" FontSize="22" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <ItemsControl ItemsSource="{Binding Cells}" Grid.Row="1" Grid.Column="1">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="r:CaseCell">
-                      <Button Classes="px" FontWeight="Bold" AutomationProperties.Name="{Binding Label}" Command="{Binding CycleCommand}"
-                              Content="{Binding Mark}" Background="{Binding Fill}" Width="86" Height="50" Padding="0" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </Grid>
-            </c:Parchment>
+          <DataTemplate x:DataType="r:DuckKid">
+            <Button Classes="px" Background="#F1E2BE" Padding="0" IsHitTestVisible="{Binding !Crossed}"
+                    AutomationProperties.Name="{Binding Label}"
+                    Command="{Binding $parent[UserControl].((r:LiarsViewModel)DataContext).PickKidCommand}"
+                    CommandParameter="{Binding}">
+              <Panel Width="260" Height="280">
+                <StackPanel Spacing="6" VerticalAlignment="Center">
+                  <TextBlock Classes="big center" Text="{Binding Name}" />
+                  <c:PixelImage Sprite="{Binding Sprite}" Scale="6" HorizontalAlignment="Center" />
+                  <Border Background="#FFF6DC" Padding="10,8" HorizontalAlignment="Center">
+                    <Grid ColumnDefinitions="104,104" Height="54">
+                      <c:PixelImage Sprite="{Binding First}" Recolor="{Binding FirstColor}" Scale="6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      <c:PixelImage Grid.Column="1" Sprite="{Binding Second}" Scale="6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                  </Border>
+                </StackPanel>
+                <Panel IsVisible="{Binding Crossed}" Background="#70120C10">
+                  <Path Data="M66,58 L194,186 M194,58 L66,186" Stroke="#381821" StrokeThickness="20" />
+                  <Path Data="M66,58 L194,186 M194,58 L66,186" Stroke="#FF645B" StrokeThickness="12" />
+                </Panel>
+                <Panel IsVisible="{Binding Matches}">
+                  <c:PixelImage Sprite="check" Scale="7" HorizontalAlignment="Right" VerticalAlignment="Top"
+                              Margin="0,16,12,0" IsVisible="{Binding $parent[UserControl].((r:LiarsViewModel)DataContext).Solved}" />
+                </Panel>
+              </Panel>
+            </Button>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="24" IsVisible="{Binding !Solved}">
-        <TextBlock Classes="light" VerticalAlignment="Center" Text="X = ruled out     O = match" />
-        <Button Classes="px" Content="Check grid" Command="{Binding CheckCaseCommand}" />
-        <Button Classes="px stone" Content="Reveal" Command="{Binding NextPuzzleCommand}" />
-      </StackPanel>
     </StackPanel>
   </Panel>
 </UserControl>

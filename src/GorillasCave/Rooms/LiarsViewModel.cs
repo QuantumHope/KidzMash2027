@@ -29,7 +29,12 @@ public sealed partial class LiarsViewModel : RoomViewModel
     [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
     public partial bool CanChoose { get; set; }
 
-    public IReadOnlyList<CaseGrid> Grids { get; } = CaseGrid.CreateCase();
+    public IReadOnlyList<DuckKid> Kids { get; } =
+    [
+        new("Ada", "puffs_a", "star", "banana"),
+        new("Bo", "cap_a", "star", "key"),
+        new("Cy", "scarf_a", "banana", "key")
+    ];
 
     public override bool Advance()
     {
@@ -76,24 +81,26 @@ public sealed partial class LiarsViewModel : RoomViewModel
     }
 
     [RelayCommand]
-    private void CheckCase()
+    private void PickKid(DuckKid kid)
     {
-        if (Grids.All(g => g.Cells.All(c => c.Correct))) Solve();
-        else
+        if (!Mystery || Solved || kid.Crossed) return;
+        if (kid.Matches)
         {
-            Hint = Grids.Any(g => g.Cells.Count(c => c.Mark == "O") < 3)
-                ? "Circle one match per row in all three grids"
-                : "Check your circles and crosses against the clues";
-            Play(Cue.Oops);
+            Solve();
+            return;
         }
+
+        kid.Crossed = true;
+        Hint = $"{kid.Name} has no {(kid.First == "star" ? "key" : "star")}. Try again!";
+        Play(Cue.Oops);
     }
 
     private void Solve()
     {
         Solved = true;
-        foreach (var cell in Grids.SelectMany(g => g.Cells)) cell.Reveal();
-        Prompt = "Bo squeezed the duck on stage! Ada and Cy both ruled out the duck.";
-        Hint = "Robot in the lab. Duck on stage. Badge in the arcade.";
+        foreach (var kid in Kids) kid.Crossed = !kid.Matches;
+        Prompt = "QUACK! Bo squeezed the duck!";
+        Hint = "Only Bo has both the star and the key!";
         Play(Cue.Cheer);
     }
 
@@ -106,11 +113,11 @@ public sealed partial class LiarsViewModel : RoomViewModel
         opened = CanChoose = Solved = false;
         Mystery = index == 2;
         foreach (var door in Doors) door.IsOpen = door.Crossed = door.ShowMatches = false;
-        foreach (var cell in Grids.SelectMany(g => g.Cells)) cell.Reset();
+        foreach (var kid in Kids) kid.Crossed = false;
         if (Mystery)
         {
-            Prompt = "QUACK! Who squeezed the rubber duck at CodeMash, and where?";
-            Hint = "Click a square to cycle through X, O and blank";
+            Prompt = "QUACK! Who squeezed the duck?";
+            Hint = "Pick the kid with both pictures";
             return;
         }
 
@@ -153,4 +160,16 @@ public sealed partial class ClueDoor(int number, string symbol, int count) : Obs
     {
         if (!IsOpen) Crossed = !Crossed;
     }
+}
+
+public sealed partial class DuckKid(string name, string sprite, string first, string second) : ObservableObject
+{
+    public string Name { get; } = name;
+    public string Sprite { get; } = sprite;
+    public string First { get; } = first;
+    public string? FirstColor => First == "star" ? "y=#FF9944" : null;
+    public string Second { get; } = second;
+    public string Label => $"{Name}: {First} and {Second}";
+    public bool Matches => First == "star" && Second == "key";
+    [ObservableProperty] public partial bool Crossed { get; set; }
 }

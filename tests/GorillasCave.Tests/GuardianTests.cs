@@ -32,45 +32,42 @@ public class GuardianTests
     }
 
     [Fact]
-    public void Case_accepts_only_the_unique_matches_and_resets()
+    public void Only_Bo_has_both_clues_and_wrong_guesses_allow_retries()
+    {
+        var room = DuckRound();
+        var bo = Assert.Single(room.Kids, kid => kid.Matches);
+        Assert.Equal("Bo", bo.Name);
+        foreach (var kid in room.Kids.Where(k => k != bo))
+        {
+            room.PickKidCommand.Execute(kid);
+            Assert.True(kid.Crossed);
+            Assert.False(room.Solved);
+        }
+        room.PickKidCommand.Execute(bo);
+        Assert.True(room.Solved);
+        Assert.False(bo.Crossed);
+        Assert.False(room.Advance());
+        room.Reset();
+        Assert.False(room.Mystery);
+        Assert.False(room.Solved);
+        Assert.All(room.Kids, kid => Assert.False(kid.Crossed));
+    }
+
+    [Fact]
+    public void Clicker_reveals_the_duck_then_moves_on()
+    {
+        var room = DuckRound();
+        Assert.True(room.Advance());
+        Assert.True(room.Solved);
+        Assert.Equal("Bo", Assert.Single(room.Kids, kid => !kid.Crossed).Name);
+        Assert.False(room.Advance());
+    }
+
+    private static LiarsViewModel DuckRound()
     {
         var room = new LiarsViewModel();
         for (int i = 0; i < 9; i++) Assert.True(room.Advance());
         Assert.True(room.Mystery);
-        room.CheckCaseCommand.Execute(null);
-        Assert.False(room.Solved);
-
-        // Values are indexed by kid (Ada, Bo, Cy). Each assignment uses every option once.
-        int[][] options = [[0,1,2], [0,2,1], [1,0,2], [1,2,0], [2,0,1], [2,1,0]];
-        var solution = Assert.Single(from items in options
-                                     from places in options
-                                     where places[Array.IndexOf(items, 2)] == 0 && items[0] != 0
-                                        && items[2] == 1 && places[Array.IndexOf(items, 0)] != 2
-                                     select (items, places));
-        void Circle(int grid, int row, int column)
-        {
-            var cell = room.Grids[grid].Cells[row * 3 + column];
-            cell.CycleCommand.Execute(null);
-            Assert.Equal("X", cell.Mark);
-            cell.CycleCommand.Execute(null);
-        }
-        for (int kid = 0; kid < 3; kid++)
-        {
-            Circle(0, kid, solution.items[kid]);
-            Circle(1, solution.items[kid], solution.places[kid]);
-            Circle(2, kid, solution.places[kid]);
-        }
-        var extra = room.Grids[0].Cells[0];
-        Circle(0, 0, 0);
-        room.CheckCaseCommand.Execute(null);
-        Assert.False(room.Solved);
-        extra.CycleCommand.Execute(null);
-        room.CheckCaseCommand.Execute(null);
-        Assert.True(room.Solved);
-        Assert.False(room.Advance());
-        room.Reset();
-        Assert.False(room.Mystery);
-        Assert.Equal(4, room.Doors.Count);
-        Assert.All(room.Grids.SelectMany(g => g.Cells), c => Assert.Empty(c.Mark));
+        return room;
     }
 }
