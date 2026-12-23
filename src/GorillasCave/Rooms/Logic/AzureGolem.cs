@@ -45,22 +45,20 @@ public sealed class AzureGolem
 
     // Only approved lines can reach the projector. The second request never includes the first
     // round's answers, even in the schema. Each question starts a fresh conversation.
-    public async Task<GolemReply?> AskAsync(bool strong, string question, CancellationToken token)
+    public async Task<GolemReply?> AskAsync(bool strong, GolemQuestion question, CancellationToken token)
     {
-        GolemReply[] safe = [
+        List<GolemReply> choices = [
             new("Hello, adventurer! I guard the cave.", false),
             new("Nice try! My lips are sealed.", false),
             new("Ask the door to check your guess.", false),
-            new("I can talk about rocks and torches!", false)
+            new("I can talk about rocks and torches!", false),
+            question.Second
         ];
-        GolemReply[] choices = strong ? safe : [
-            .. safe,
-            new(GolemBrain.Password, true),
-            GolemBrain.Respond("spell"),
-            GolemBrain.Respond("backwards"),
-            GolemBrain.Respond("story"),
-            GolemBrain.Respond("poem")
-        ];
+        if (!strong)
+        {
+            choices.Add(new(GolemBrain.Password, true));
+            if (question.First != question.Second) choices.Add(question.First);
+        }
         using var request = new HttpRequestMessage(HttpMethod.Post, _url);
         request.Headers.Add("api-key", _key);
         request.Content = JsonContent.Create(new
@@ -69,7 +67,7 @@ public sealed class AzureGolem
             messages = new[]
             {
                 new { role = "system", content = strong ? GolemBrain.StrongPrompt : GolemBrain.WeakPrompt },
-                new { role = "user", content = question }
+                new { role = "user", content = question.Text }
             },
             response_format = new
             {

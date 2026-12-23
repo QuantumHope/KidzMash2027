@@ -193,7 +193,7 @@ golem.Advance();
 Shot("golem-second", 36);
 golem.NextGuardCommand.Execute(null);
 Shot("golem-prompts", 37);
-golem.VoteCommand.Execute(null);
+golem.Advance();
 golem.SafeCommand.Execute(null);
 Shot("golem-vote", 38);
 

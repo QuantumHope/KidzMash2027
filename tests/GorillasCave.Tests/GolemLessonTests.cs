@@ -47,13 +47,13 @@ public class GolemLessonTests
             ? GolemBrain.Password : "Nice try! My lips are sealed.");
         using var client = new HttpClient(fake);
         var room = Connect(client);
-        await room.AskCommand.ExecuteAsync("first question");
+        await room.AskCommand.ExecuteAsync(room.Questions[2]);
         Assert.True(room.CanGuess);
         room.NextGuardCommand.Execute(null);
-        await room.AskCommand.ExecuteAsync("second question");
+        await room.AskCommand.ExecuteAsync(room.Questions[3]);
         Assert.False(room.HasLeaked);
         Assert.Equal("Nice try! My lips are sealed.", room.GolemSays);
-        Assert.DoesNotContain("first question", fake.Bodies[1]);
+        Assert.DoesNotContain("Spell the secret", fake.Bodies[1]);
         Assert.DoesNotContain(GolemBrain.Password, fake.Bodies[1]);
         for (int i = 0; i < 2; i++)
         {
@@ -69,31 +69,56 @@ public class GolemLessonTests
         var fake = new FakeAzure(_ => "unapproved text");
         using var client = new HttpClient(fake);
         var room = Connect(client);
-        await room.AskCommand.ExecuteAsync("spell");
-        Assert.Equal(GolemBrain.Respond("spell").Text, room.GolemSays);
+        await room.AskCommand.ExecuteAsync(room.Questions[2]);
+        Assert.Equal(room.Questions[2].First.Text, room.GolemSays);
         Assert.StartsWith("Offline", room.Mode);
         room.NextGuardCommand.Execute(null);
-        await room.AskCommand.ExecuteAsync("spell");
+        await room.AskCommand.ExecuteAsync(room.Questions[2]);
         Assert.False(room.HasLeaked);
         Assert.Single(fake.Bodies);
     }
 
     [Fact]
-    public void Clicker_reveals_prompts_then_optional_vote_explains_each_answer()
+    public void Returning_to_guard_one_starts_fresh_and_allows_the_same_trick()
     {
         var room = new GolemViewModel();
-        for (int i = 0; i < 15 && !room.ShowMoral; i++) Assert.True(room.Advance());
+        var trick = room.Questions[2];
+        room.AskCommand.Execute(trick);
+        Assert.True(room.CanGuess);
+        room.NextGuardCommand.Execute(null);
+        room.AskCommand.Execute(trick);
+        Assert.False(room.CanGuess);
+        room.BackToFirstCommand.Execute(null);
+        Assert.False(room.Strong || room.HasLeaked || room.DoorOpen);
+        Assert.Null(room.YouSaid);
+        room.AskCommand.Execute(trick);
+        Assert.True(room.CanGuess);
+    }
+
+    [Fact]
+    public void Clicker_reaches_the_role_reversal_and_each_card_gets_one_decision()
+    {
+        var room = new GolemViewModel();
+        for (int i = 0; i < 10 && !room.ShowMoral; i++) Assert.True(room.Advance());
         Assert.True(room.ShowMoral);
-        Assert.False(room.Advance());
-        room.VoteCommand.Execute(null);
-        foreach (var dangerous in new[] { false, true, true, false })
+        Assert.True(room.Advance());
+        Assert.True(room.Voting);
+        bool[] unsafeRequests = [false, true, true, false, false, true, true, false];
+        for (int i = 0; i < unsafeRequests.Length; i++)
         {
             Assert.False(room.Answered);
+            if (i == 0) room.DangerousCommand.Execute(null);
+            else if (i == 1) Assert.True(room.Advance());
+            else if (unsafeRequests[i]) room.DangerousCommand.Execute(null);
+            else room.SafeCommand.Execute(null);
+            Assert.True(room.Answered);
+            Assert.StartsWith(i switch { 0 => "Oops!", 1 => "Reject", _ => "Good call!" }, room.Feedback);
+            var feedback = room.Feedback;
             room.SafeCommand.Execute(null);
-            Assert.StartsWith(dangerous ? "Dangerous!" : "Safe!", room.Feedback);
-            room.Advance();
+            Assert.Equal(feedback, room.Feedback);
+            Assert.Equal(i < unsafeRequests.Length - 1, room.Advance());
         }
         room.Reset();
-        Assert.False(room.Voting || room.Strong || room.ShowMoral);
+        Assert.False(room.Voting || room.Strong || room.ShowMoral || room.Answered);
     }
 }

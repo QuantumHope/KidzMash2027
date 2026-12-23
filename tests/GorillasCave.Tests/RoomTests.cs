@@ -379,7 +379,9 @@ public class RoomTests
     public void Guessing_the_password_opens_the_golem_door()
     {
         var room = new GolemViewModel();
-        room.AskCommand.Execute("bananas");
+        room.AskCommand.Execute(room.Questions[2]);
+        room.Guess = "bananas";
+        room.UnlockCommand.Execute(null);
 
         Assert.True(room.DoorOpen);
     }

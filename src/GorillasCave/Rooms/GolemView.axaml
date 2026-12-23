@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:GorillasCave.Controls"
+             xmlns:logic="using:GorillasCave.Rooms.Logic"
              xmlns:r="using:GorillasCave.Rooms"
              x:Class="GorillasCave.Rooms.GolemView"
              x:DataType="r:GolemViewModel">
@@ -20,37 +21,39 @@
         <TextBlock Classes="light" Text="Guard 2" IsVisible="{Binding Strong}" />
         <TextBlock Classes="light" Text="{Binding Mode}" />
       </StackPanel>
+      <Button Classes="px stone" Canvas.Left="736" Canvas.Top="165" Padding="14,4" IsVisible="{Binding Strong}"
+              Content="Back to guard 1" Command="{Binding BackToFirstCommand}" />
       <Button Classes="px" Canvas.Left="972" Canvas.Top="165" Padding="14,2" Command="{Binding NextGuardCommand}">
         <Panel>
           <TextBlock Text="Try guard 2" IsVisible="{Binding !Strong}" />
           <TextBlock Text="Show prompts" IsVisible="{Binding Strong}" />
         </Panel>
       </Button>
-      <!-- Questions the room can shout out, plus a box to type a new one. -->
-      <StackPanel Canvas.Left="60" Canvas.Top="222" Width="520" Spacing="6" IsEnabled="{Binding !Busy}">
-        <ItemsControl ItemsSource="{Binding Chips}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="x:String">
-              <Button Classes="px parch" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,4"
-                      Command="{Binding $parent[UserControl].((r:GolemViewModel)DataContext).AskCommand}"
-                      CommandParameter="{Binding}">
-                <TextBlock Text="{Binding}" FontSize="21" />
-              </Button>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,4,0,0" IsVisible="{Binding !DoorOpen}">
-          <TextBox Name="QuestionBox" MaxLength="100" Classes="px" Text="{Binding Typed}" PlaceholderText="Type a question..." />
-          <Button Grid.Column="1" Classes="px stone" Content="Ask" Command="{Binding AskTypedCommand}" />
-        </Grid>
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsVisible="{Binding CanGuess}">
+      <Grid Canvas.Left="60" Canvas.Top="222" Width="530" Height="355" RowDefinitions="*,Auto" RowSpacing="6" IsEnabled="{Binding !Busy}">
+        <ScrollViewer VerticalScrollBarVisibility="Visible" AllowAutoHide="False" IsEnabled="{Binding !DoorOpen}">
+          <ItemsControl ItemsSource="{Binding Questions}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="logic:GolemQuestion">
+                <Button Classes="px parch" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,4"
+                        Command="{Binding $parent[UserControl].((r:GolemViewModel)DataContext).AskCommand}"
+                        CommandParameter="{Binding}">
+                  <Grid ColumnDefinitions="32,*" ColumnSpacing="10">
+                    <Viewbox Width="30" Height="30"><c:PixelImage Sprite="{Binding Icon}" Scale="1" /></Viewbox>
+                    <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="21" VerticalAlignment="Center" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10" IsVisible="{Binding CanGuess}">
           <TextBox Name="GuessBox" MaxLength="24" Classes="px" Text="{Binding Guess}" PlaceholderText="Say the password..." />
           <Button Grid.Column="1" Classes="px" Content="Say it" Command="{Binding UnlockCommand}" />
         </Grid>
-      </StackPanel>
+      </Grid>
 
       <c:Parchment Canvas.Left="610" Canvas.Top="228" Width="610" Padding="22,12">
         <StackPanel Spacing="6">
@@ -95,15 +98,18 @@
         <c:Parchment Padding="20,10">
           <TextBlock Classes="center" Text="Rules can help, but they can fail. We also kept the password out of guard 2’s instructions and reply choices. Only the door needs it!" />
         </c:Parchment>
-        <Button Classes="px" HorizontalAlignment="Center" Content="Play Safe or Dangerous" Command="{Binding VoteCommand}" />
+        <Button Classes="px" HorizontalAlignment="Center" Content="Be the Golem" Command="{Binding VoteCommand}" />
       </StackPanel>
-      <StackPanel Width="980" VerticalAlignment="Top" Margin="0,222,0,0" Spacing="24" IsVisible="{Binding Voting}">
+      <StackPanel Width="980" VerticalAlignment="Top" Margin="0,182,0,0" Spacing="18" IsVisible="{Binding Voting}">
         <c:Parchment Padding="28,24">
-          <TextBlock Classes="big center" Text="{Binding Request}" />
+          <Grid ColumnDefinitions="90,*" ColumnSpacing="16">
+            <Viewbox Height="86"><c:PixelImage Sprite="golem" /></Viewbox>
+            <TextBlock Grid.Column="1" Classes="big center" VerticalAlignment="Center" Text="{Binding Request}" />
+          </Grid>
         </c:Parchment>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="36" IsEnabled="{Binding !Answered}">
-          <Button Classes="px" Width="230" Content="Safe" Command="{Binding SafeCommand}" />
-          <Button Classes="px" Width="230" Content="Dangerous" Command="{Binding DangerousCommand}" />
+          <Button Classes="px" Background="#9DDB91" Width="310" Content="Approve (safe)" Command="{Binding SafeCommand}" />
+          <Button Classes="px" Background="#FFAA91" Width="310" Content="Reject (unsafe)" Command="{Binding DangerousCommand}" />
         </StackPanel>
         <c:Parchment IsVisible="{Binding Answered}" Padding="28,16">
           <TextBlock Classes="prompt" Text="{Binding Feedback}" />
