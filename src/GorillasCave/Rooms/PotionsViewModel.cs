@@ -10,12 +10,12 @@ public sealed partial class PotionsViewModel : RoomViewModel
     public const string Red = "l=#E82738 L=#FF7771 s=#9C1021 S=#FFCFAB";
     public const string Blue = "l=#2688EF L=#7BDFFF s=#193FAD S=#B7FAFF";
 
-    private record Mission(string Goal, int[] BlueCounts);
+    private record Mission(string Goal, int FirstBlue, int SecondBlue);
     private static readonly Mission[] Missions =
     [
-        new("Cross the lake! Blue potions let you breathe underwater.", [3, 18, 8]),
-        new("Sneak past the dragon! Blue potions make you invisible.", [10, 7, 14]),
-        new("Fly over the lava! Blue potions give you wings.", [11, 10, 9])
+        new("Cross the lake! Blue potions let you breathe underwater.", 8, 18),
+        new("Sneak past the dragon! Blue potions make you invisible.", 14, 10),
+        new("Fly over the lava! Blue potions give you wings.", 10, 11)
     ];
 
     private readonly Random _random;
@@ -38,7 +38,10 @@ public sealed partial class PotionsViewModel : RoomViewModel
         _index = index;
         var mission = Missions[index];
         MissionText = $"{index + 1} of {Missions.Length}   ·   {mission.Goal}";
-        Bags = mission.BlueCounts.Select((count, i) => new PotionBag(i, count, _random, Play)).ToArray();
+        Bags = [
+            new PotionBag(0, mission.FirstBlue, _random, Play),
+            new PotionBag(1, mission.SecondBlue, _random, Play)
+        ];
         Revealed = false;
         Summary = "";
         Hint = "Tap a bag to draw and put it back. Vote before you peek!";
@@ -78,7 +81,7 @@ public sealed partial class PotionsViewModel : RoomViewModel
                 foreach (var bag in pending) bag.Sample();
                 Play(Cue.Idea);
                 if (Bags.All(b => b.BlueCount + b.RedCount >= 8))
-                    Hint = "Vote now! Next shows what's inside all three bags.";
+                    Hint = "Vote now! Next shows what's inside both bags.";
             }
         }
         return true;
@@ -97,8 +100,7 @@ public sealed partial class PotionBag : ObservableObject
     private static readonly string[] Colors =
     [
         "h=#CFACFF m=#9352DB d=#562891",
-        "h=#87F8DD m=#17AF9B d=#086464",
-        "h=#FFCE87 m=#EB8035 d=#AD4027"
+        "h=#87F8DD m=#17AF9B d=#086464"
     ];
     private readonly Random _random;
     private readonly Action<Cue> _play;

@@ -136,7 +136,7 @@ public class ShowSoundTests
         Assert.Equal(blue ? GorillaMood.Cheer : GorillaMood.Oops, stage.Mood);
         Assert.Equal(1, stage.MoodStamp);
         Assert.Null(stage.Quip);
-        Assert.Equal(new[] { "Red by 14!", "Blue by 16!", "Red by 4!" }, room.Bags.Select(c => c.MarginText));
+        Assert.Equal(new[] { "Red by 4!", "Blue by 16!" }, room.Bags.Select(c => c.MarginText));
     }
 
     [Fact]

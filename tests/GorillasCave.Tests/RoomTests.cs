@@ -81,13 +81,16 @@ public class RoomTests
     }
 
     [Fact]
-    public void Missions_get_closer_then_show_careers_before_leaving()
+    public void Three_missions_each_offer_two_bags_and_get_closer_before_careers()
     {
         var room = new PotionsViewModel();
-        foreach (var (winner, gap) in new[] { ("Bag 2", 10), ("Bag 3", 4), ("Bag 1", 1) })
+        foreach (var (mission, winner, gap) in new[] { ("lake", "Bag 2", 10), ("dragon", "Bag 1", 4), ("lava", "Bag 2", 1) })
         {
             Assert.False(room.ShowingCareers);
             Assert.False(room.Revealed);
+            Assert.Contains(mission, room.MissionText);
+            Assert.Equal(["Bag 1", "Bag 2"], room.Bags.Select(b => b.Name));
+            Assert.All(room.Bags, b => Assert.Equal(0, b.BlueCount + b.RedCount));
             var ranked = room.Bags.OrderByDescending(b => b.BlueTotal).ToArray();
             Assert.Equal(winner, ranked[0].Name);
             Assert.Equal(gap, ranked[0].BlueTotal - ranked[1].BlueTotal);

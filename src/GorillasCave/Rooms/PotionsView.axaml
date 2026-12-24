@@ -18,14 +18,14 @@
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="r:PotionBag">
-          <StackPanel Spacing="10" Width="340">
+          <StackPanel Spacing="10" Width="486">
             <c:Parchment Padding="14,9">
               <StackPanel Spacing="4">
                 <TextBlock Classes="prompt" Text="{Binding Name}" />
                 <Panel Height="158">
                   <Button Classes="bare" Command="{Binding DrawCommand}" IsVisible="{Binding !Revealed}"
                           HorizontalAlignment="Center" AutomationProperties.Name="Draw a potion">
-                    <StackPanel Width="294" Spacing="4">
+                    <StackPanel Width="440" Spacing="4">
                       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Height="116" Spacing="14">
                         <c:PixelImage Sprite="magic_bag" Scale="6" VerticalAlignment="Center" Recolor="{Binding Color}" />
                         <c:PixelImage Sprite="bottle" Scale="4" VerticalAlignment="Center"
