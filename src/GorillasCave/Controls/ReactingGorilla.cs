@@ -35,6 +35,9 @@ public class ReactingGorilla : Canvas
         AvaloniaProperty.Register<ReactingGorilla, bool>(nameof(PeelHat));
     public bool PeelHat { get => GetValue(PeelHatProperty); set => SetValue(PeelHatProperty, value); }
 
+    private readonly RotateTransform _tilt = new();
+    private readonly Border _drop = new() { Background = Brushes.Aqua, IsVisible = false };
+    private readonly PixelImage _hand = new() { Sprite = "gorilla_hand", IsVisible = false };
     private readonly PixelImage _hat = new() { Sprite = "peel_hat", IsVisible = false };
     private readonly PixelImage _body = new() { Sprite = "gorilla_a" };
     private readonly PixelImage _starLeft = new() { Sprite = "star", IsVisible = false };
@@ -53,10 +56,12 @@ public class ReactingGorilla : Canvas
     public ReactingGorilla()
     {
         IsHitTestVisible = false;
-        _body.RenderTransform = _move;
+        _body.RenderTransform = new TransformGroup { Children = { _tilt, _move } };
+        Children.Add(_drop);
         Children.Add(_shadow);
         Children.Add(_body);
         Children.Add(_hat);
+        Children.Add(_hand);
         Children.Add(_starLeft);
         Children.Add(_starRight);
         Layout();
@@ -138,7 +143,31 @@ public class ReactingGorilla : Canvas
         }
         bool stars = GorillaMotion.ShowsStars(mood, seconds);
         _starLeft.IsVisible = _starRight.IsVisible = stars;
-        _body.Sprite = stars ? "gorilla_laugh" : "gorilla_a";
+        _tilt.Angle = !reacting ? 0 : mood switch
+        {
+            GorillaMood.Tumble => -65 * Math.Sin(seconds * Math.PI / 1.5),
+            GorillaMood.Dance => 12 * Math.Sin(seconds * Math.PI * 4),
+            _ => 0
+        };
+        _hand.IsVisible = reacting && mood is GorillaMood.Facepalm or GorillaMood.Scratch;
+        if (_hand.IsVisible)
+        {
+            _hand.Scale = Scale;
+            SetLeft(_hand, (mood == GorillaMood.Facepalm ? 33 : 27) * Scale);
+            double height = mood == GorillaMood.Facepalm ? 7 + 14 * Math.Max(0, 1 - seconds * 5)
+                : -2 + Math.Round(2 * Math.Sin(seconds * 22));
+            SetTop(_hand, height * Scale);
+        }
+        _drop.IsVisible = reacting && mood == GorillaMood.Sweat;
+        if (_drop.IsVisible)
+        {
+            _drop.Width = 3 * Scale;
+            _drop.Height = 5 * Scale;
+            SetLeft(_drop, 45 * Scale);
+            SetTop(_drop, (seconds * 2 % 1) * 20 * Scale);
+        }
+        _body.Sprite = stars || reacting && mood == GorillaMood.Dance ? "gorilla_laugh"
+            : reacting && mood == GorillaMood.Tumble ? "gorilla_down" : "gorilla_a";
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

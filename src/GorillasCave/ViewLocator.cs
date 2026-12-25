@@ -11,6 +11,7 @@ public sealed class ViewLocator : IDataTemplate
 {
     private static readonly Dictionary<Type, Func<Control>> Views = new()
     {
+        [typeof(CrowdCard)] = () => new CrowdView(),
         [typeof(TitleViewModel)] = () => new TitleView(),
         [typeof(MapViewModel)] = () => new MapView(),
         [typeof(WalkViewModel)] = () => new WalkView(),
@@ -21,6 +22,7 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(PotionsViewModel)] = () => new PotionsView(),
         [typeof(LiarsViewModel)] = () => new LiarsView(),
         [typeof(DeductionViewModel)] = () => new DeductionView(),
+        [typeof(BlocksViewModel)] = () => new BlocksView(),
         [typeof(MachinesViewModel)] = () => new MachinesView(),
         [typeof(DoorsViewModel)] = () => new DoorsView(),
         [typeof(GolemViewModel)] = () => new GolemView(),

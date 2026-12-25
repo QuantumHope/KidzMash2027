@@ -418,10 +418,10 @@ public class EntranceAndTreasureTests
         Assert.Equal("chest", room.ChestSprite);
         for (int i = 1; i <= 3; i++)
         {
-            Assert.True(room.Advance());
+            for (int n = 0; n < 15 && room.KeysFound < i; n++) Assert.True(room.Advance());
             Assert.Equal(i, room.KeysFound);
+            Assert.Equal(i == 3 ? Cue.Cheer : Cue.Idea, sound.Played[^1]);
             if (i < 3) Assert.True(room.Advance());
-            Assert.Equal(Cue.Idea, sound.Played[^1]);
         }
         Assert.Equal("Keep the secret with the door!", room.Headline);
         Assert.Equal("Open the chest!", room.ButtonText);
@@ -440,7 +440,7 @@ public class EntranceAndTreasureTests
     {
         var room = new TreasureViewModel();
         Assert.Equal(
-            ["Test it", "Hunt bugs", "Ask clearly"],
+            ["Test it", "Hunt bugs", "Think ahead"],
             room.Keys.Select(k => k.Label));
         Assert.Equal([LessonIdea.Test, LessonIdea.Debug, LessonIdea.Safety], room.Keys.Select(k => k.Idea));
     }

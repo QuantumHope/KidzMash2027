@@ -7,6 +7,7 @@
              x:DataType="show:FinaleViewModel">
   <Panel>
     <c:DungeonBackdrop FloorTop="600" Seed="11" />
+    <c:StageEffects Scene="Rain" IsVisible="{Binding !Learning}" />
     <Canvas IsVisible="{Binding !Learning}">
       <c:Torch Canvas.Left="90" Canvas.Top="130" />
       <c:Torch Canvas.Left="1078" Canvas.Top="130" />
@@ -17,28 +18,28 @@
       <Viewbox Width="360" Canvas.Left="490" Canvas.Top="452">
         <c:Adventurers />
       </Viewbox>
-      <c:ReactingGorilla Scale="6" FlipX="True" Canvas.Left="980" Canvas.Top="390" PeelHat="True" Mood="Cheer" RepeatEvery="3.5" />
+      <c:ReactingGorilla Scale="6" FlipX="True" Canvas.Left="980" Canvas.Top="390" PeelHat="True" Mood="Dance" RepeatEvery="1.8" />
       <c:Parchment Canvas.Left="250" Canvas.Top="28" Width="700" Padding="28,18">
         <StackPanel Spacing="12" HorizontalAlignment="Center">
           <c:BlockText Text="YOU ESCAPED!" PixelSize="8" Shadow="#E8B23A" HorizontalAlignment="Center" />
           <StackPanel Orientation="Horizontal" Spacing="12">
             <StackPanel Width="192" Spacing="10">
               <Panel Height="116">
-                <r:LessonIllustration Idea="Debug" VerticalAlignment="Center" />
+                <r:LessonIllustration Idea="Test" VerticalAlignment="Center" />
               </Panel>
-              <TextBlock Classes="center" Text="Find the bug" FontSize="24" />
+              <TextBlock Classes="center" Text="Test it" FontSize="24" />
             </StackPanel>
             <StackPanel Width="192" Spacing="10">
               <Panel Height="116">
-                <r:LessonIllustration Idea="Test" VerticalAlignment="Center" />
+                <r:LessonIllustration Idea="Debug" VerticalAlignment="Center" />
               </Panel>
-              <TextBlock Classes="center" Text="Test a guess" FontSize="24" />
+              <TextBlock Classes="center" Text="Hunt bugs" FontSize="24" />
             </StackPanel>
             <StackPanel Width="192" Spacing="10">
               <Panel Height="116">
                 <r:LessonIllustration Idea="Safety" VerticalAlignment="Center" />
               </Panel>
-              <TextBlock Classes="center" Text="Keep us safe" FontSize="24" />
+              <TextBlock Classes="center" Text="Think ahead" FontSize="24" />
             </StackPanel>
           </StackPanel>
           <TextBlock Classes="center" Text="You got the gold. I got a new hat!" />

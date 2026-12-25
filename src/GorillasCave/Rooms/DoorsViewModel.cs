@@ -115,6 +115,7 @@ public sealed partial class DoorsViewModel : RoomViewModel
             Hint = "Picked rotten? The gorilla shows the other rotten one!";
             Play(Cue.Idea);
         }
+        else if (Pace != Pace.Extended) return false;
         else if (!ShowSeven)
         {
             ShowSeven = true;

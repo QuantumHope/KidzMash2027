@@ -14,6 +14,18 @@
       "requires": [".NET SDK"]
     },
     {
+      "name": "Gorilla's Cave short route",
+      "command": ["dotnet", "run", "--project", "src/GorillasCave", "--", "--pace", "short"],
+      "exclusive": true,
+      "requires": [".NET SDK"]
+    },
+    {
+      "name": "Gorilla's Cave with bonus puzzles",
+      "command": ["dotnet", "run", "--project", "src/GorillasCave", "--", "--pace", "extended"],
+      "exclusive": true,
+      "requires": [".NET SDK"]
+    },
+    {
       "name": "Tests",
       "command": ["dotnet", "test", "--solution", "GorillasCave.slnx"],
       "kind": "task",

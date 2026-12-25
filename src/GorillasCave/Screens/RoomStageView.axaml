@@ -15,13 +15,14 @@
     </Style>
   </UserControl.Styles>
   <Panel>
-    <c:DungeonBackdrop FloorTop="560" Seed="{Binding Index}" />
+    <c:DungeonBackdrop Chapter="{Binding Room.Chapter}" FloorTop="560" Seed="{Binding Index}" />
     <Canvas>
       <c:Torch Canvas.Left="6" Canvas.Top="96" />
       <c:Torch Canvas.Left="1162" Canvas.Top="96" />
     </Canvas>
 
     <ContentControl Content="{Binding Content}" />
+    <c:StageEffects Scene="Camp" IsVisible="{Binding !ShowingRoom}" />
 
     <!-- The gorilla stands in the footer next to the Map button, clear of every room's layout,
          and reacts: hops with stars on a cheer, shakes on an oops. -->
@@ -59,12 +60,13 @@
       <Border Grid.Column="1" Margin="132,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"
               Background="#FFDF83" Padding="12,6" IsVisible="{Binding Award, Converter={x:Static ObjectConverters.IsNotNull}}">
         <StackPanel Orientation="Horizontal" Spacing="14">
-          <c:PixelImage Sprite="key" Scale="5" VerticalAlignment="Center" />
+          <c:PixelImage Sprite="{Binding KeySprite}" Scale="5" VerticalAlignment="Center" />
           <TextBlock Text="{Binding Award}" FontSize="30" />
         </StackPanel>
       </Border>
       <Button Grid.Column="2" VerticalAlignment="Center" Classes="px" Content="Next ▶" Command="{Binding Show.NextCommand}" />
       <Button Grid.Column="3" VerticalAlignment="Center" Classes="px stone" IsVisible="{Binding ShowContinue}" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" />
     </Grid>
+    <c:StageEffects Scene="Award" KeySprite="{Binding KeySprite}" IsVisible="{Binding Award, Converter={x:Static ObjectConverters.IsNotNull}}" />
   </Panel>
 </UserControl>

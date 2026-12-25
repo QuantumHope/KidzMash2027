@@ -46,6 +46,20 @@ public partial class MapView : UserControl
 
         foreach (var node in nodes)
         {
+            var act = map.Show.Rooms[node.Index].Chapter;
+            if (act != Act.Party)
+            {
+                var stripe = new Border
+                {
+                    Width = 94, Height = 8, Background = Brush.Parse(act switch
+                    {
+                        Act.Chance => "#08859F", Act.Logic => "#B95420", Act.Mischief => "#7241AE", _ => "#EFA615"
+                    })
+                };
+                Canvas.SetLeft(stripe, node.X - 47);
+                Canvas.SetTop(stripe, node.Y - 66);
+                MapCanvas.Children.Add(stripe);
+            }
             if (node.IsNext)
             {
                 var glow = new Border { Width = 116, Height = 136, Background = new SolidColorBrush(Palette.TorchGlow, 0.45) };

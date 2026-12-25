@@ -15,7 +15,7 @@ namespace GorillasCave.Rooms;
 /// </summary>
 public sealed partial class EntranceViewModel : RoomViewModel
 {
-    private const int CardGapMs = 450;
+    private const int CardGapMs = 380;
     private const int WalkMs = 2700;
     private const int LookMs = 450;
     private const int LaughMs = 900;
@@ -78,7 +78,7 @@ public sealed partial class EntranceViewModel : RoomViewModel
         }
 
         Headline = "What's waiting inside?";
-        Detail = "Look out for...";
+        Detail = "He’s asleep! Everyone shout WAKE UP!";
         Hint = "";
         foreach (var d in Dangers) d.IsRevealed = false;
 

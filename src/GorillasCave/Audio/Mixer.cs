@@ -21,6 +21,21 @@ public sealed class Mixer
     private readonly List<Voice> _voices = [];
     private readonly Random _random;
     private int _untilCrackle;
+    private float[]? _loop;
+    private int _cursor;
+    private float _musicGain;
+
+    public void SetLoop(float[]? samples)
+    {
+        lock (_lock)
+        {
+            if (_loop == samples) return;
+            _loop = samples is { Length: > 0 } ? samples : null;
+            _cursor = 0;
+            _musicGain = 0;
+        }
+    }
+
     private float _volume = 0.6f;
 
     public Mixer(int seed = 7)
@@ -66,6 +81,16 @@ public sealed class Mixer
         lock (_lock)
         {
             volume = _volume;
+            if (_loop != null)
+            {
+                float target = _voices.Count > 0 ? 0.055f : 0.16f;
+                for (int i = 0; i < mix.Length; i++)
+                {
+                    _musicGain += (target - _musicGain) * 0.0007f;
+                    mix[i] = _loop[_cursor++] * _musicGain;
+                    if (_cursor == _loop.Length) _cursor = 0;
+                }
+            }
             if (Ambient) ScheduleCrackles(output.Length);
             for (int v = _voices.Count - 1; v >= 0; v--)
             {

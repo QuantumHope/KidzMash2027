@@ -15,6 +15,8 @@ public static class GorillaMotion
     {
         GorillaMood.Cheer => CheerSeconds,
         GorillaMood.Oops => OopsSeconds,
+        GorillaMood.Facepalm or GorillaMood.Scratch => 1.6,
+        GorillaMood.Dance or GorillaMood.Tumble or GorillaMood.Sweat => 1.5,
         _ => 0,
     };
 
@@ -24,6 +26,12 @@ public static class GorillaMotion
         if (seconds < 0) seconds = 0;
         switch (mood)
         {
+            case GorillaMood.Dance when seconds < 1.5:
+                return (Math.Round(4 * Math.Sin(seconds * Math.PI * 4)), -Math.Round(6 * Math.Abs(Math.Sin(seconds * Math.PI * 4))));
+            case GorillaMood.Tumble when seconds < 1.5:
+                return (-Math.Round(5 * Math.Sin(seconds * Math.PI / 1.5)), -Math.Round(4 * Math.Sin(seconds * Math.PI / 1.5)));
+            case GorillaMood.Sweat when seconds < 1.5:
+                return (Math.Round(Math.Sin(30 * seconds)), 0);
             case GorillaMood.Cheer when seconds < CheerSeconds:
             {
                 // Three happy hops, each a little lower than the last.

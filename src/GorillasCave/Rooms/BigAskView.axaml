@@ -10,7 +10,7 @@
     </c:Parchment>
 
     <Canvas>
-      <c:Parchment Canvas.Left="60" Canvas.Top="228" Width="460" Padding="24,16">
+      <c:Parchment Canvas.Left="60" Canvas.Top="181" Width="460" Padding="24,16">
         <StackPanel Spacing="10">
           <c:BlockText Text="WISH LIST" PixelSize="4" />
           <ItemsControl ItemsSource="{Binding Wishes}">
@@ -30,7 +30,7 @@
         </StackPanel>
       </c:Parchment>
 
-      <c:Parchment Canvas.Left="580" Canvas.Top="228" Width="620" Padding="24,16" IsVisible="{Binding HasPlan}">
+      <c:Parchment Canvas.Left="580" Canvas.Top="181" Width="620" Padding="24,16" IsVisible="{Binding HasPlan}">
         <StackPanel Spacing="8">
           <c:BlockText Text="PARTY PLAN" PixelSize="4" />
           <ItemsControl ItemsSource="{Binding Plan}">

@@ -21,23 +21,24 @@ public static class RoomCatalog
         ["machines"] = new("Broken Machine", () => new MachinesViewModel(), new("machine", "A broken machine", 3)),
         ["doors"] = new("Three Doors", () => new DoorsViewModel(), new("door", "Three tricky doors", 3)),
         ["golem"] = new("Password Golem", () => new GolemViewModel(), new("golem", "A golem with a secret", 3)),
-        ["morality"] = new("Right and Wrong", () => new MoralityViewModel(), new("robot", "A robot that needs rules", 4)),
+        ["blocks"] = new("Bug Patrol", () => new BlocksViewModel(), new("bug", "Runaway loops", 4)),
+        ["morality"] = new("Robot Rescue", () => new MoralityViewModel(), new("robot", "A robot that needs rules", 4)),
         ["bigask"] = new("The Big Ask", () => new BigAskViewModel(), new("spider", "A wish gone wrong", 6)),
         ["treasure"] = new("Banana Vault", () => new TreasureViewModel(), null),
     };
 
-    /// <summary>The order used when rooms.json is missing. The Big Ask is the spare, so it starts switched off.</summary>
     public static IReadOnlyList<RoomInfo> DefaultRooms { get; } =
     [
         new("entrance", "Cave Entrance", true),
         new("potions", "Poison Potions", true),
-        new("liars", "Two Guardians", true),
-        new("deduction", "Deduction at Work", true),
-        new("machines", "Broken Machine", true),
         new("doors", "Three Doors", true),
+        new("liars", "Two Guardians", true),
+        new("deduction", "Deduction at Work", false),
+        new("machines", "Broken Machine", true),
+        new("blocks", "Bug Patrol", true),
+        new("morality", "Robot Rescue", true),
+        new("bigask", "The Big Ask", true),
         new("golem", "Password Golem", true),
-        new("morality", "Right and Wrong", true),
-        new("bigask", "The Big Ask", false),
         new("treasure", "Banana Vault", true),
     ];
 

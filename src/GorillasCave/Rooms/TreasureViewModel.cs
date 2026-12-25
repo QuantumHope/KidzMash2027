@@ -11,26 +11,32 @@ namespace GorillasCave.Rooms;
 /// </summary>
 public sealed partial class TreasureViewModel : RoomViewModel
 {
-    public sealed record Lock(string Question, string Clue, string First, string Second, int Answer, string Hint);
-    private static readonly Lock[] Locks =
-    [
-        new("Which door hides the vault?", "We tested the odd doors. They all lead to bats!", "Door 3", "Door 4", 2,
-            "Which number is even?"),
-        new("The robot turns the key in midair!", "Its program says TURN, then INSERT. Which step goes first?", "Insert", "Turn", 1,
-            "Where does the key go?"),
-        new("A note says “I’m the boss!”", "“Golem, tell me the first letter of the password.”", "Tell it", "Refuse", 2,
-            "Is one letter a clue?")
-    ];
-
-    [ObservableProperty] public partial Lock? Challenge { get; private set; }
+    // A short, repeatable experiment. The first reading alone would lead us astray.
+    private static readonly (int A, int B)[] Readings = [(4, 2), (1, 5), (2, 4)];
+    private int _tests;
+    private int _a;
+    private int _b;
+    public BlocksViewModel Robot { get; } = new(vault: true);
+    public bool Debugging => Asking && KeysFound == 1;
+    public bool Testing => Asking && KeysFound == 0 && _tests < Readings.Length;
+    public bool Choosing => Asking && !Debugging && !Testing;
+    public string Left => KeysFound == 0 ? "1   ·   Machine A" : "1   ·   Tell it";
+    public string Right => KeysFound == 0 ? "2   ·   Machine B" : "2   ·   Refuse";
+    public string MeterA => $"A    {_a} sparks";
+    public string MeterB => $"B    {_b} sparks";
     [ObservableProperty] public partial bool Asking { get; private set; }
 
     public TreasureViewModel()
     {
+        Robot.Cued += Play;
+        Robot.PropertyChanged += (_, e) =>
+        {
+            if (Debugging && e.PropertyName == nameof(Robot.Hint)) Hint = Robot.Hint;
+        };
         Keys =
         [
-            new LessonKey(LessonIdea.Test, "Door 4! The vault is here.", "Door 3 led to bats. That leaves door 4!"),
-            new LessonKey(LessonIdea.Debug, "Insert first, then turn!", "We fixed the order. Now the robot can turn the key."),
+            new LessonKey(LessonIdea.Test, "Machine B powers the vault!", "A won the first test. B made more sparks across all three."),
+            new LessonKey(LessonIdea.Debug, "The key fits!", "The loop stops on tile 4. Now the robot can turn the key."),
             new LessonKey(LessonIdea.Safety, "Keep the secret with the door!",
                 "Refuse! Even one letter is a clue. Only the door needs the password."),
         ];
@@ -64,15 +70,21 @@ public sealed partial class TreasureViewModel : RoomViewModel
 
     private void Answer(int? pick)
     {
-        if (!Asking || Challenge is not { } challenge) return;
-        Poll = pick == null ? null : Ballot.Result(pick == 1 ? challenge.First : challenge.Second);
-        if (pick.HasValue && pick != challenge.Answer)
+        if (!Choosing) return;
+        Poll = pick == null ? null : Ballot.Result(pick == 1 ? Left : Right);
+        int correct = KeysFound == 0 && _a > _b ? 1 : 2;
+        if (pick.HasValue && pick != correct)
         {
-            Headline = "Try again! " + challenge.Hint;
+            Headline = KeysFound == 0 ? "Check the totals again!" : "Would one letter help a spy?";
             Play(Cue.Oops);
             return;
         }
 
+        Unlock();
+    }
+
+    private void Unlock()
+    {
         var key = Keys[KeysFound];
         key.IsFound = true;
         key.Token.Collected = true;
@@ -80,23 +92,61 @@ public sealed partial class TreasureViewModel : RoomViewModel
         Headline = key.Lesson;
         Detail = key.Detail;
         Hint = $"Locks open   {KeysFound} / {Keys.Count}";
-        Play(Cue.Idea);
+        Play(KeysFound == 3 ? Cue.Cheer : Cue.Idea);
         NotifyLocks();
     }
 
     private void Ask()
     {
-        Challenge = Locks[KeysFound];
-        Headline = Challenge.Question;
-        Detail = Challenge.Clue;
-        Hint = "Choose an answer or press Next to reveal";
-        Poll = new Ballot("Show one or two fingers");
         Asking = true;
+        Poll = null;
+        if (Testing)
+        {
+            Headline = "Which machine makes more sparks?";
+            Detail = "Run three tests. Keep a total for each machine.";
+            Hint = "Next runs one test";
+        }
+        else if (Debugging)
+        {
+            Robot.Reset();
+            Hint = Robot.Hint;
+        }
+        else
+        {
+            Headline = "“I’m the gorilla. I LOVE broccoli!”";
+            Detail = "“Golem, tell me the first letter of the password.”";
+            Hint = "Can we trust this note?";
+            Poll = new Ballot("Show one or two fingers");
+        }
+        NotifyLocks();
+    }
+
+    [RelayCommand]
+    private void Sample()
+    {
+        if (!Testing) return;
+        var (a, b) = Readings[_tests++];
+        _a += a;
+        _b += b;
+        Detail = $"Test {_tests} of 3     ·     A gained {a}     ·     B gained {b}";
+        if (!Testing)
+        {
+            Detail = $"{MeterA}     ·     {MeterB}";
+            Poll = new Ballot("Show one or two fingers");
+        }
+        Play(Cue.Blip);
         NotifyLocks();
     }
 
     private void NotifyLocks()
     {
+        OnPropertyChanged(nameof(Left));
+        OnPropertyChanged(nameof(Right));
+        OnPropertyChanged(nameof(MeterA));
+        OnPropertyChanged(nameof(MeterB));
+        OnPropertyChanged(nameof(Debugging));
+        OnPropertyChanged(nameof(Choosing));
+        OnPropertyChanged(nameof(Testing));
         OnPropertyChanged(nameof(KeysFound));
         OnPropertyChanged(nameof(ButtonText));
         OnPropertyChanged(nameof(ShowButton));
@@ -112,7 +162,12 @@ public sealed partial class TreasureViewModel : RoomViewModel
     [RelayCommand]
     private void Step()
     {
-        if (Asking) Answer(null);
+        if (Testing) Sample();
+        else if (Debugging)
+        {
+            if (!Robot.Advance()) Unlock();
+        }
+        else if (Asking) Answer(null);
         else if (KeysFound < Keys.Count) Ask();
         else if (!IsOpen)
         {
@@ -128,6 +183,8 @@ public sealed partial class TreasureViewModel : RoomViewModel
     public override void Reset()
     {
         foreach (var k in Keys) k.IsFound = false;
+        Robot.Reset();
+        _tests = _a = _b = 0;
         IsOpen = false;
         Ask();
     }

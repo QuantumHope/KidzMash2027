@@ -5,6 +5,8 @@
              x:Class="GorillasCave.Rooms.TreasureView"
              x:DataType="r:TreasureViewModel">
   <Panel>
+    <ContentControl Content="{Binding Robot}" IsVisible="{Binding Debugging}" />
+    <Panel IsVisible="{Binding !Debugging}">
     <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1100" Padding="28,14">
       <StackPanel Spacing="6">
         <TextBlock Classes="big center" Text="{Binding Headline}" />
@@ -21,11 +23,11 @@
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="r:LessonKey">
-          <StackPanel Width="220" Spacing="6">
+          <StackPanel Width="220" Spacing="6" Background="#E3191027" Margin="0,0,0,4">
             <Panel Height="84">
               <r:LessonIllustration Idea="{Binding Idea}" IsVisible="{Binding IsFound}" />
               <Panel IsVisible="{Binding !IsFound}">
-                <c:PixelImage Sprite="key" Scale="7" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Token.Collected}" />
+                <c:PixelImage Sprite="{Binding Token.Sprite}" Scale="7" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Token.Collected}" />
                 <c:PixelImage Sprite="key" Scale="7" Recolor="y=#908699" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Token.Collected}" />
               </Panel>
             </Panel>
@@ -47,11 +49,21 @@
       </Panel>
 
       <Button Classes="px parch" Canvas.Left="160" Canvas.Top="464" Width="330" Height="80" FontSize="34"
-              Content="{Binding Challenge.First, StringFormat='1   ·   {0}'}" Command="{Binding FirstCommand}" IsVisible="{Binding Asking}" />
+              Content="{Binding Left}" Command="{Binding FirstCommand}" IsVisible="{Binding Choosing}" />
       <Button Classes="px parch" Canvas.Left="790" Canvas.Top="464" Width="330" Height="80" FontSize="34"
-              Content="{Binding Challenge.Second, StringFormat='2   ·   {0}'}" Command="{Binding SecondCommand}" IsVisible="{Binding Asking}" />
+              Content="{Binding Right}" Command="{Binding SecondCommand}" IsVisible="{Binding Choosing}" />
       <Button Classes="px" Content="{Binding ButtonText}" IsVisible="{Binding ShowButton}" Command="{Binding StepCommand}"
               Canvas.Left="880" Canvas.Top="470" />
+      <StackPanel Canvas.Left="112" Canvas.Top="413" Width="366" Background="#F2191027" IsVisible="{Binding Testing}">
+        <c:PixelImage Sprite="machine" Scale="3" HorizontalAlignment="Center" />
+        <TextBlock Classes="light center" Text="{Binding MeterA}" FontSize="32" />
+      </StackPanel>
+      <StackPanel Canvas.Left="802" Canvas.Top="413" Width="366" Background="#F2191027" IsVisible="{Binding Testing}">
+        <c:PixelImage Sprite="machine" Scale="3" HorizontalAlignment="Center" FlipX="True" />
+        <TextBlock Classes="light center" Text="{Binding MeterB}" FontSize="32" />
+      </StackPanel>
+      <Button Classes="px" Canvas.Left="527" Canvas.Top="544" Width="226" Content="Run test" Command="{Binding SampleCommand}" IsVisible="{Binding Testing}" />
     </Canvas>
+    </Panel>
   </Panel>
 </UserControl>

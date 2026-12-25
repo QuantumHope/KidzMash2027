@@ -16,7 +16,7 @@ public static class Synth
         {
             Cue.Laugh => Laugh(),
             Cue.Siren => Siren(),
-            Cue.CarRadio or Cue.Crash or Cue.WrongWay => Sample(cue),
+            Cue.CarRadio or Cue.Crash or Cue.WrongWay => Sample(cue.ToString()),
             Cue.Step => Step(random),
             Cue.Crackle => Crackle(random),
             Cue.Cheer => Notes([(72, 0.07), (76, 0.07), (79, 0.07), (84, 0.22)], 0.32f),
@@ -30,7 +30,7 @@ public static class Synth
     }
 
     // Mono signed 16-bit little-endian PCM at the mixer rate.
-    private static float[] Sample(Cue cue)
+    internal static float[] Sample(string cue)
     {
         using var stream = typeof(Synth).Assembly.GetManifestResourceStream($"GorillasCave.Audio.Samples.{cue}.pcm")
             ?? throw new InvalidOperationException($"Missing audio for {cue}");

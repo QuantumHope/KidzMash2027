@@ -1,4 +1,5 @@
 using Avalonia.Media;
+using GorillasCave.Show;
 
 namespace GorillasCave.Pixel;
 
@@ -31,7 +32,7 @@ public static class CaveTiles
     /// <param name="stalactites">Whether rocky spikes hang from the ceiling.</param>
     /// <param name="deep">Use the darker wall, for the map.</param>
     /// <param name="seed">Changes where the spikes hang, so each scene looks a little different.</param>
-    public static PixelBuffer Build(int width, int height, int floorTop, bool stalactites, bool deep, int seed)
+    public static PixelBuffer Build(int width, int height, int floorTop, bool stalactites, bool deep, int seed, Act chapter = Act.Party)
     {
         int w = Math.Max(1, width / CellSize);
         int h = Math.Max(1, height / CellSize);
@@ -45,6 +46,14 @@ public static class CaveTiles
                 C = Color.Parse("#413354"), D = Color.Parse("#554262") },
             _ => Wall
         };
+        wall = chapter switch
+        {
+            Act.Chance => Stone("#09243C", "#0C3650", "#104760", "#185872"),
+            Act.Logic => Stone("#38202A", "#522C2C", "#663735", "#884C36"),
+            Act.Mischief => Stone("#100F30", "#221C46", "#272153", "#3E3273"),
+            Act.Vault => Stone("#361A22", "#532725", "#713E28", "#90582C"),
+            _ => wall
+        };
         var buffer = new PixelBuffer(w, h);
 
         var stones = new Random(seed);
@@ -52,7 +61,7 @@ public static class CaveTiles
         PaintCourses(buffer, Floor, floorRow, dirtRow, stones);
         PaintCourses(buffer, Dirt, dirtRow, h, stones);
 
-        if (stalactites)
+        if (stalactites && chapter is Act.Party or Act.Chance)
         {
             var random = new Random(seed);
             int[] depths = [5, 10, 15];
@@ -65,8 +74,89 @@ public static class CaveTiles
             }
         }
 
-        if (stalactites) GrowVines(buffer, seed);
+        if (stalactites && chapter is Act.Party or Act.Chance) GrowVines(buffer, seed);
+        Decorate(buffer, chapter, floorRow);
         return buffer;
+    }
+
+    private static Pattern Stone(string a, string b, string c, string d) =>
+        new(Color.Parse(a), Color.Parse(b), Color.Parse(c), Color.Parse(d));
+
+    private static void Decorate(PixelBuffer map, Act act, int floor)
+    {
+        void Tile(int x, int y, int w, int h, string color) => map.Fill(x, y, w, h, Color.Parse(color));
+        for (int x = 7; x < map.Width + 10; x += 36)
+        {
+            switch (act)
+            {
+                case Act.Chance:
+                    Tile(x - 2, 0, 7, floor, "#087594");
+                    Tile(x, 0, 3, floor, "#23B4C9");
+                    Tile(x + 3, 0, 1, floor, "#7CDEE6");
+                    Tile(x - 4, floor - 2, 12, 2, "#73DFEB");
+                    for (int j = 0; j < 3; j++)
+                    {
+                        int cx = x + 9 + j * 5, height = j == 1 ? 13 : 8;
+                        Tile(cx, floor - height, 4, height, "#6250BF");
+                        Tile(cx, floor - height, 2, height - 2, "#AC89FC");
+                        Tile(cx + 1, floor - height - 2, 2, 3, "#DFC6FF");
+                    }
+                    Tile(x - 8, floor - 5, 2, 5, "#DBE5CE");
+                    Tile(x - 11, floor - 6, 8, 2, "#EB4A88");
+                    Tile(x - 9, floor - 8, 4, 2, "#FF9DBA");
+                    break;
+                case Act.Logic:
+                case Act.Vault:
+                    bool gold = act == Act.Vault;
+                    Tile(x - 3, 0, 9, floor, "#351E25");
+                    Tile(x - 2, 0, 6, floor, gold ? "#BB742B" : "#91452B");
+                    Tile(x - 1, 0, 1, floor, gold ? "#FFE18B" : "#D1894E");
+                    for (int y = 0; y < floor; y += 16)
+                    {
+                        Tile(x - 4, y, 11, 3, "#452330");
+                        Tile(x - 4, y, 11, 1, "#D59A50");
+                    }
+                    if (gold)
+                    {
+                        for (int j = -14; j <= 14; j++)
+                        {
+                            int height = 12 - Math.Abs(j) * 2 / 3 + (j * j % 3);
+                            Tile(x + j, floor - height, 1, height, "#BC7422");
+                            Tile(x + j, floor - height, 1, 2, "#FFCF50");
+                            Tile(x + j, floor - height + j * j % 5, 1, 1, "#FFF0A4");
+                        }
+                    }
+                    else
+                    {
+                        for (int y = -10; y <= 10; y++)
+                        for (int dx = -10; dx <= 10; dx++)
+                        {
+                            int r = dx * dx + y * y;
+                            bool spoke = Math.Abs(dx) <= 1 || Math.Abs(y) <= 1;
+                            if (r <= 64 && (r >= 36 || spoke) || r <= 100 && (spoke || Math.Abs(Math.Abs(dx) - Math.Abs(y)) <= 1))
+                                Tile(x + dx, 39 + y, 1, 1, y < -4 ? "#EDAE53" : "#B77035");
+                        }
+                        Tile(x - 1, 38, 3, 3, "#48292B");
+                    }
+                    break;
+                case Act.Mischief:
+                    for (int j = 0; j < 3; j++)
+                    {
+                        int y = 8 + 3 * j;
+                        Tile(x + 3 * j, y, 1, floor - y, j == 0 ? "#33D3D1" : "#9152BB");
+                        Tile(x + 3 * j, y, 19, 1, "#7862B3");
+                        Tile(x + 17 + 3 * j, y - 1, 3, 3, "#55F3E1");
+                    }
+                    Tile(x - 4, floor - 21, 14, 20, "#0B122C");
+                    Tile(x - 3, floor - 20, 12, 18, "#453B7A");
+                    for (int j = 0; j < 5; j++)
+                    {
+                        Tile(x - 2, floor - 19 + j * 3, 10, 2, "#161B4A");
+                        Tile(x + 5, floor - 19 + j * 3, 2, 1, j % 2 == 0 ? "#5CE9B4" : "#ED5EA8");
+                    }
+                    break;
+            }
+        }
     }
 
     private static void PaintCourses(PixelBuffer buffer, Pattern stone, int start, int end, Random random)

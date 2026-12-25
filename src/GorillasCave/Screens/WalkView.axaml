@@ -5,7 +5,7 @@
              x:Class="GorillasCave.Screens.WalkView"
              x:DataType="show:WalkViewModel">
   <Panel>
-    <c:DungeonBackdrop FloorTop="560" WorldWidth="1920" ScrollX="{Binding ScrollX}" Seed="{Binding Index}" />
+    <c:DungeonBackdrop Chapter="{Binding Chapter}" FloorTop="560" WorldWidth="1920" ScrollX="{Binding ScrollX}" Seed="{Binding Index}" />
     <Canvas>
       <c:Torch Canvas.Left="{Binding Torch1X}" Canvas.Top="150" />
       <c:Torch Canvas.Left="{Binding Torch2X}" Canvas.Top="150" />
@@ -26,9 +26,9 @@
         <Polygon Points="0,0 36,0 18,36" Canvas.Left="54" Canvas.Top="-70" Fill="#FFF4D7" />
       </Canvas>
     </Canvas>
-    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,36,0,0" Padding="40,20" MinWidth="520">
-      <StackPanel Spacing="10" HorizontalAlignment="Center">
-        <TextBlock Classes="small center" Text="WALKING..." Opacity="0.7" IsVisible="{Binding IsWalking}" />
+    <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0" Padding="40,20" MinWidth="520">
+      <StackPanel Spacing="4" HorizontalAlignment="Center">
+        <TextBlock Classes="center" Text="{Binding ChapterTitle}" Foreground="#673483" />
         <c:BlockText Text="{Binding LevelText}" PixelSize="6" Shadow="#E8B23A" HorizontalAlignment="Center" />
         <TextBlock Classes="big center" Text="{Binding RoomName}" />
         <Button Classes="px" Content="Go in" HorizontalAlignment="Center" Margin="0,6,0,0"

@@ -44,6 +44,7 @@ public partial class MainWindow : Window
             case PresenterAction.Dismiss:
                 // Close the help or leave the text box. Never leaves full screen: clickers send Escape too.
                 if (show.IsHelpOpen) show.IsHelpOpen = false;
+                else if (show.Crowd != null) show.CloseCrowd();
                 else if (typing) Focus();
                 break;
             case PresenterAction.ToggleHelp:
@@ -69,6 +70,12 @@ public partial class MainWindow : Window
             case PresenterAction.JumpToLevel:
                 show.JumpToLevel(command.Level);
                 break;
+            case PresenterAction.Notes: ToggleNotes(show); break;
+            case PresenterAction.Music: show.ToggleMusic(); break;
+            case PresenterAction.Timing: show.Timing(); break;
+            case PresenterAction.ChangePace: show.CyclePace(); break;
+            case PresenterAction.Vault: show.JumpToVault(); break;
+            case PresenterAction.Crowd: show.CrowdMoment(); break;
             case PresenterAction.ToggleSound:
                 show.ToggleSound();
                 break;
@@ -81,6 +88,43 @@ public partial class MainWindow : Window
         }
 
         e.Handled = true;
+    }
+
+    private Window? _notes;
+
+    private void ToggleNotes(ShowViewModel show)
+    {
+        if (_notes != null) { _notes.Close(); return; }
+        var stage = Screens.ScreenFromWindow(this);
+        var other = stage == null ? null : Screens.All.FirstOrDefault(s => s.Bounds != stage.Bounds);
+        if (other == null) { show.NoSecondScreen(); return; }
+        var time = new TextBlock { FontSize = 24, Foreground = Avalonia.Media.Brushes.Gold };
+        var notes = new TextBlock { FontSize = 29, Foreground = Avalonia.Media.Brushes.White };
+        void Refresh()
+        {
+            time.Text = show.TimeCheck;
+            notes.Text = show.PresenterNote;
+        }
+        Refresh();
+        _notes = new Window
+        {
+            Title = "KidzMash presenter notes", Width = 600, Height = 300,
+            Position = other.WorkingArea.Position + new Avalonia.PixelPoint(24, 24),
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            ShowActivated = false,
+            Background = Avalonia.Media.Brush.Parse("#19172E"),
+            Content = new StackPanel { Margin = new Avalonia.Thickness(22), Spacing = 20, Children = { time, notes } }
+        };
+        var timer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        timer.Tick += (_, _) =>
+        {
+            if (_notes == null || Screens.All.Count < 2 || Screens.ScreenFromWindow(_notes) == Screens.ScreenFromWindow(this))
+                _notes?.Close();
+            else Refresh();
+        };
+        _notes.Closed += (_, _) => { timer.Stop(); _notes = null; };
+        _notes.Show(this);
+        if (_notes != null) timer.Start();
     }
 
     private void ToggleFullScreen() =>

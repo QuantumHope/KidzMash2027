@@ -6,4 +6,9 @@ public enum GorillaMood
     Idle,
     Cheer,
     Oops,
+    Facepalm,
+    Scratch,
+    Dance,
+    Tumble,
+    Sweat,
 }

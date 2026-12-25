@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using GorillasCave.Pixel;
+using GorillasCave.Show;
 
 namespace GorillasCave.Controls;
 
@@ -30,11 +31,15 @@ public class DungeonBackdrop : Control
     public static readonly StyledProperty<double> ScrollXProperty =
         AvaloniaProperty.Register<DungeonBackdrop, double>(nameof(ScrollX));
 
+    public static readonly StyledProperty<Act> ChapterProperty =
+        AvaloniaProperty.Register<DungeonBackdrop, Act>(nameof(Chapter));
+    public Act Chapter { get => GetValue(ChapterProperty); set => SetValue(ChapterProperty, value); }
+
     private WriteableBitmap? _bitmap;
 
     static DungeonBackdrop()
     {
-        AffectsRender<DungeonBackdrop>(FloorTopProperty, StalactitesProperty, DeepProperty, SeedProperty, WorldWidthProperty, ScrollXProperty);
+        AffectsRender<DungeonBackdrop>(ChapterProperty, FloorTopProperty, StalactitesProperty, DeepProperty, SeedProperty, WorldWidthProperty, ScrollXProperty);
     }
 
     public DungeonBackdrop()
@@ -78,13 +83,20 @@ public class DungeonBackdrop : Control
 
     public override void Render(DrawingContext context)
     {
-        _bitmap ??= CaveTiles.Build((int)WorldWidth, 720, (int)FloorTop, Stalactites, Deep, Seed).ToBitmap();
+        _bitmap ??= CaveTiles.Build((int)WorldWidth, 720, (int)FloorTop, Stalactites, Deep, Seed, Chapter).ToBitmap();
         var size = _bitmap.PixelSize;
         int cell = CaveTiles.CellSize;
         // Snap the scroll to whole bricks' pixels so the art never shimmers.
         double offset = Math.Round(ScrollX / cell) * cell;
         context.DrawImage(_bitmap, new Rect(0, 0, size.Width, size.Height),
             new Rect(-offset, 0, size.Width * cell, size.Height * cell));
+        if (Chapter == Act.Chance)
+            for (int i = 0; i < 12; i++)
+            {
+                double x = 56 + (i % 6) * 288 - offset;
+                double y = (AnimationClock.Frame * 23 + i * 149) % 526;
+                context.FillRectangle(Brushes.LightCyan, new Rect(x, y, 5, 24));
+            }
         if (!Stalactites) return;
         for (int i = 0; i < 24; i++)
         {

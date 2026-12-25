@@ -5,7 +5,7 @@
              x:Class="GorillasCave.Screens.CareerView"
              x:DataType="show:CareerPage">
   <StackPanel Margin="0,98,0,0" HorizontalAlignment="Center" Spacing="8">
-    <c:Parchment Padding="24,10">
+    <c:Parchment Width="810" HorizontalAlignment="Right" Padding="24,10">
       <StackPanel>
         <TextBlock Classes="big center" Text="{Binding Title}" />
         <TextBlock Classes="center" Text="{Binding Question}" />

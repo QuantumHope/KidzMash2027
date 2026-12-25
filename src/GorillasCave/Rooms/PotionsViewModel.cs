@@ -64,26 +64,28 @@ public sealed partial class PotionsViewModel : RoomViewModel
         Summary = $"{ranked[0].Name} wins!  It has {lead} more blue than {ranked[1].Name}.";
         ClosePoll();
         Revealed = true;
-        Hint = _index == Missions.Length - 1 ? "Next: Who uses samples?" : "Next: Try another mission!";
+        Hint = Pace == Pace.Short || _index == Missions.Length - 1 ? "Press Next to continue" : "Next: Try another mission!";
         Play(Cue.Idea);
     }
+
+    private int Draws => Pace == Pace.Short ? 4 : 8;
 
     public override bool Advance()
     {
         if (Revealed)
         {
-            if (_index + 1 == Missions.Length) return false;
+            if (Pace == Pace.Short || _index + 1 == Missions.Length) return false;
             StartMission(_index + 1);
         }
         else
         {
-            var pending = Bags.Where(b => b.BlueCount + b.RedCount < 8).ToArray();
+            var pending = Bags.Where(b => b.BlueCount + b.RedCount < Draws).ToArray();
             if (pending.Length == 0) Reveal();
             else
             {
                 foreach (var bag in pending) bag.Sample();
                 Play(Cue.Idea);
-                if (Bags.All(b => b.BlueCount + b.RedCount >= 8))
+                if (Bags.All(b => b.BlueCount + b.RedCount >= Draws))
                     Hint = "Vote now! Next shows what's inside both bags.";
             }
         }

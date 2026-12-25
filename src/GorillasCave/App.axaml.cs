@@ -28,6 +28,9 @@ public partial class App : Application
             desktop.Exit += (_, _) => sound.Dispose();
 
             var show = new ShowViewModel(rooms, warnings, sound);
+            if (Enum.TryParse<Pace>(OptionValue(args, "--pace"), true, out var pace) && Enum.IsDefined(pace))
+                show.SetPace(pace);
+            if (args.Contains("--no-music")) show.SetMusic(false);
             if (OptionValue(args, "--golem") is { } path)
             {
                 var live = AzureGolem.Load(path, Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY"));

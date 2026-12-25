@@ -1,0 +1,18 @@
+# loop bug
+palette:
+k #160D29
+r #F95E60
+s #A12342
+w #FFE8BA
+pixels:
+..kk......kk..
+...kk....kk...
+....kkkkkk....
+.k.kkwkkwkk.k.
+..kkrrrrrrkk..
+kkkrwrrkrrrkkk
+..krrkrkrrrk..
+kkkrrrrkrkrkkk
+..ksrrrkrrsk..
+.kkksssssskkk.
+.k..kkkkkk..k.

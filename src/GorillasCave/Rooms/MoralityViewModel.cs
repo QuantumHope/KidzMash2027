@@ -142,11 +142,11 @@ public sealed partial class MoralityViewModel : RoomViewModel
             Toggle(Rules.Single(b => b.Rule == DrivingRule.SpeedOnYellow));
             if (Available.FirstOrDefault(b => b.Rule == DrivingRule.Music) is { } music) Toggle(music);
         }
-        else if (NextBlock is { } missing) Toggle(missing);
+        else if ((!Drive.Safe || Pace == Pace.Extended) && NextBlock is { } missing) Toggle(missing);
         else if (!_showMoral)
         {
             _showMoral = true;
-            Prompt = "Which rules kept everyone safe? Which one was just for fun?";
+            Prompt = Drive.MusicEnabled ? "Which rules kept everyone safe? Which one was just for fun?" : "Which rules got us to school safely?";
             Hint = "";
             Play(Cue.Idea);
         }

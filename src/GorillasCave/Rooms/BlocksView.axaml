@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls" xmlns:r="using:GorillasCave.Rooms"
+             x:Class="GorillasCave.Rooms.BlocksView" x:DataType="r:BlocksViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.px"><Setter Property="Padding" Value="15,3" /></Style>
+    <Style Selector="TextBlock.code"><Setter Property="Foreground" Value="White" /><Setter Property="FontSize" Value="29" /></Style>
+  </UserControl.Styles>
+  <Canvas>
+    <c:Parchment Canvas.Left="90" Canvas.Top="92" Width="1100" Padding="14,10">
+      <TextBlock Classes="big center" Text="{Binding Goal}" />
+    </c:Parchment>
+    <Border Canvas.Left="50" Canvas.Top="192" Width="470" Height="392" Background="#EE15192F" CornerRadius="14">
+      <Canvas>
+        <Canvas Canvas.Left="56" Canvas.Top="19">
+          <Path Fill="#7D46A0" Stroke="#101528" StrokeThickness="3" Data="M0 0 H28 l10 9 h38 l10 -9 H388 v68 H86 l-10 9 h-38 l-10 -9 H0 Z" />
+          <TextBlock Classes="code" Canvas.Left="20" Canvas.Top="14" Text="When run starts" />
+        </Canvas>
+        <Canvas Canvas.Left="56" Canvas.Top="87">
+          <Path Fill="#AB461A" Stroke="#101528" StrokeThickness="3" Data="M0 0 H28 l10 9 h38 l10 -9 H388 v68 H86 l-10 9 h-38 l-10 -9 H0 Z" />
+          <TextBlock Classes="code" Canvas.Left="20" Canvas.Top="14" Text="Repeat" />
+          <Button Classes="px" Canvas.Left="150" Canvas.Top="11" MinWidth="84" Content="{Binding Count}" Command="{Binding ChangeCountCommand}" />
+        </Canvas>
+        <Canvas Canvas.Left="90" Canvas.Top="155">
+          <Path Fill="#285BA6" Stroke="#101528" StrokeThickness="3" Data="M0 0 H28 l10 9 h38 l10 -9 H354 v68 H86 l-10 9 h-38 l-10 -9 H0 Z" />
+          <TextBlock Classes="code" Canvas.Left="20" Canvas.Top="14" Text="Move" />
+          <Button Classes="px" Canvas.Left="150" Canvas.Top="11" MinWidth="84" Content="{Binding Stride}" Command="{Binding ChangeStrideCommand}" />
+        </Canvas>
+        <Canvas Canvas.Left="56" Canvas.Top="223">
+          <Path Fill="#137263" Stroke="#101528" StrokeThickness="3" Data="M0 0 H28 l10 9 h38 l10 -9 H388 v68 H86 l-10 9 h-38 l-10 -9 H0 Z" />
+          <TextBlock Classes="code" Canvas.Left="20" Canvas.Top="14" Text="If" />
+          <Button Classes="px" Canvas.Left="150" Canvas.Top="11" MinWidth="84" Content="{Binding Test}" Command="{Binding ChangeTestCommand}" />
+        </Canvas>
+        <Canvas Canvas.Left="90" Canvas.Top="291">
+          <Path Fill="#814194" Stroke="#101528" StrokeThickness="3" Data="M0 0 H28 l10 9 h38 l10 -9 H354 v68 H86 l-10 9 h-38 l-10 -9 H0 Z" />
+          <TextBlock Classes="code" Canvas.Left="20" Canvas.Top="14" Text="{Binding Action}" />
+        </Canvas>
+        <Path Canvas.Left="12" Canvas.Top="{Binding ArrowY}" Fill="#FFDA60" Data="M0 0 L30 16 L0 32 Z" />
+      </Canvas>
+    </Border>
+    <Border Canvas.Left="540" Canvas.Top="192" Width="688" Height="392" CornerRadius="14" Background="#F51B2139">
+      <Canvas>
+        <TextBlock Classes="light center" Canvas.Left="14" Width="660" Canvas.Top="10" FontSize="26" Text="{Binding Message}" />
+        <Border Canvas.Left="26" Canvas.Top="198" Width="82" Height="58" Background="#455472" BorderBrush="#91A9CC" BorderThickness="0,6,0,0"><TextBlock Classes="light center" Text="0" /></Border>
+        <Border Canvas.Left="114" Canvas.Top="198" Width="82" Height="58" Background="#455472" BorderBrush="#91A9CC" BorderThickness="0,6,0,0"><TextBlock Classes="light center" Text="1" /></Border>
+        <Border Canvas.Left="202" Canvas.Top="198" Width="82" Height="58" Background="#455472" BorderBrush="#91A9CC" BorderThickness="0,6,0,0"><TextBlock Classes="light center" Text="2" /></Border>
+        <Border Canvas.Left="290" Canvas.Top="198" Width="82" Height="58" Background="#455472" BorderBrush="#91A9CC" BorderThickness="0,6,0,0"><TextBlock Classes="light center" Text="3" /></Border>
+        <Border Canvas.Left="378" Canvas.Top="198" Width="82" Height="58" Background="#455472" BorderBrush="#91A9CC" BorderThickness="0,6,0,0"><TextBlock Classes="light center" Text="4" /></Border>
+        <Border Canvas.Left="466" Canvas.Top="198" Width="82" Height="58" Background="#455472" BorderBrush="#91A9CC" BorderThickness="0,6,0,0"><TextBlock Classes="light center" Text="5" /></Border>
+        <Border Canvas.Left="554" Canvas.Top="198" Width="82" Height="58" Background="#455472" BorderBrush="#91A9CC" BorderThickness="0,6,0,0"><TextBlock Classes="light center" Text="6" /></Border>
+        <Viewbox Canvas.Left="{Binding TargetX}" Canvas.Top="{Binding TargetY}" Width="72" Height="48" IsVisible="{Binding !Solved}"><c:PixelImage Sprite="{Binding Prize}" /></Viewbox>
+        <Viewbox Canvas.Left="{Binding RobotX}" Canvas.Top="102" Width="82" Height="96">
+          <Viewbox.Transitions><Transitions><DoubleTransition Property="Canvas.Left" Duration="0:0:0.18" /></Transitions></Viewbox.Transitions>
+          <c:PixelImage Sprite="robot" />
+        </Viewbox>
+        <StackPanel Canvas.Left="58" Canvas.Top="294" Orientation="Horizontal" Spacing="18">
+          <Button Classes="px" Content="Run ▶" Command="{Binding RunCommand}" />
+          <Button Classes="px parch" Content="Step" Command="{Binding StepCommand}" />
+          <Button Classes="px stone" Content="Rewind" Command="{Binding AgainCommand}" />
+        </StackPanel>
+      </Canvas>
+    </Border>
+  </Canvas>
+</UserControl>

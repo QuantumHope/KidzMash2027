@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:GorillasCave.Controls" xmlns:show="using:GorillasCave.Show"
+             x:Class="GorillasCave.Screens.CrowdView" x:DataType="show:CrowdCard">
+  <Panel Background="#F4151028">
+    <c:StageEffects Scene="Rain" IsVisible="{Binding Raining}" />
+    <StackPanel VerticalAlignment="Center" Spacing="32">
+      <TextBlock Classes="light center" Text="{Binding Title}" FontSize="58" Foreground="#FFE47D" />
+      <Panel Height="248">
+        <c:ReactingGorilla Scale="6" HorizontalAlignment="Center" VerticalAlignment="Bottom" Mood="Dance" RepeatEvery="1.6" IsVisible="{Binding !Sleeping}" />
+        <c:PixelImage Sprite="gorilla_down" Scale="6" HorizontalAlignment="Center" VerticalAlignment="Bottom" IsVisible="{Binding Sleeping}" />
+      </Panel>
+      <c:Parchment HorizontalAlignment="Center" Padding="30,14"><TextBlock Classes="center" FontSize="42" Text="{Binding Line}" /></c:Parchment>
+      <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="32">
+        <Button Classes="px stone" Content="Return" Command="{Binding ReturnCommand}" />
+        <Button Classes="px" Content="Next ▶" Command="{Binding NextCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </Panel>
+</UserControl>

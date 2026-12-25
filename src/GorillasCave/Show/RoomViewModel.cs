@@ -16,6 +16,8 @@ public abstract partial class RoomViewModel : ObservableObject
 
     public string Name { get; set; } = "";
 
+    public Act Chapter => Adventure.Chapter(Id);
+    public Pace Pace { get; set; } = Pace.Extended;
     public int Level { get; set; }
 
     /// <summary>A short line in the footer telling the presenter what can be clicked right now.</summary>

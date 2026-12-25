@@ -131,7 +131,8 @@ public class RoomConfigTests
 
         Assert.Empty(warnings);
         Assert.Equal(RoomCatalog.DefaultRooms.Where(r => r.Enabled).Select(r => r.Id), rooms.Select(r => r.Id));
-        Assert.Equal("deduction", rooms[3].Id);
+        Assert.Equal(new[] { "entrance", "potions", "doors", "liars", "machines", "blocks", "morality", "bigask", "golem", "treasure" },
+            rooms.Select(r => r.Id));
         Assert.Equal("entrance", rooms[0].Id);
         Assert.Equal("treasure", rooms[^1].Id);
     }

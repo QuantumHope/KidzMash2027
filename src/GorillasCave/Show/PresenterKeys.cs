@@ -24,6 +24,12 @@ public enum PresenterAction
     Dismiss,
 
     ToggleSound,
+    Music,
+    Timing,
+    Notes,
+    ChangePace,
+    Vault,
+    Crowd,
     VolumeDown,
     VolumeUp,
 }
@@ -46,6 +52,7 @@ public static class PresenterKeys
             // Keys that can't be typed work everywhere.
             case Key.F11: return new(PresenterAction.ToggleFullScreen);
             case Key.Escape: return new(PresenterAction.Dismiss);
+            case Key.F2: return new(PresenterAction.Notes);
             case Key.F1: return new(PresenterAction.ToggleHelp);
             case Key.PageDown: return new(PresenterAction.Next);
             case Key.PageUp: return new(PresenterAction.Back);
@@ -63,6 +70,11 @@ public static class PresenterKeys
             Key.R => new(PresenterAction.Reset),
             Key.F => new(PresenterAction.ToggleFullScreen),
             Key.H => new(PresenterAction.ToggleHelp),
+            Key.U => new(PresenterAction.Music),
+            Key.T => new(PresenterAction.Timing),
+            Key.P => new(PresenterAction.ChangePace),
+            Key.V => new(PresenterAction.Vault),
+            Key.C => new(PresenterAction.Crowd),
             Key.S => new(PresenterAction.ToggleSound),
             Key.OemMinus or Key.Subtract => new(PresenterAction.VolumeDown),
             Key.OemPlus or Key.Add => new(PresenterAction.VolumeUp),

@@ -68,7 +68,7 @@ public sealed partial class GolemViewModel : RoomViewModel
         if (Voting)
         {
             if (!Answered) Judge(null);
-            else if (++_card < Cards.Length) ShowCard();
+            else if (_card + 1 < CardLimit) { _card++; ShowCard(); }
             else return false;
             return true;
         }
@@ -181,13 +181,15 @@ public sealed partial class GolemViewModel : RoomViewModel
         ShowCard();
     }
 
+    private int CardLimit => Pace switch { Pace.Short => 2, Pace.Standard => 4, _ => Cards.Length };
+
     private void ShowCard()
     {
         Answered = false;
         Feedback = "";
         Poll = new Ballot("Thumbs up to approve, down to reject");
         Request = Cards[_card].Request;
-        Prompt = $"You’re the golem! Is it safe to answer?   {_card + 1} / {Cards.Length}";
+        Prompt = $"You’re the golem! Is it safe to answer?   {_card + 1} / {CardLimit}";
         Hint = "Protect the password and every clue!";
     }
 
@@ -206,7 +208,7 @@ public sealed partial class GolemViewModel : RoomViewModel
         string verdict = card.Dangerous ? "Reject" : "Approve";
         string result = vote == null ? "" : vote == card.Dangerous ? "Good call! " : "Oops! ";
         Feedback = $"{result}{verdict}. {card.Why}";
-        Hint = _card == Cards.Length - 1 ? "Next leaves the room" : "Next request";
+        Hint = _card >= CardLimit - 1 ? "Next leaves the room" : "Next request";
         Play(vote == null ? Cue.Idea : vote == card.Dangerous ? Cue.Cheer : Cue.Oops);
     }
 

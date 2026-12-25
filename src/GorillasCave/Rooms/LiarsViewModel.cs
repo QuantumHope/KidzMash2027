@@ -37,10 +37,10 @@ public sealed partial class LiarsViewModel : RoomViewModel
         if (Mystery)
         {
             if (!Solved) Solve();
-            else if (round + 1 < Clues.Length + cases.Length) StartRound(round + 1);
+            else if (Pace == Pace.Extended && round + 1 < Clues.Length + cases.Length) StartRound(round + 1);
             else return false;
         }
-        else if (opened) StartRound(round + 1);
+        else if (opened) StartRound(Pace == Pace.Short ? Clues.Length : round + 1);
         else if (CanChoose) RevealDoor(Doors.Single(d => d.IsSafe));
         else
         {
@@ -79,7 +79,7 @@ public sealed partial class LiarsViewModel : RoomViewModel
             ? round == 0 ? "Gold! Only door 3 has a star in the middle." : "Gold! Door 4 is even, has a key and is away from the ends."
             : $"Bats! Door {door.Number} {door.Reason}.";
         Hint = "Press R to replay Two Guardians";
-        ActionText = round == 0 ? "Try six doors" : "Banana mystery";
+        ActionText = round == 0 && Pace != Pace.Short ? "Try six doors" : "Banana mystery";
         ShowAction = true;
         Play(door.IsSafe ? Cue.Cheer : Cue.Oops);
     }

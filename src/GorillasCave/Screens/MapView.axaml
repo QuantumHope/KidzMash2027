@@ -6,7 +6,7 @@
              x:DataType="show:MapViewModel">
   <Panel>
     <c:DungeonBackdrop FloorTop="720" Deep="True" Stalactites="False" />
-    <StackPanel HorizontalAlignment="Center" Margin="0,26,0,0" Spacing="10">
+    <StackPanel HorizontalAlignment="Center" Margin="0,9,0,0" Spacing="4">
       <c:BlockText Text="THE DUNGEON MAP" PixelSize="7" Color="#F1E2BE" Shadow="#120C10" HorizontalAlignment="Center" />
       <TextBlock Classes="light center" Text="{Binding Subtitle}" />
     </StackPanel>
@@ -17,7 +17,7 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="show:CaveKey">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <c:PixelImage Sprite="key" Scale="4" IsVisible="{Binding Collected}" />
+            <c:PixelImage Sprite="{Binding Sprite}" Scale="4" IsVisible="{Binding Collected}" />
             <c:PixelImage Sprite="key" Scale="4" Recolor="y=#78687C" IsVisible="{Binding !Collected}" />
             <TextBlock Classes="light" Text="{Binding Label}" />
           </StackPanel>
@@ -25,6 +25,11 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
     <Canvas>
+      <StackPanel Canvas.Left="253" Canvas.Top="112" Orientation="Horizontal" Spacing="42">
+        <TextBlock FontSize="22" Foreground="#69E3FA" Text="I   Caverns of Chance"/>
+        <TextBlock FontSize="22" Foreground="#FFAE75" Text="II   Halls of Logic"/>
+        <TextBlock FontSize="22" Foreground="#D6AEFF" Text="III   Machines of Mischief"/>
+      </StackPanel>
       <c:Parchment Canvas.Left="50" Canvas.Top="160" Width="1180" Height="440" />
       <Canvas Name="MapCanvas" />
       <Button Classes="px stone" Content="Title" Canvas.Left="50" Canvas.Top="628"

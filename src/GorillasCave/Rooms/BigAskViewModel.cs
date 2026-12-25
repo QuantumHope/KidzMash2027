@@ -8,7 +8,7 @@ using GorillasCave.Show;
 namespace GorillasCave.Rooms;
 
 /// <summary>
-/// The Big Ask (spare room): plan a cave party with a pretend AI. It does what you ask and fills the gaps itself,
+/// The Big Ask: plan a cave party with a pretend AI. It does what you ask and fills the gaps itself,
 /// so unless someone says "No spiders!", the spiders get invited.
 /// </summary>
 public sealed partial class BigAskViewModel : RoomViewModel

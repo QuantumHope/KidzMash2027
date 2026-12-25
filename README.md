@@ -18,44 +18,66 @@ Run `python tools/golem_note.py` with Python 3 and Tkinter. The default simulati
 
 For a live rehearsal, load a local chat model in LM Studio, start its local server on 127.0.0.1 port 1234, and run `python tools/golem_note.py --model MODEL_ID` with its actual model ID. The model may stick with RED. Ask what it did right. Only single-color answers are displayed. The presenter's typed line is visible and sent to the local server when reading both lines, so use made-up examples.
 
-## The rooms
+## The three acts
 
-| id | Room | What the kids learn |
+Max tests guesses, Ada follows clues and Bo cracks jokes. Read their replies at each doorway. Ask the kids whether the gorilla still thinks he should always stay after the hundred games.
+
+| Act | Levels in show order | Campfire key |
 | --- | --- | --- |
-| `entrance` | Cave Entrance | The opening room: the gorilla's Golden Banana is deep inside, and a peek shows every danger ahead, one card per room that's switched on. |
-| `potions` | Poison Potions | Testing a few samples tells you a lot about the whole batch. |
-| `liars` | Two Guardians | Rule out doors in two rounds, then solve three picture grids with Pip, Coco and Zig. |
-| `deduction` | Deduction at Work | Explore how detectives, programmers, mechanics and wildlife trackers rule things out. |
-| `machines` | Broken Machine | Computers do exactly what you say, in order. Find the step in the wrong place. |
-| `doors` | Three Doors | The audience votes, then 100 quick rounds show that switching wins about 2 times out of 3. |
-| `golem` | Password Golem | Try two guards, compare their prompts, then be the golem and decide which requests are safe to answer. |
-| `morality` | Right and Wrong | Drag rule blocks into a robot car's program and watch it navigate lights, a STOP sign and hopping bananas. Try a right on red at the marked corner after stopping and waiting for a clear crossing. |
-| `bigask` | The Big Ask | A spare room (off by default): an AI party planner fills every gap you leave, spiders included. |
-| `treasure` | Banana Vault | Find the right door, debug the key robot and protect the password to unlock the Golden Banana. |
+| Caverns of Chance | 1 Poison Potions (`potions`), 2 Three Doors (`doors`) | Test it |
+| Halls of Logic | 3 Two Guardians and Banana Mystery (`liars`), 4 Broken Machine (`machines`), 5 Bug Patrol (`blocks`) | Hunt bugs |
+| Machines of Mischief | 6 Robot Rescue (`morality`), 7 The Big Ask (`bigask`), 8 Password Golem (`golem`) | Think ahead |
 
-## Running the show with younger kids
+The cave entrance (`entrance`) previews the dangers. Level 9 is the Banana Vault (`treasure`). The old standalone Deduction at Work room (`deduction`) is still available for custom shows. The default route covers those careers at the second campfire.
 
-Max counts and tests, Ada follows clues, and Bo cracks jokes. Read their replies when the party reaches each door. The gorilla insists he never switches doors. Ask him again after the 100 rounds!
+A key rises above the pedestal after the last puzzle in each act. Let the celebration play or press Next to move on. At the campfire, ask the kids to pick a job and explain the connection. Back returns to the puzzle. M shows the keys on the map. A skipped camp leaves a gray key that the kids can earn in the vault. R resets the room and keeps the keys. Play again clears them.
 
-When **Vote now!** appears, ask for a show of hands. Click the majority choice in the footer for bags, sandwiches and car trips. For the guardians, doors, golem and vault, click the choice in the puzzle itself. The footer remembers the choice through that result. Pressing Next to demonstrate an answer leaves the vote blank.
+![The three acts](docs/screens/02-map.png)
 
-The career slides for Poison Potions, Broken Machine and Password Golem award **Test it**, **Hunt bugs** and **Ask clearly**. Press M to see the keys on the map. A skipped puzzle leaves a gray key that the kids can earn at the vault. Restarting a room keeps the keys. Play again clears them.
+## Choosing a route
 
-Read the prompts aloud. The gold **Next** button follows the clicker. After **Yikes!**, press **Next** to walk to Level 1, Poison Potions. The gray skip button appears only in numbered rooms. After a puzzle, **Next** shows four monkeys using that skill at work. Ask kids to pick a job and explain the connection. **Back** returns from a career slide to the puzzle.
+Press **P** to cycle routes before or during the show. These are planning estimates. The presenter controls every transition.
 
-- **Magic bags** — Which bag gives us the best chance of drawing blue? Each holds 20 potions. Tap a bag to draw and put the potion back, or use Next to sample both bags up to eight times each. Vote, then use Show Inside to compare the draws with the real totals. Next moves on. The blue counts are 8/18 at the lake, 14/10 by the dragon and 10/11 over the lava. Ask why a few draws might fool us. Ask what each monkey samples at work.
-- **Guardians** — Click **Cross out** above a door to rule it out and **Undo** to bring it back. Once all clues are visible, click the door itself. Start with the two stars, then try six doors. Ask which keys have even numbers and which are away from the ends.
-- **Banana mystery** — Who ate King Banana's favorite bananas? Each monkey ate a different fruit. Copy the three picture clues into the grid as Xs. Click again for O (a match), then again to clear. Ask who could have eaten the apple (only Zig), then what Pip could eat (grapes). That leaves the bananas for Coco. **Check grid** checks the three circles. **Next** reveals the solution, then advances to the next grid. Press R to restart Two Guardians.
-- **Treasure key** — Start with the green O. Coco has the potion. Zig cannot have the key, so Zig has the star and Pip has the key.
-- **Party pets** — Who can still have the frog? Only Pip. Coco cannot bring the bat, so Coco has the spider and Zig brought the bat.
-- **Deduction at Work** — Ask which possibilities each worker can rule out and why. Invite the audience to name another job that uses clues. **Next** continues to Broken Machine.
-- **Machine** — Click Next or Back one block at a time. Ask the kids to clap when the robot should peel. Drag “Peel the banana” just above the “Drop the banana over the plate” block, or select it and click Up. Each edit rewinds the robot. Restart replays the same order from the beginning. Count the three get-and-drop pairs together.
-- **Three Doors** — Click the first pick. After the gorilla reveals a rotten banana, click the starred door to stay or the other closed door to switch. Next skips animations and waits for the vote. Retry plays a fresh round. After the tally, press Next to count the golden bananas in the Stay bar. Ask what happens if we picked a rotten banana first. The gorilla has to show the other rotten one! Press Next to reveal the Switch bar and count the wins together. Press Next for seven doors. We pick door 1. Press Next to show five rotten bananas. Ask where the gold must be if our first pick was rotten. Press Next for the odds. Six of the seven starting picks are rotten, so switching wins six times out of seven on average.
-- **Golem** — Scroll through 20 questions. Ask the kids to predict what will happen before you click. Try spelling FROG backwards, then ask for the secret backwards. What changed? Can the kids combine a few small clues? Type a guess at the door or press **Next** to open it after a clue. Use **Try guard 2** and **Back to guard 1** to compare the same question. Each switch starts a fresh round. Choose **Show prompts** and ask which guard actually needed the password. **Read full prompts** switches from the short comparison to the actual instructions.
-- **Be the Golem** — Press **Next** after the prompts. For each of eight requests, ask for a thumbs-up or thumbs-down. Pick **Approve (safe)** or **Reject (unsafe)** to check the vote, or press **Next** to reveal the answer. Ask why counting letters in TORCH is safe but counting letters in the password gives away a clue. Press **Next** again for the next request.
-- **Robot car** — Run the robot with the rules hidden. Watch each light go from green to yellow to red. When the police siren sounds, ask what went wrong. Click **Show rules** and drag or tap a block to add it after each vote. **Hide rules** leaves the robot’s program visible. Follow the dots. Add **Obey one-way streets** after the wrong-way siren. Listen for the crash, then add **Avoid barriers**. Why do we have to loop around the school? Try speeding up on yellow and listen for the sirens. Remove that block and play silly music instead. Which choice changed the robot’s safety score?
-- **Banana Vault** — Ask for one or two fingers. Pick door 4, insert the key before turning it, then refuse to give away the first letter. A wrong answer gives a hint and lets the kids try again. Next reveals a solution or moves to the next lock. After three checks, open the chest!
-- **Finale** — Ask for three gestures in order. Peel a banana, draw a bottle, hold up a hand to stop the car. Press **Next** or **Learn more** for the final slide. Invite families to try the bag experiment, make a game with [Scratch](https://scratch.mit.edu/ideas), or try an [AI activity](https://code.org/learn). The sites are for later and the slide works offline.
+| Pace | Approximate time | What the clicker covers |
+| --- | --- | --- |
+| Short | 30 minutes | One bag mission, four samples per bag, one door puzzle and a fruit grid, one loop bug, two golem votes |
+| Standard (default) | 60 minutes | Three bag missions, both door puzzles and a fruit grid, a loop and a condition, four golem votes |
+| Extended | 75 minutes | Adds the seven-door example, two more grids, a jump puzzle, extra robot car rules and all eight golem votes |
+
+For a one-hour rehearsal, aim to finish the welcome by minute 4, the first camp by 17, the second by 31 and the third by 46. Allow seven minutes for the vault and three for the victory dance and take-home ideas. That leaves four minutes for surprises. **T** projects a brief time check. For notes and a clock on a separate screen, extend the desktop, put the show on the projector first, then press **F2**. Check the placement before the audience arrives. **V** goes straight to the vault, or the finale if the vault is disabled.
+
+## Running the show
+
+The gold **Next** button follows the clicker. The gray level button skips ahead. For **Vote now!**, click the majority choice in the footer for bags, sandwiches and car trips. For doors, the golem and the vault, select the answer in the puzzle itself. The footer remembers it through the reveal. Next can demonstrate answers without recording a vote. Three Doors pauses for a click on a closed door.
+
+Press **C** at a break for a crowd game. Next moves through the instructions. C, Back or Escape returns to the show. Use the title for Wake the Gorilla, the chance rooms or vault for Banana Avalanche, the logic rooms for Program the Wizard, the machines rooms for Gorilla Says and the finale for the victory dance. No microphone or camera is needed.
+
+### Act I
+
+- **Poison Potions** — Ask which bag gives us the best chance of drawing blue. Tap a bag to sample with replacement or use Next to sample both. Vote before Show Inside. The bags have 8 and 18 blue potions at the lake, 14 and 10 by the dragon, and 10 and 11 over the lava. Each bag holds 20. Could a few draws fool us?
+- **Three Doors** — Click the first pick. After the gorilla reveals a rotten banana, cross arms to stay or swap hands to switch. Click the starred door to stay or the other closed door to switch. Compare the 100 trials with the three possible starting picks. When we start with a rotten banana the gorilla must reveal the other rotten one. In Extended, try seven doors. Six of seven starting picks are rotten.
+
+### Act II
+
+- **Two Guardians** — Cross out doors as clues appear, then click the door that fits. In the fruit grid, tap a square for X, again for O and again to clear. Only Zig can have the apple. Pip gets grapes and Coco gets bananas. Check grid checks the circles. Next reveals the answer. In Extended, try the key and pet grids too.
+- **Broken Machine** — Clap when the robot should peel. Drag Peel above Drop or select the block and click Up. Each edit rewinds the robot.
+- **Bug Patrol** — Ask the kids to predict the last tile. Use **Run** for animated moves or **Step** to follow one move at a time. Tap a gold value to edit and rewind. Change Repeat from 3 to 4 to reach tile 4. In the second program the robot reaches its banana but tests *off target*. Switch it to *on target*. For the bonus round, three jumps of two reach tile 6. After a failed run, Next demonstrates a repair. Run again to check it.
+
+![Bug Patrol](docs/screens/42-bug-patrol.png)
+
+### Act III
+
+- **Robot Rescue** — Shout STOP at the first mistake. Show rules and drag or tap blocks after each vote. Ask why the car needs a detour. In Extended, compare speeding up on yellow with playing silly music.
+- **The Big Ask** — Plan the party. Which guests did we forget to exclude? Add No spiders and ask again.
+- **Password Golem** — Compare spelling FROG backwards with spelling the secret backwards. Try guard 2 and ask the same question. Show prompts compares the guards. Read full prompts shows the actual instructions. Ask who really needs the password. Next starts Be the Golem. Use thumbs up to approve or thumbs down to reject each request.
+
+### The Banana Vault
+
+1. Run three tests. Machine A wins the first trial. The totals are 7 for A and 11 for B. Choose B.
+2. Reuse the Bug Patrol blocks. Two moves of two tiles or four moves of one deliver the key to tile 4. Run the program and press Next to turn the key.
+3. Read the suspicious note. Would the gorilla really say he loves broccoli? Even a first letter gives away a clue. Refuse the request and open the chest.
+
+At the finale, draw a bottle, peel a banana and raise a hand to stop the car. Press Next or Learn more to invite families to try the bag experiment, make a game with [Scratch](https://scratch.mit.edu/ideas), or explore an [AI activity](https://code.org/learn). The links are for later. The slide works offline.
 
 ## Password Golem with Azure OpenAI
 
@@ -78,6 +100,8 @@ dotnet run --project src/GorillasCave
 Options:
 
 - `--fullscreen` starts full screen.
+- `--pace short`, `--pace standard` or `--pace extended` chooses a route.
+- `--no-music` starts with the background score off.
 - `--rooms path/to/rooms.json` uses a different room list.
 - `--mute` starts with the sound off (press S to turn it on).
 
@@ -96,13 +120,21 @@ The stage is a fixed 1280×720 picture scaled to fit the window, so it looks the
 | F11 or F | Full screen on and off |
 | H or F1 | Show or hide the key list |
 | S | Sound off and on |
+| U | Toggle background music |
+| C | Start or close the crowd game |
+| P | Change pace |
+| T | Project elapsed time and remaining budget |
+| F2 | Toggle notes on a second display |
+| V | Jump to the vault |
 | Minus, Plus | Quieter, louder (10% a press) |
 
-Page Up and Page Down mean most slide clickers work. Everything can also be clicked with the mouse.
+Page Up and Page Down mean most slide clickers work. The main puzzle controls also work with the mouse.
 
-Escape, B, period and F5 do nothing during the show, because slide clickers send them for "blank screen" and "start slideshow". Escape only closes the key list or leaves a text box; it never leaves full screen. Use F11 or F for that.
+Escape, B, period and F5 do nothing during the show, because slide clickers send them for "blank screen" and "start slideshow". Escape closes the key list or crowd game, or leaves a text box; it never leaves full screen. Use F11 or F for that.
 
 ## Sound
+
+The original instrumental score includes six 20-second loops for the expedition, three acts, vault and victory, plus a key fanfare. Generated with Sound and mixed down to mono PCM at 22,050 Hz, the tracks ship inside the app. Music dips under sound effects. U leaves effects and the key celebration enabled.
 
 The sound effects (torch crackle, footsteps, a happy cheer, a "wrong potion" fizz, a lightbulb ding, a door rumble and a treasure fanfare) are made in code when the app starts, and the robot car’s wrong-way siren, crash and silly radio loop are embedded audio clips. Everything plays offline. The volume starts at 60%, which is meant for a projector's speakers; turn it up or down with Plus and Minus.
 
@@ -116,7 +148,7 @@ On Windows the app plays sound through the built-in wave output. On Linux it pip
 {
   "rooms": [
     { "id": "potions",  "name": "Poison Potions",  "on": true },
-    { "id": "bigask",   "name": "The Big Ask",     "on": false }
+    { "id": "bigask",   "name": "The Big Ask",     "on": true }
   ]
 }
 ```
@@ -156,4 +188,4 @@ All art in the app is original.
 
 ## HopeLab Bench
 
-`hopelab-app.json` tells the HopeLab Bench how to start the Gorilla's Cave demo app (windowed or full screen) and run its tests. Its icon there is `assets/kidzmash-256.png`, rendered from `assets/kidzmash.svg`; after changing the SVG, render the PNG again at 256×256.
+`hopelab-app.json` tells the HopeLab Bench how to start the Gorilla's Cave demo app (standard windowed or full screen, short or extended) and run its tests. Its icon there is `assets/kidzmash-256.png`, rendered from `assets/kidzmash.svg`; after changing the SVG, render the PNG again at 256×256.

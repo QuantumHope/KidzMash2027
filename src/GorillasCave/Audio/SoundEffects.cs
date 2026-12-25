@@ -4,6 +4,8 @@ namespace GorillasCave.Audio;
 public interface ISoundPlayer
 {
     void Play(Cue cue);
+    void Score(Show.Act? act) { }
+    void KeyFanfare() { }
 
     /// <summary>The S key flips this. Muting also stops the torch crackle.</summary>
     bool Muted { get; set; }
@@ -42,6 +44,18 @@ public sealed class SoundEffects : ISoundPlayer, IDisposable
     private readonly Dictionary<Cue, float[][]> _sounds;
     private readonly SoundOutput? _output;
     private int _turn;
+    private readonly Dictionary<Show.Act, float[]> _music = [];
+    private readonly float[] _key = Synth.Sample("Key");
+
+    public void Score(Show.Act? act)
+    {
+        if (act == null) { Mixer.SetLoop(null); return; }
+        if (!_music.TryGetValue(act.Value, out var samples))
+            _music.Add(act.Value, samples = Synth.Sample(act.Value.ToString()));
+        Mixer.SetLoop(samples);
+    }
+
+    public void KeyFanfare() => Mixer.Play(_key, 0.6f);
 
     public SoundEffects(bool muted = false, Action<string>? log = null)
     {

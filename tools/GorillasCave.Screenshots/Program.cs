@@ -17,9 +17,11 @@ AppBuilder.Configure<App>()
     .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
     .SetupWithoutStarting();
 
-// Every room switched on, including the spare, so each one gets a picture.
-var rooms = RoomCatalog.DefaultRooms.Select(r => r with { Enabled = true }).ToList();
+// Use the live map, with bonus puzzles enabled for the walkthrough.
+var rooms = RoomCatalog.DefaultRooms.Where(r => r.Enabled).ToList();
 var show = new ShowViewModel(rooms) { AnimateWalks = false };
+show.SetPace(Pace.Extended);
+StageEffects.FreezeAward = 20;
 // Catch every gorilla a quarter second into its reaction: mid-hop on a cheer, mid-shake on an oops.
 ReactingGorilla.FreezeAt = 0.22;
 TreasureBurst.FreezeFrame = 5;
@@ -49,11 +51,14 @@ T Room<T>(string id) where T : RoomViewModel
     Dispatcher.UIThread.RunJobs();
     // Capture the settled position even when several actions happen in the same frame.
     foreach (var control in window.GetVisualDescendants().OfType<Avalonia.Controls.Control>())
-        if (control is PixelImage or Avalonia.Controls.Canvas) control.Transitions = null;
+        if (control is PixelImage or Avalonia.Controls.Canvas or Avalonia.Controls.Viewbox) control.Transitions = null;
     return (T)show.Rooms[index];
 }
 
 Shot("title");
+show.CrowdMoment();
+Shot("wake", 41);
+show.CloseCrowd();
 show.OpenMap();
 Shot("map");
 
@@ -62,6 +67,11 @@ show.WalkTo(2);
 Shot("walk");
 ((WalkViewModel)show.Current).Finish();
 Shot("walk-arrived");
+foreach (var id in new[] { "liars", "golem", "treasure" })
+{
+    show.WalkTo(rooms.FindIndex(r => r.Id == id));
+    Shot($"walk-{id}", 41);
+}
 
 var entrance = Room<EntranceViewModel>("entrance");
 Shot("entrance");
@@ -87,9 +97,6 @@ for (int round = 2; round <= 3; round++)
     Shot($"potions-answer-{round}", 10);
 }
 show.Next();
-Shot("potions-careers", 10);
-show.OpenMap();
-Shot("map-one-key", 40);
 
 var liars = Room<LiarsViewModel>("liars");
 Shot("guardians");
@@ -130,8 +137,11 @@ PlayMystery("key", "key-solved");
 liars.Advance();
 PlayMystery("pets", "pets-solved");
 
-Room<DeductionViewModel>("deduction");
-Shot("deduction-careers", 36);
+show.CrowdMoment();
+Shot("human-robot", 41);
+show.Next();
+Shot("human-robot-step", 41);
+show.CloseCrowd();
 
 var machines = Room<MachinesViewModel>("machines");
 void ClickRoomButton(object command, object? parameter = null)
@@ -183,6 +193,38 @@ doors.Advance();
 doors.Advance();
 doors.Advance();
 Shot("doors-100-rounds");
+void Camp(string name)
+{
+    var stage = (RoomStageViewModel)show.Current;
+    for (int i = 0; i < 60 && stage.ShowingRoom; i++) show.Next();
+    if (stage.Award == null) throw new InvalidOperationException($"Missing {name} key");
+    Shot($"camp-{name}", 42);
+}
+Camp("chance");
+show.OpenMap();
+Shot("map-one-key", 40);
+var bugRoom = Room<BlocksViewModel>("blocks");
+Shot("bug-patrol", 42);
+ClickRoomButton(bugRoom.RunCommand);
+while (bugRoom.Running) bugRoom.Tick();
+Shot("bug-short", 42);
+ClickRoomButton(bugRoom.ChangeCountCommand);
+ClickRoomButton(bugRoom.RunCommand);
+while (bugRoom.Running) bugRoom.Tick();
+if (!bugRoom.Solved) throw new InvalidOperationException("Loop edit failed");
+Shot("bug-fixed", 42);
+if (bugRoom.Position != 4) throw new InvalidOperationException("The robot did not reach tile 4.");
+show.Next();
+bugRoom.RunCommand.Execute(null);
+while (bugRoom.Running) bugRoom.Tick();
+Shot("bug-condition", 42);
+StageEffects.FreezeAward = 8;
+Camp("key");
+StageEffects.FreezeAward = 20;
+window.InvalidateVisual();
+((RoomStageViewModel)show.Current).Calm();
+foreach (var fx in window.GetVisualDescendants().OfType<StageEffects>()) fx.InvalidateVisual();
+Shot("camp-logic", 42);
 
 var golem = Room<GolemViewModel>("golem");
 golem.Advance();
@@ -202,6 +244,7 @@ Shot("golem-prompts", 37);
 golem.Advance();
 golem.SafeCommand.Execute(null);
 Shot("golem-vote", 38);
+Camp("mischief");
 
 var morality = Room<MoralityViewModel>("morality");
 Shot("morality");
@@ -229,27 +272,25 @@ Shot("morality-music", 25);
 var bigAsk = Room<BigAskViewModel>("bigask");
 bigAsk.Advance();
 Shot("big-ask-spiders");
+show.CrowdMoment();
+Shot("gorilla-says", 41);
+show.CloseCrowd();
 
-// Finish the two remaining key rooms before entering the vault.
-foreach (var id in new[] { "machines", "golem" })
-{
-    Room<RoomViewModel>(id);
-    var stage = (RoomStageViewModel)show.Current;
-    for (int i = 0; i < 60 && stage.ShowingRoom; i++) show.Next();
-    Shot($"{id}-careers", 38);
-}
 if (show.Keys.Any(k => !k.Collected)) throw new InvalidOperationException("Missing adventure key.");
 var treasure = Room<TreasureViewModel>("treasure");
 Shot("treasure");
+for (int i = 0; i < 3; i++) ClickRoomButton(treasure.SampleCommand);
+Shot("vault-totals", 40);
 ClickRoomButton(treasure.FirstCommand);
-if (treasure.KeysFound != 0) throw new InvalidOperationException("Wrong door unlocked the vault.");
+if (treasure.KeysFound != 0) throw new InvalidOperationException("Wrong machine unlocked the vault.");
 Shot("vault-retry", 40);
 ClickRoomButton(treasure.SecondCommand);
-if (treasure.KeysFound != 1) throw new InvalidOperationException("Correct door stayed locked.");
+if (treasure.KeysFound != 1) throw new InvalidOperationException("Correct machine did not power the vault.");
 Shot("treasure-key-1");
 treasure.Advance();
 Shot("vault-robot", 40);
-treasure.Advance();
+for (int i = 0; i < 15 && treasure.Debugging; i++) treasure.Advance();
+if (treasure.KeysFound != 2) throw new InvalidOperationException("Key robot stuck");
 Shot("treasure-key-2", 37);
 treasure.Advance();
 Shot("vault-note", 40);
@@ -257,6 +298,9 @@ treasure.Advance();
 Shot("treasure-key-3");
 treasure.Advance();
 Shot("treasure-open");
+show.CrowdMoment();
+Shot("avalanche", 41);
+show.CloseCrowd();
 
 for (int i = 0; i < 3; i++)
 {
@@ -268,22 +312,11 @@ Shot("map-halfway");
 
 show.GoTo(int.MaxValue);
 Shot("finale");
+show.CrowdMoment();
+Shot("dance", 41);
+show.CloseCrowd();
 show.Next();
 Shot("learn-more", 38);
-
-foreach (var id in new[] { "doors", "morality", "bigask" })
-{
-    Room<RoomViewModel>(id);
-    var stage = (RoomStageViewModel)show.Current;
-    for (int i = 0; i < 60 && stage.ShowingRoom; i++)
-    {
-        if (stage.Room is DoorsViewModel { IsChoosing: true } choice)
-            choice.PickCommand.Execute(choice.Doors[0]);
-        else show.Next();
-    }
-    if (stage.ShowingRoom) throw new InvalidOperationException($"Missing careers for {id}");
-    Shot($"{id}-careers", 38);
-}
 
 show.GoToTitle();
 show.IsHelpOpen = true;

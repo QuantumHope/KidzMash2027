@@ -22,11 +22,17 @@ public sealed partial class TitleViewModel(ShowViewModel show) : ObservableObjec
 public sealed partial class CaveKey(LessonIdea idea) : ObservableObject
 {
     public LessonIdea Idea => idea;
+    public string Sprite => Idea switch
+    {
+        LessonIdea.Test => "key_test",
+        LessonIdea.Debug => "key_logic",
+        _ => "key_safety"
+    };
     public string Label => Idea switch
     {
         LessonIdea.Test => "Test it",
         LessonIdea.Debug => "Hunt bugs",
-        LessonIdea.Safety => "Ask clearly",
+        LessonIdea.Safety => "Think ahead",
         _ => throw new ArgumentOutOfRangeException()
     };
     [ObservableProperty] public partial bool Collected { get; internal set; }
@@ -104,23 +110,26 @@ public sealed partial class WalkViewModel : ObservableObject
         var room = show.Rooms[index];
         LevelText = room.Level == 0 ? "INTRODUCTION" : $"LEVEL {room.Level} OF {show.LevelCount}";
         RoomName = room.Name;
+        Chapter = room.Chapter;
         Challenge = room.Id.ToLowerInvariant() switch
         {
             "potions" => "Bet my potions fool you!",
             "liars" => "Two clues. Still think you can beat me?",
             "deduction" => "Who gets paid to solve puzzles?",
-            "machines" => "Can you spot my sneaky sandwich bug?",
+            "blocks" => "My robot NEVER misses a banana!",
+            "machines" => "I wrote this code. It’s PERFECT!",
             "doors" => "I NEVER switch. Never ever!",
             "golem" => "My golem NEVER tells secrets!",
-            "morality" => "Can your car dodge a banana?",
+            "morality" => "I taught this car everything I know!",
             "bigask" => "Careful what you wish for. Hee hee!",
-            "treasure" => "Three keys... um, can you help?",
+            "treasure" => "Three keys... I forgot how to get in!",
             _ => "Catch me if you can, treasure hunters!",
         };
         var (sprite, name, line) = room.Id switch
         {
             "potions" => ("cap_a", "Max", "I brought a notebook. Let’s count the blues!"),
             "liars" => ("puffs_a", "Ada", "One clue at a time. Which doors can we cross out?"),
+            "blocks" => ("puffs_a", "Ada", "Let’s be the robot. One step per clap!"),
             "machines" => ("scarf_a", "Bo", "If the robot eats the peel, can I have its lunch?"),
             "doors" => ("cap_a", "Max", "One lucky guess? Let’s try a hundred!"),
             "golem" => ("puffs_a", "Ada", "Does the guard even need to know the secret?"),
@@ -152,6 +161,8 @@ public sealed partial class WalkViewModel : ObservableObject
     public int Index { get; }
     public string LevelText { get; }
     public string RoomName { get; }
+    public Act Chapter { get; }
+    public string ChapterTitle => Chapter.Title();
     public string Challenge { get; }
     public string Kid { get; }
     public string Reply { get; }
@@ -241,38 +252,34 @@ public sealed partial class RoomStageViewModel : ObservableObject
     public int Index { get; }
 
     public bool ShowContinue => Room.Level > 0;
-    public string LevelLabel => Room.Level == 0 ? Room.Name.ToUpperInvariant()
+    public string LevelLabel => Careers != null ? "CAMPFIRE  ·  " + Room.Chapter.Title().ToUpperInvariant()
+        : Room.Level == 0 ? Room.Name.ToUpperInvariant()
         : $"LEVEL {Room.Level} · {Room.Name.ToUpperInvariant()}";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Content), nameof(ShowingRoom))]
+    [NotifyPropertyChangedFor(nameof(Content), nameof(ShowingRoom), nameof(LevelLabel), nameof(KeySprite))]
     public partial CareerPage? Careers { get; private set; }
 
     public bool ShowingRoom => Careers is null;
+    public string KeySprite => Show.Keys.FirstOrDefault(k => k.Idea == Careers?.Idea)?.Sprite ?? "key";
     public object Content => (object?)Careers ?? Room;
 
     public bool Advance()
     {
         if (Careers != null) return false;
         if (Room.Advance()) return true;
-        // The standalone deduction room already covers careers after Two Guardians.
-        if (Room.Id == "liars" && Show.Rooms.ElementAtOrDefault(Index + 1)?.Id == "deduction") return false;
-        Careers = CareerPage.ForRoom(Room.Id);
-        var idea = Room switch
+        // A custom room list can omit or rearrange puzzles. Camp only after the last one in each act.
+        if (Room is DeductionViewModel || Show.Rooms.Skip(Index + 1).Any(r => r.Chapter == Room.Chapter)) return false;
+        Careers = CareerPage.Camp(Room.Chapter);
+        if (Careers != null)
         {
-            PotionsViewModel => LessonIdea.Test,
-            MachinesViewModel => LessonIdea.Debug,
-            GolemViewModel => LessonIdea.Safety,
-            _ => (LessonIdea?)null
-        };
-        if (Careers != null && idea is { } lesson)
-        {
-            var key = Show.Keys.Single(k => k.Idea == lesson);
+            var key = Show.Keys.Single(k => k.Idea == Careers.Idea);
             if (!key.Collected)
             {
                 key.Collected = true;
                 Award = $"Key earned!  {key.Label}";
                 OnCued(Cue.Cheer);
+                Show.Sound.KeyFanfare();
             }
         }
         return Careers != null;
@@ -317,14 +324,17 @@ public sealed partial class RoomStageViewModel : ObservableObject
         EntranceViewModel => "Whoa! You woke up the bats!",
         LiarsViewModel { Mystery: true } room => room.Case.Joke,
         LiarsViewModel => "Two clues?! I only have one brain!",
+        BlocksViewModel => "Wait! Who taught it to count?!",
         MachinesViewModel => "You fixed lunch! Can you debug broccoli?",
-        DoorsViewModel { HasSimulated: true } => "Never switch? I may have been bananas.",
+        DoorsViewModel { HasSimulated: true } => "Can we delete those results?",
         DoorsViewModel => "Hey! That was my lunch!",
         GolemViewModel { Voting: true } => "Secret agent high five!",
         GolemViewModel { DoorOpen: true } => "Time to change my password...",
         GolemViewModel => "Psst! Your secret is showing!",
         MoralityViewModel => "No banana pancakes today!",
         BigAskViewModel => "The spiders are throwing their own party.",
+        TreasureViewModel { Debugging: true } => "Now THAT is a key move!",
+        TreasureViewModel { IsOpen: false } => "BROCCOLI?! I would NEVER!",
         TreasureViewModel => "Fine. But I get the peel!",
         _ => null,
     };
@@ -336,8 +346,21 @@ public sealed partial class RoomStageViewModel : ObservableObject
         Show.Sound.Play(cue);
         var mood = MoodFor(cue);
         if (mood == GorillaMood.Idle) return;
-        Quip = mood == GorillaMood.Cheer ? VictoryLine() : null;
-        Mood = mood;
+        Quip = mood == GorillaMood.Cheer ? VictoryLine() : Room switch
+        {
+            MoralityViewModel => "Technically, it DID move!",
+            MachinesViewModel => "I meant to put the peel in there.",
+            BigAskViewModel => "Do spiders need eight party hats?",
+            _ => null
+        };
+        Mood = Careers != null ? GorillaMood.Dance : Room switch
+        {
+            DoorsViewModel { HasSimulated: true } => GorillaMood.Tumble,
+            MachinesViewModel or MoralityViewModel when cue == Cue.Oops => GorillaMood.Facepalm,
+            LiarsViewModel when cue == Cue.Cheer => GorillaMood.Scratch,
+            BlocksViewModel or BigAskViewModel when cue == Cue.Oops => GorillaMood.Sweat,
+            _ => mood
+        };
         MoodStamp++;
     }
 

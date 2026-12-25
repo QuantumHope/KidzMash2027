@@ -49,6 +49,7 @@ public class ShowFlowTests
     [InlineData("golem")]
     [InlineData("morality")]
     [InlineData("bigask")]
+    [InlineData("blocks")]
     public void Puzzle_ends_with_one_career_page_then_learn_more(string id)
     {
         var show = new ShowViewModel([new RoomInfo(id, id, true)]);
@@ -124,14 +125,32 @@ public class ShowFlowTests
         var vault = Assert.IsType<TreasureViewModel>(show.Rooms[1]);
         for (int i = 0; i < 3; i++)
         {
-            var right = i == 1 ? vault.FirstCommand : vault.SecondCommand;
-            var wrong = i == 1 ? vault.SecondCommand : vault.FirstCommand;
-            wrong.Execute(null);
-            Assert.True(vault.Asking);
-            Assert.Equal(i, vault.KeysFound);
-            Assert.Contains("Try again", vault.Headline);
-            right.Execute(null);
-            right.Execute(null);
+            if (i == 1)
+            {
+                vault.Robot.RunCommand.Execute(null);
+                while (vault.Robot.Running) vault.Robot.Tick();
+                Assert.False(vault.Robot.Solved);
+                vault.Robot.ChangeCountCommand.Execute(null);
+                vault.Robot.ChangeStrideCommand.Execute(null);
+                vault.Robot.RunCommand.Execute(null);
+                while (vault.Robot.Running) vault.Robot.Tick();
+                Assert.True(vault.Robot.Solved);
+                show.Next();
+            }
+            else
+            {
+                if (i == 0)
+                {
+                    for (int sample = 0; sample < 3; sample++) show.Next();
+                    Assert.Equal("A    7 sparks", vault.MeterA);
+                    Assert.Equal("B    11 sparks", vault.MeterB);
+                }
+                vault.FirstCommand.Execute(null);
+                Assert.True(vault.Asking);
+                Assert.Equal(i, vault.KeysFound);
+                vault.SecondCommand.Execute(null);
+                vault.SecondCommand.Execute(null);
+            }
             Assert.False(vault.Asking);
             Assert.Equal(i + 1, vault.KeysFound);
             Assert.False(vault.IsOpen);
@@ -204,7 +223,7 @@ public class ShowFlowTests
         Assert.True(entrance.AllRevealed);
         show.Next();
         var walk = Assert.IsType<WalkViewModel>(show.Current);
-        Assert.Equal("LEVEL 1 OF 8", walk.LevelText);
+        Assert.Equal("LEVEL 1 OF 9", walk.LevelText);
         Assert.Equal("Poison Potions", walk.RoomName);
         Assert.False(stage.ShowContinue);
         Assert.Equal("CAVE ENTRANCE", stage.LevelLabel);
@@ -215,7 +234,7 @@ public class ShowFlowTests
         Assert.Equal("INTRO", map.Nodes[0].NumberText);
         Assert.Equal("1", map.Nodes[1].NumberText);
         Assert.Equal("Enter level 1", map.EnterText);
-        Assert.StartsWith("Eight levels", map.Subtitle);
+        Assert.StartsWith("Nine levels", map.Subtitle);
         show.JumpToLevel(1);
         var first = Assert.IsType<RoomStageViewModel>(show.Current);
         Assert.True(first.ShowContinue);

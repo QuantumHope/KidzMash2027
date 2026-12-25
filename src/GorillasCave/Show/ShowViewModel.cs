@@ -24,6 +24,7 @@ public sealed partial class ShowViewModel : ObservableObject
         Rooms = rooms.Select(info => RoomCatalog.Create(info,
             info.Id.Equals("entrance", StringComparison.OrdinalIgnoreCase) ? 0 : ++level)).ToList();
         LevelCount = level;
+        SetPace(Pace.Standard);
         foreach (var room in Rooms) room.Attach(Rooms);
         foreach (var vault in Rooms.OfType<TreasureViewModel>())
             foreach (var key in vault.Keys)
@@ -31,6 +32,7 @@ public sealed partial class ShowViewModel : ObservableObject
         _stages = Rooms.Select((room, i) => new RoomStageViewModel(this, room, i)).ToArray();
         ConfigWarnings = configWarnings ?? [];
         Current = Title;
+        SetMusic(true);
     }
 
     /// <summary>Where sounds go. Silent unless the app plugs in the speakers.</summary>
@@ -80,6 +82,8 @@ public sealed partial class ShowViewModel : ObservableObject
     [RelayCommand]
     public void Next()
     {
+        if (Crowd != null) { AdvanceCrowd(); return; }
+        if (Current is not FinaleViewModel) _clock.Start();
         switch (Current)
         {
             case TitleViewModel when NextRoomIndex == 0 && Rooms.FirstOrDefault() is EntranceViewModel entrance:
@@ -109,6 +113,7 @@ public sealed partial class ShowViewModel : ObservableObject
     [RelayCommand]
     public void Back()
     {
+        if (Crowd != null) { CloseCrowd(); return; }
         switch (Current)
         {
             case FinaleViewModel { Learning: true } finale:
@@ -169,6 +174,7 @@ public sealed partial class ShowViewModel : ObservableObject
     [RelayCommand]
     public void ResetRoom()
     {
+        CloseCrowd();
         if (Current is not RoomStageViewModel stage) return;
         stage.CloseCareers();
         stage.Room.Reset();
@@ -222,6 +228,7 @@ public sealed partial class ShowViewModel : ObservableObject
             stage.Calm();
         }
         foreach (var key in Keys) key.Collected = false;
+        _clock.Reset();
         _done.Clear();
         GoTo(0);
     }
@@ -229,6 +236,7 @@ public sealed partial class ShowViewModel : ObservableObject
     public void GoTo(int position)
     {
         position = Math.Clamp(position, 0, FinalePosition);
+        CloseCrowd();
         var previous = Current;
         if (previous is WalkViewModel oldWalk) oldWalk.Stop();
         // A gorilla still mid-cheer would replay that cheer the next time the room is shown.
@@ -251,5 +259,8 @@ public sealed partial class ShowViewModel : ObservableObject
             bool isWalk = (position - 2) % 2 == 0;
             Current = isWalk ? new WalkViewModel(this, room, AnimateWalks) : _stages[room];
         }
+        if (Current is FinaleViewModel) _clock.Stop();
+        else if (position >= 2) _clock.Start();
+        SelectScore();
     }
 }
