@@ -43,7 +43,7 @@ public sealed partial class MachinesViewModel : RoomViewModel
             if (_result == SandwichResult.PeelInside)
             {
                 Select(Lines.First(l => l.Step == SandwichStep.PeelBanana));
-                Prompt = "Peel both bananas BEFORE dropping the first one over the plate.";
+                Prompt = "Peel the banana BEFORE dropping it over the plate.";
             }
             else Prompt = "Let's try a working program. Watch the order of the blocks.";
             Hint = "Drag a block or press Next for the fix";
@@ -107,7 +107,7 @@ public sealed partial class MachinesViewModel : RoomViewModel
         _gaveHint = ShowMoral = false;
         foreach (var line in Lines) line.IsRunning = line.Number == position;
         Bench = Frames[position];
-        MachineSays = position == 0 ? "BEEP. Ready to build a sandwich!" : _log[position - 1];
+        MachineSays = position == 0 ? "BEEP. Ready to make a sandwich!" : _log[position - 1];
         Prompt = CanForward() ? "What will the robot do next? Follow the blocks in order." : SandwichMachine.Explain(_result);
         Hint = CanForward() ? "Drag blocks to reorder • Next runs one block"
             : IsFixed ? "Press Next for the big idea" : "Drag a block to fix the program";

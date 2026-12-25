@@ -4,8 +4,7 @@
              xmlns:r="using:GorillasCave.Rooms"
              x:Class="GorillasCave.Rooms.PotionsView"
              x:DataType="r:PotionsViewModel">
-  <Panel>
-  <StackPanel IsVisible="{Binding !ShowingCareers}" Margin="0,88,0,0" Spacing="12" HorizontalAlignment="Center">
+  <StackPanel Margin="0,88,0,0" Spacing="12" HorizontalAlignment="Center">
     <c:Parchment HorizontalAlignment="Center" Width="990" Padding="24,8">
       <StackPanel Spacing="4">
         <TextBlock Classes="big center" Text="Which magic bag should we take?" />
@@ -41,7 +40,7 @@
                       </ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="x:String">
-                          <c:PixelImage Sprite="bottle_small" Scale="4" Margin="1,4" Recolor="{Binding}" />
+                          <c:PixelImage Sprite="bottle_small" Scale="4" Margin="1,2" Recolor="{Binding}" />
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -72,52 +71,4 @@
       <TextBlock Classes="prompt" Text="{Binding Summary}" />
     </c:Parchment>
   </StackPanel>
-
-  <StackPanel IsVisible="{Binding ShowingCareers}" Margin="0,98,0,0" HorizontalAlignment="Center" Spacing="16">
-    <c:Parchment Padding="24,10">
-      <StackPanel>
-        <TextBlock Classes="big center" Text="Who uses samples?" />
-        <TextBlock Classes="center" Text="A few draws gave us clues. These people use clues like that at work!" />
-      </StackPanel>
-    </c:Parchment>
-    <UniformGrid Columns="2" Width="1080">
-      <c:Parchment Margin="7" Padding="14,12">
-        <Grid ColumnDefinitions="92,*">
-          <c:PixelImage Sprite="d20" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
-            <TextBlock FontSize="29" Foreground="#622983" Text="Data scientists" />
-            <TextBlock FontSize="24" Text="Which level is too hard? They check a sample of game scores." />
-          </StackPanel>
-        </Grid>
-      </c:Parchment>
-      <c:Parchment Margin="7" Padding="14,12">
-        <Grid ColumnDefinitions="92,*">
-          <c:PixelImage Sprite="star" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
-            <TextBlock FontSize="29" Foreground="#622983" Text="Sports statisticians" />
-            <TextBlock FontSize="24" Text="Where should we shoot from? They count baskets from each spot." />
-          </StackPanel>
-        </Grid>
-      </c:Parchment>
-      <c:Parchment Margin="7" Padding="14,12">
-        <Grid ColumnDefinitions="92,*">
-          <c:PixelImage Sprite="bat" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
-            <TextBlock FontSize="29" Foreground="#622983" Text="Wildlife biologists" />
-            <TextBlock FontSize="24" Text="Which caves do bats like? They count bats in a few caves." />
-          </StackPanel>
-        </Grid>
-      </c:Parchment>
-      <c:Parchment Margin="7" Padding="14,12">
-        <Grid ColumnDefinitions="92,*">
-          <c:PixelImage Sprite="bottle" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
-            <TextBlock FontSize="29" Foreground="#622983" Text="Water scientists" />
-            <TextBlock FontSize="24" Text="Is the lake clean? They test water from different spots." />
-          </StackPanel>
-        </Grid>
-      </c:Parchment>
-    </UniformGrid>
-  </StackPanel>
-  </Panel>
 </UserControl>

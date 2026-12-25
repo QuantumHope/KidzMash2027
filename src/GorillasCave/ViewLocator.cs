@@ -15,6 +15,7 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(MapViewModel)] = () => new MapView(),
         [typeof(WalkViewModel)] = () => new WalkView(),
         [typeof(RoomStageViewModel)] = () => new RoomStageView(),
+        [typeof(CareerPage)] = () => new CareerView(),
         [typeof(FinaleViewModel)] = () => new FinaleView(),
         [typeof(EntranceViewModel)] = () => new EntranceView(),
         [typeof(PotionsViewModel)] = () => new PotionsView(),

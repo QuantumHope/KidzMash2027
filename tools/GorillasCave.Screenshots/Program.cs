@@ -84,7 +84,7 @@ for (int round = 2; round <= 3; round++)
     for (int i = 0; i < 9; i++) potions.Advance();
     Shot($"potions-answer-{round}", 10);
 }
-potions.Advance();
+show.Next();
 Shot("potions-careers", 10);
 
 var liars = Room<LiarsViewModel>("liars");
@@ -245,6 +245,22 @@ Shot("map-halfway");
 
 show.GoTo(int.MaxValue);
 Shot("finale");
+show.Next();
+Shot("learn-more", 38);
+
+foreach (var id in new[] { "machines", "doors", "golem", "morality", "bigask" })
+{
+    Room<RoomViewModel>(id);
+    var stage = (RoomStageViewModel)show.Current;
+    for (int i = 0; i < 60 && stage.ShowingRoom; i++)
+    {
+        if (stage.Room is DoorsViewModel { IsChoosing: true } choice)
+            choice.PickCommand.Execute(choice.Doors[0]);
+        else show.Next();
+    }
+    if (stage.ShowingRoom) throw new InvalidOperationException($"Missing careers for {id}");
+    Shot($"{id}-careers", 38);
+}
 
 show.GoToTitle();
 show.IsHelpOpen = true;

@@ -113,7 +113,7 @@ public sealed class SandwichScene : Control
         bool dropping = after.Slices > before.Slices;
         double travel = fetching ? Ease(t / .46) - Ease((t - .54) / .46) : 0;
         bool fetchingFruit = !before.HoldingBanana && after.HoldingBanana;
-        var target = before.First.Placed ? before.Second : before.First;
+        var target = before.Fruit;
         double reach = fetchingFruit ? Ease(t / .5) - Ease((t - .5) / .5) : 0;
         double x = center + 285 * travel + (target.X + 35 - center) * reach;
         double lower = dropping ? Ease(t / .42) - Ease((t - .56) / .44) : 0;
@@ -130,9 +130,7 @@ public sealed class SandwichScene : Control
         Box(Gold, x + jaw - 9, tip - 15, 9, 19);
 
         if (before.Bottom) Sprite("bread", center - 54, 458, 6);
-        DrawBanana(before.First, after.First);
-        if (before.Middle) Sprite("bread", center - 54, before.MiddleY, 6);
-        DrawBanana(before.Second, after.Second);
+        DrawBanana(before.Fruit, after.Fruit);
         if (before.Top) Sprite("bread", center - 54, before.TopY, 6);
 
         void DrawBanana(Banana from, Banana to)

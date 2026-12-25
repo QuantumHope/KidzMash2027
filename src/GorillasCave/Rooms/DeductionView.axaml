@@ -10,8 +10,8 @@
     </c:Parchment>
     <UniformGrid Columns="2" Width="1140" Height="392">
       <c:Parchment Margin="8" Padding="18,14">
-        <Grid ColumnDefinitions="112,*">
-          <c:PixelImage Sprite="lens" Scale="5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Grid ColumnDefinitions="144,*">
+          <c:PixelImage Sprite="monkey_clues" Scale="3" HorizontalAlignment="Center" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
             <TextBlock FontSize="30" Foreground="#622983" Text="Detectives" />
             <TextBlock FontSize="24" TextWrapping="Wrap" Text="A gem vanished at noon. Could a thief miles away have grabbed it?" />
@@ -19,8 +19,8 @@
         </Grid>
       </c:Parchment>
       <c:Parchment Margin="8" Padding="18,14">
-        <Grid ColumnDefinitions="112,*">
-          <c:PixelImage Sprite="robot" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Grid ColumnDefinitions="144,*">
+          <c:PixelImage Sprite="monkey_data" Scale="3" HorizontalAlignment="Center" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
             <TextBlock FontSize="30" Foreground="#622983" Text="Programmers" />
             <TextBlock FontSize="24" TextWrapping="Wrap" Text="The robot froze on step 3. Could step 5 have caused it?" />
@@ -28,8 +28,8 @@
         </Grid>
       </c:Parchment>
       <c:Parchment Margin="8" Padding="18,14">
-        <Grid ColumnDefinitions="112,*">
-          <c:PixelImage Sprite="car" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Grid ColumnDefinitions="144,*">
+          <c:PixelImage Sprite="monkey_build" Scale="3" HorizontalAlignment="Center" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
             <TextBlock FontSize="30" Foreground="#622983" Text="Mechanics" />
             <TextBlock FontSize="24" TextWrapping="Wrap" Text="One headlight works. Can the car battery be completely dead?" />
@@ -37,8 +37,8 @@
         </Grid>
       </c:Parchment>
       <c:Parchment Margin="8" Padding="18,14">
-        <Grid ColumnDefinitions="112,*">
-          <c:PixelImage Sprite="paw" Scale="6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Grid ColumnDefinitions="144,*">
+          <c:PixelImage Sprite="monkey_wildlife" Scale="3" HorizontalAlignment="Center" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
             <TextBlock FontSize="30" Foreground="#622983" Text="Wildlife trackers" />
             <TextBlock FontSize="24" TextWrapping="Wrap" Text="Count the toes. Could a bird with three toes leave this paw print?" />

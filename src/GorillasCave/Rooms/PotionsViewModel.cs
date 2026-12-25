@@ -31,7 +31,6 @@ public sealed partial class PotionsViewModel : RoomViewModel
     [ObservableProperty] public partial string MissionText { get; private set; } = "";
     [ObservableProperty] public partial string Summary { get; private set; } = "";
     [ObservableProperty] public partial bool Revealed { get; private set; }
-    [ObservableProperty] public partial bool ShowingCareers { get; private set; }
 
     private void StartMission(int index)
     {
@@ -50,7 +49,7 @@ public sealed partial class PotionsViewModel : RoomViewModel
     [RelayCommand]
     private void Reveal()
     {
-        if (Revealed || ShowingCareers) return;
+        if (Revealed) return;
         foreach (var bag in Bags) bag.Revealed = true;
         var ranked = Bags.OrderByDescending(b => b.BlueTotal).ToArray();
         int lead = ranked[0].BlueTotal - ranked[1].BlueTotal;
@@ -62,15 +61,10 @@ public sealed partial class PotionsViewModel : RoomViewModel
 
     public override bool Advance()
     {
-        if (ShowingCareers) return false;
         if (Revealed)
         {
-            if (_index + 1 < Missions.Length) StartMission(_index + 1);
-            else
-            {
-                ShowingCareers = true;
-                Hint = "What would you like to find out with a sample?";
-            }
+            if (_index + 1 == Missions.Length) return false;
+            StartMission(_index + 1);
         }
         else
         {
@@ -89,7 +83,6 @@ public sealed partial class PotionsViewModel : RoomViewModel
 
     public override void Reset()
     {
-        ShowingCareers = false;
         StartMission(0);
     }
 }

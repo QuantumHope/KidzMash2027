@@ -6,6 +6,21 @@ namespace GorillasCave.Tests;
 public class ShowFlowTests
 {
     [Fact]
+    public void Two_guardians_goes_straight_to_the_deduction_walk_when_that_room_is_next()
+    {
+        var show = new ShowViewModel([new("liars", "Two Guardians", true), new("deduction", "Deduction at Work", true)])
+            { AnimateWalks = false };
+        show.JumpToRoom(0);
+        var stage = show.Stage(0);
+        for (int i = 0; i < 30 && show.Current == stage; i++)
+        {
+            show.Next();
+            Assert.Null(stage.Careers);
+        }
+        Assert.Equal(1, Assert.IsType<WalkViewModel>(show.Current).Index);
+    }
+
+    [Fact]
     public void Gorilla_challenges_follow_the_destination_even_when_reordered_or_skipped()
     {
         var show = new ShowViewModel(RoomCatalog.DefaultRooms.Reverse().ToList()) { AnimateWalks = false };
@@ -24,6 +39,52 @@ public class ShowFlowTests
             Assert.True(walk.IsDone);
             Assert.Equal(challenge, walk.Challenge);
         }
+    }
+
+    [Theory]
+    [InlineData("potions")]
+    [InlineData("liars")]
+    [InlineData("machines")]
+    [InlineData("doors")]
+    [InlineData("golem")]
+    [InlineData("morality")]
+    [InlineData("bigask")]
+    public void Puzzle_ends_with_one_career_page_then_learn_more(string id)
+    {
+        var show = new ShowViewModel([new RoomInfo(id, id, true)]);
+        show.JumpToRoom(0);
+        var stage = show.Stage(0);
+        void FinishPuzzle()
+        {
+            for (int i = 0; i < 60 && stage.ShowingRoom; i++)
+            {
+                if (stage.Room is GorillasCave.Rooms.DoorsViewModel { IsChoosing: true } doors)
+                    doors.PickCommand.Execute(doors.Doors[0]);
+                else show.Next();
+            }
+            Assert.Same(stage, show.Current);
+            Assert.Equal(4, Assert.IsType<CareerPage>(stage.Content).Jobs.Length);
+        }
+
+        FinishPuzzle();
+        show.ResetRoom();
+        Assert.Same(stage.Room, stage.Content);
+        FinishPuzzle();
+        show.Back();
+        Assert.Same(stage.Room, stage.Content);
+        show.Next();
+        Assert.IsType<CareerPage>(stage.Content);
+        show.Next();
+        var finale = Assert.IsType<FinaleViewModel>(show.Current);
+        Assert.False(finale.Learning);
+        show.Next();
+        Assert.True(finale.Learning);
+        show.Back();
+        Assert.False(finale.Learning);
+        show.Next();
+        finale.RestartCommand.Execute(null);
+        Assert.IsType<TitleViewModel>(show.Current);
+        Assert.True(stage.ShowingRoom);
     }
 
     private static ShowViewModel TwoRoomShow() =>

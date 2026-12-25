@@ -215,6 +215,25 @@ public sealed partial class RoomStageViewModel : ObservableObject
     public string LevelLabel => Room.Level == 0 ? Room.Name.ToUpperInvariant()
         : $"LEVEL {Room.Level} · {Room.Name.ToUpperInvariant()}";
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Content), nameof(ShowingRoom))]
+    public partial CareerPage? Careers { get; private set; }
+
+    public bool ShowingRoom => Careers is null;
+    public object Content => (object?)Careers ?? Room;
+
+    public bool Advance()
+    {
+        if (Careers != null) return false;
+        if (Room.Advance()) return true;
+        // The standalone deduction room already covers careers after Two Guardians.
+        if (Room.Id == "liars" && Show.Rooms.ElementAtOrDefault(Index + 1)?.Id == "deduction") return false;
+        Careers = CareerPage.ForRoom(Room.Id);
+        return Careers != null;
+    }
+
+    public void CloseCareers() => Careers = null;
+
     public string ContinueText => Index + 1 >= Show.Rooms.Count ? "Escape the cave!"
         : Show.Rooms[Index + 1].Level == 0 ? "Introduction" : $"On to level {Show.Rooms[Index + 1].Level}";
 
@@ -289,4 +308,6 @@ public sealed partial class FinaleViewModel : ObservableObject
 
     [RelayCommand]
     private void Restart() => Show.Restart();
+
+    [ObservableProperty] public partial bool Learning { get; set; }
 }

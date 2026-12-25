@@ -86,7 +86,6 @@ public class RoomTests
         var room = new PotionsViewModel();
         foreach (var (mission, winner, gap) in new[] { ("lake", "Bag 2", 10), ("dragon", "Bag 1", 4), ("lava", "Bag 2", 1) })
         {
-            Assert.False(room.ShowingCareers);
             Assert.False(room.Revealed);
             Assert.Contains(mission, room.MissionText);
             Assert.Equal(["Bag 1", "Bag 2"], room.Bags.Select(b => b.Name));
@@ -99,12 +98,9 @@ public class RoomTests
             Assert.True(room.Advance());
             Assert.True(room.Revealed);
             Assert.Contains(winner, room.Summary);
-            Assert.True(room.Advance());
+            Assert.Equal(gap != 1, room.Advance());
         }
-        Assert.True(room.ShowingCareers);
-        Assert.False(room.Advance());
         room.Reset();
-        Assert.False(room.ShowingCareers);
         Assert.False(room.Revealed);
         Assert.StartsWith("1 of 3", room.MissionText);
     }
@@ -204,20 +200,22 @@ public class RoomTests
         var frames = new List<Workbench>();
         SandwichMachine.Run(SandwichMachine.BuggyProgram, frames);
         Assert.True(frames[3].Stuck);
+        Assert.Equal(7, frames.Count);
+        Assert.True(frames[^1].Stuck);
+        Assert.Equal(2, frames[^1].Slices);
         frames.Clear();
         SandwichMachine.Run(SandwichMachine.FixedProgram, frames);
-        Assert.True(frames[3].Peeled);
+        Assert.True(frames[3].Fruit.Peeled);
         Assert.False(frames[2].OnBread);
         Assert.True(frames[3].HoldingBanana);
         Assert.False(frames[3].OnBread);
         Assert.True(frames[4].OnBread);
         Assert.False(frames[4].HoldingBanana);
-        Assert.True(frames[7].HoldingBanana);
-        Assert.Equal(2, frames[8].Bananas);
+        Assert.True(frames[^1].OnBread);
         Assert.False(frames[^1].Stuck);
         Assert.True(frames[^1].Top);
-        Assert.Equal([0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3], frames.Select(f => f.Slices));
-        Assert.Equal([0, 5, 9], frames.Select((f, i) => f.Holding ? i : -1).Where(i => i >= 0));
+        Assert.Equal([0, 1, 1, 1, 1, 1, 2], frames.Select(f => f.Slices));
+        Assert.Equal([0, 5], frames.Select((f, i) => f.Holding ? i : -1).Where(i => i >= 0));
     }
 
     [Fact]

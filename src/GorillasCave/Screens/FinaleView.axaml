@@ -7,7 +7,7 @@
              x:DataType="show:FinaleViewModel">
   <Panel>
     <c:DungeonBackdrop FloorTop="600" Seed="11" />
-    <Canvas>
+    <Canvas IsVisible="{Binding !Learning}">
       <c:Torch Canvas.Left="90" Canvas.Top="130" />
       <c:Torch Canvas.Left="1078" Canvas.Top="130" />
       <c:PixelImage Sprite="star" Scale="5" Canvas.Left="60" Canvas.Top="500" />
@@ -42,11 +42,52 @@
             </StackPanel>
           </StackPanel>
           <TextBlock Classes="center" Text="You got the gold. I got a new hat!" />
-          <Button Classes="px" Content="Play again" HorizontalAlignment="Center" Margin="0,8,0,0"
-                  Command="{Binding RestartCommand}" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16">
+            <Button Classes="px stone" Content="Play again" Command="{Binding RestartCommand}" />
+            <Button Classes="px" Content="Learn more" Command="{Binding Show.NextCommand}" />
+          </StackPanel>
         </StackPanel>
       </c:Parchment>
     </Canvas>
-    <TextBlock Classes="light center" Text="KidzMash 2027" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,34" />
+    <StackPanel IsVisible="{Binding Learning}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">
+      <c:Parchment Width="1060" Padding="24,16">
+        <StackPanel Spacing="8">
+          <c:BlockText Text="LEARN MORE" PixelSize="7" HorizontalAlignment="Center" />
+          <TextBlock Classes="center" Text="Pick a challenge to try with a grown-up!" />
+        </StackPanel>
+      </c:Parchment>
+      <c:Parchment Width="1060" Padding="16,12">
+        <Grid ColumnDefinitions="162,*">
+          <c:PixelImage Sprite="magic_bag" Scale="5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+            <TextBlock FontSize="30" Foreground="#622983" Text="Try the magic bag at home" />
+            <TextBlock FontSize="24" Text="Ask a grown-up to hide red and blue blocks in a bag. Draw 10 times, putting each block back. Guess which color has more!" />
+          </StackPanel>
+        </Grid>
+      </c:Parchment>
+      <c:Parchment Width="1060" Padding="16,12">
+        <Grid ColumnDefinitions="162,*">
+          <c:PixelImage Sprite="monkey_game" Scale="3" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+            <TextBlock FontSize="30" Foreground="#622983" Text="Make a game   ·   scratch.mit.edu/ideas" />
+            <TextBlock FontSize="24" Text="Make a banana fall. Can you get a point each time you catch it?" />
+          </StackPanel>
+        </Grid>
+      </c:Parchment>
+      <c:Parchment Width="1060" Padding="16,12">
+        <Grid ColumnDefinitions="162,*">
+          <c:PixelImage Sprite="monkey_robot" Scale="3" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+            <TextBlock FontSize="30" Foreground="#622983" Text="Explore AI   ·   code.org/learn" />
+            <TextBlock FontSize="24" Text="Try an AI activity. What did the computer get wrong?" />
+          </StackPanel>
+        </Grid>
+      </c:Parchment>
+      <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center">
+        <Button Classes="px stone" Content="Back" Command="{Binding Show.BackCommand}" />
+        <Button Classes="px" Content="Play again" Command="{Binding RestartCommand}" />
+      </StackPanel>
+    </StackPanel>
+    <TextBlock IsVisible="{Binding !Learning}" Classes="light center" Text="KidzMash 2027" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,34" />
   </Panel>
 </UserControl>

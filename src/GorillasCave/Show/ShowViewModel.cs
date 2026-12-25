@@ -76,7 +76,10 @@ public sealed partial class ShowViewModel : ObservableObject
                 entrance.ShowDangers(AnimateWalks);
                 JumpToRoom(0);
                 return;
-            case RoomStageViewModel stage when stage.Room.Advance():
+            case FinaleViewModel finale:
+                finale.Learning = true;
+                return;
+            case RoomStageViewModel stage when stage.Advance():
                 return;
             case RoomStageViewModel:
                 LeaveRoom();
@@ -98,6 +101,12 @@ public sealed partial class ShowViewModel : ObservableObject
     {
         switch (Current)
         {
+            case FinaleViewModel { Learning: true } finale:
+                finale.Learning = false;
+                break;
+            case RoomStageViewModel { Careers: not null } stage:
+                stage.CloseCareers();
+                break;
             case RoomStageViewModel stage:
                 GoTo(stage.Index == 0 ? 1 : RoomPosition(stage.Index - 1));
                 break;
@@ -151,6 +160,7 @@ public sealed partial class ShowViewModel : ObservableObject
     public void ResetRoom()
     {
         if (Current is not RoomStageViewModel stage) return;
+        stage.CloseCareers();
         stage.Room.Reset();
         stage.Calm();
     }
@@ -211,6 +221,7 @@ public sealed partial class ShowViewModel : ObservableObject
         {
             if (oldStage.Room is EntranceViewModel { IsRevealing: true } entrance)
                 entrance.Advance(); // Settle the preview before leaving the room.
+            oldStage.CloseCareers();
             oldStage.Calm();
         }
         Position = position;
