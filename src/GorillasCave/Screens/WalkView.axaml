@@ -5,7 +5,8 @@
              x:Class="GorillasCave.Screens.WalkView"
              x:DataType="show:WalkViewModel">
   <UserControl.Styles>
-    <Style Selector="Button.px.skipped"><Setter Property="Background" Value="#D0C5B2" /></Style>
+    <Style Selector="Button.bare:pointerover Border.sign"><Setter Property="BorderBrush" Value="#FFF4D7" /></Style>
+    <Style Selector="Border.sign"><Setter Property="BorderBrush" Value="#2B1D12" /></Style>
   </UserControl.Styles>
   <Panel>
     <c:DungeonBackdrop Chapter="{Binding Chapter}" FloorTop="560" WorldWidth="1920" ScrollX="{Binding ScrollX}" Seed="{Binding Index}" />
@@ -47,28 +48,66 @@
     </Border>
     <Button Classes="px" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,30,36,0"
             IsVisible="{Binding CanChoose}" Content="Choose route   A" Command="{Binding ChooseRouteCommand}" />
-    <Panel Background="#D5190F20" IsVisible="{Binding EditingRoute}">
-      <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Center" Padding="48,30">
-        <StackPanel Spacing="10" Width="700">
+    <Panel Background="#190F20" IsVisible="{Binding EditingRoute}">
+      <c:DungeonBackdrop Chapter="{Binding Chapter}" FloorTop="480" Seed="{Binding Index}" />
+      <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Padding="52,16" Margin="0,20,0,0">
+        <StackPanel Spacing="4">
           <TextBlock Classes="center" Foreground="#673483" Text="{Binding ChapterTitle}" />
-          <TextBlock Classes="big center" Text="Which rooms shall we explore?" />
-          <ItemsControl ItemsSource="{Binding Stops}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="show:RouteStop">
-                <Button Classes="px" HorizontalAlignment="Stretch" Margin="0,2"
-                        Command="{Binding ToggleCommand}" Content="{Binding Label}"
-                        Classes.skipped="{Binding !Included}" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <TextBlock Classes="center" Text="{Binding RouteHint}" />
+          <TextBlock Classes="big center" Text="Tap the doors to open or close them" />
+        </StackPanel>
+      </c:Parchment>
+      <ItemsControl ItemsSource="{Binding Stops}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,156,0,0">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="26" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="show:RouteStop">
+            <Button Classes="bare" Command="{Binding ToggleCommand}" AutomationProperties.Name="{Binding Label}">
+              <StackPanel Width="276">
+                <Border Classes="sign" Background="#F1E2BE" BorderThickness="5" Height="58" Padding="8,0">
+                  <Viewbox StretchDirection="DownOnly">
+                    <TextBlock Classes="center" FontSize="30" Text="{Binding Name}" />
+                  </Viewbox>
+                </Border>
+                <Panel Height="270">
+                  <c:PixelImage Sprite="{Binding Door}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Scale="10" />
+                  <Border Width="100" Height="200" Margin="0,70,30,0" IsVisible="{Binding Included}">
+                    <Border.Background>
+                      <RadialGradientBrush RadiusX="80%" RadiusY="65%">
+                        <GradientStop Color="#FFCF65" Offset="0" />
+                        <GradientStop Color="#B25623" Offset="0.55" />
+                        <GradientStop Color="#120C10" Offset="1" />
+                      </RadialGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <Viewbox Width="94" Height="110" Margin="0,38,28,0" IsVisible="{Binding Included}">
+                    <c:PixelImage Sprite="{Binding Preview.Sprite}" Recolor="{Binding Preview.Recolor}" />
+                  </Viewbox>
+                </Panel>
+                <Border HorizontalAlignment="Center" Background="#190F20" Padding="18,4" MinWidth="146">
+                  <Panel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" IsVisible="{Binding Included}">
+                      <c:PixelImage Sprite="check" Scale="3" VerticalAlignment="Center" />
+                      <TextBlock Foreground="#FFD557" Text="PLAY" />
+                    </StackPanel>
+                    <TextBlock Classes="light center" IsVisible="{Binding !Included}" Text="SKIP" />
+                  </Panel>
+                </Border>
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Background="#ED190F20" Margin="0,0,0,20" Padding="32,12">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="light center" Text="{Binding RouteHint}" />
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
             <Button Classes="px" Content="Cancel" Background="#FFF4D7" Command="{Binding CancelRouteCommand}" />
             <Button Classes="px" Content="Change pace" Background="#FFF4D7" Command="{Binding ChangeAreaPaceCommand}" />
             <Button Classes="px" Content="Take this route" IsEnabled="{Binding CanApply}" Command="{Binding ApplyCommand}" />
           </StackPanel>
         </StackPanel>
-      </c:Parchment>
+      </Border>
     </Panel>
   </Panel>
 </UserControl>

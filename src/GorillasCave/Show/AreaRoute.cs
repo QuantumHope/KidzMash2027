@@ -87,10 +87,13 @@ public sealed partial class RouteStop(WalkViewModel walk, int index, bool includ
 {
     public int Index => index;
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Label))]
+    [NotifyPropertyChangedFor(nameof(Label), nameof(Door))]
     public partial bool Included { get; private set; } = included;
 
-    public string Label => $"{(Included ? "PLAY" : "SKIP")}    ·    {walk.Show.Rooms[Index].Name}";
+    public string Name => walk.Show.Rooms[Index].Name;
+    public RoomPreview? Preview => RoomCatalog.Preview(walk.Show.Rooms[Index].Id);
+    public string Door => Included ? "door_open" : "door";
+    public string Label => $"{(Included ? "PLAY" : "SKIP")}    ·    {Name}";
 
     [RelayCommand]
     public void Toggle()

@@ -36,7 +36,7 @@ A key rises above the pedestal after the last puzzle in each act. Let the celebr
 
 ## Choosing a route
 
-On the walk into each area, click **Choose route** or press **A**. Tap a room to switch between Play and Skip. Keep at least one room, then use **Change pace** to choose how deep to go. **Take this route** or Next confirms. Escape or Back discards edits. The usual clicker path works without opening the picker.
+On the walk into each area, click **Choose route** or press **A**. Tap a door to open or close it. Open doors show a clue to the lesson inside. Closed doors are skipped. Keep at least one room, then use **Change pace** to choose how deep to go. **Take this route** or Next confirms. Escape or Back discards edits. The usual clicker path works without opening the picker.
 
 ![Choosing a route through the Halls of Logic](docs/screens/43-area-route.png)
 
