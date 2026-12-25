@@ -25,6 +25,9 @@ public sealed partial class ShowViewModel : ObservableObject
             info.Id.Equals("entrance", StringComparison.OrdinalIgnoreCase) ? 0 : ++level)).ToList();
         LevelCount = level;
         foreach (var room in Rooms) room.Attach(Rooms);
+        foreach (var vault in Rooms.OfType<TreasureViewModel>())
+            foreach (var key in vault.Keys)
+                key.Token = Keys.Single(k => k.Idea == key.Idea);
         _stages = Rooms.Select((room, i) => new RoomStageViewModel(this, room, i)).ToArray();
         ConfigWarnings = configWarnings ?? [];
         Current = Title;
@@ -59,6 +62,13 @@ public sealed partial class ShowViewModel : ObservableObject
     private static int RoomPosition(int room) => 3 + room * 2;
 
     public int NextRoomIndex => Enumerable.Range(0, Rooms.Count).FirstOrDefault(i => !_done.Contains(i), Rooms.Count);
+
+    public IReadOnlyList<CaveKey> Keys { get; } =
+    [
+        new(LessonIdea.Test),
+        new(LessonIdea.Debug),
+        new(LessonIdea.Safety)
+    ];
 
     public int LevelCount { get; }
     public int CompletedCount => _done.Count(i => Rooms[i].Level > 0);
@@ -206,7 +216,12 @@ public sealed partial class ShowViewModel : ObservableObject
     public void Restart()
     {
         foreach (var room in Rooms) room.Reset();
-        foreach (var stage in _stages) stage.Calm();
+        foreach (var stage in _stages)
+        {
+            stage.CloseCareers();
+            stage.Calm();
+        }
+        foreach (var key in Keys) key.Collected = false;
         _done.Clear();
         GoTo(0);
     }

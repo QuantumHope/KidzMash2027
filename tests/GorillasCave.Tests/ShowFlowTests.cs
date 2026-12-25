@@ -87,6 +87,92 @@ public class ShowFlowTests
         Assert.True(stage.ShowingRoom);
     }
 
+    [Fact]
+    public void Three_keys_follow_their_puzzles_even_out_of_order_and_survive_a_map_visit()
+    {
+        var show = new ShowViewModel([
+            new("golem", "Golem", true), new("machines", "Robot", true),
+            new("potions", "Potions", true), new("treasure", "Vault", true)]);
+        var vault = Assert.IsType<TreasureViewModel>(show.Rooms[3]);
+        LessonIdea[] order = [LessonIdea.Safety, LessonIdea.Debug, LessonIdea.Test];
+        for (int i = 0; i < order.Length; i++)
+        {
+            show.JumpToRoom(i);
+            var stage = show.Stage(i);
+            for (int n = 0; n < 60 && stage.ShowingRoom; n++) show.Next();
+            Assert.NotNull(stage.Award);
+            Assert.True(vault.Keys.Single(k => k.Idea == order[i]).Token.Collected);
+            Assert.Equal(i + 1, show.Keys.Count(k => k.Collected));
+            show.Back();
+            show.Next();
+            Assert.Null(stage.Award);
+            show.OpenMap();
+        }
+        Assert.Equal(0, vault.KeysFound);
+        show.Restart();
+        Assert.All(show.Keys, k => Assert.False(k.Collected));
+    }
+
+    [Fact]
+    public void Vault_recovers_skipped_keys_and_wrong_votes_do_not_open_locks()
+    {
+        var show = new ShowViewModel([new("potions", "Potions", true), new("treasure", "Vault", true)]);
+        show.JumpToRoom(0);
+        show.LeaveRoom();
+        Assert.All(show.Keys, k => Assert.False(k.Collected));
+        show.JumpToRoom(1);
+        var vault = Assert.IsType<TreasureViewModel>(show.Rooms[1]);
+        for (int i = 0; i < 3; i++)
+        {
+            var right = i == 1 ? vault.FirstCommand : vault.SecondCommand;
+            var wrong = i == 1 ? vault.SecondCommand : vault.FirstCommand;
+            wrong.Execute(null);
+            Assert.True(vault.Asking);
+            Assert.Equal(i, vault.KeysFound);
+            Assert.Contains("Try again", vault.Headline);
+            right.Execute(null);
+            right.Execute(null);
+            Assert.False(vault.Asking);
+            Assert.Equal(i + 1, vault.KeysFound);
+            Assert.False(vault.IsOpen);
+            show.Next();
+        }
+        Assert.True(vault.IsOpen);
+        Assert.All(show.Keys, k => Assert.True(k.Collected));
+        show.ResetRoom();
+        Assert.Equal(0, vault.KeysFound);
+        Assert.All(show.Keys, k => Assert.True(k.Collected));
+    }
+
+    [Fact]
+    public void Prediction_stays_through_reveal_then_clears_for_the_next_mission()
+    {
+        var room = new PotionsViewModel();
+        room.Bags[0].Draw();
+        Assert.Null(room.Poll);
+        room.Bags[1].Draw();
+        room.Poll!.Choose("Bag 2");
+        room.RevealCommand.Execute(null);
+        Assert.Equal("Bag 2", room.Poll.Choice);
+        Assert.False(room.Poll.HasButtons);
+        room.Advance();
+        Assert.Null(room.Poll);
+        for (int i = 0; i < 9; i++) room.Advance();
+        Assert.True(room.Revealed);
+        Assert.Null(room.Poll);
+    }
+
+    [Fact]
+    public void Automatic_guardian_solution_does_not_claim_the_audience_voted()
+    {
+        var room = new LiarsViewModel();
+        room.Advance();
+        room.Advance();
+        Assert.True(room.HasBallot);
+        room.Advance();
+        Assert.Null(room.Poll);
+    }
+
     private static ShowViewModel TwoRoomShow() =>
         new([new RoomInfo("potions", "Poison Potions", true), new RoomInfo("golem", "Password Golem", true)]) { AnimateWalks = false };
 

@@ -13,12 +13,12 @@ public sealed partial class MoralityViewModel : RoomViewModel
 {
     private static readonly RuleBlock[] Blocks =
     [
-        new(DrivingRule.Red, "Red light → stop, wait for green", "#BE3954"),
+        new(DrivingRule.Red, "Red → wait for green", "#BE3954"),
         new(DrivingRule.Stop, "STOP sign → full stop", "#AC521D"),
-        new(DrivingRule.Clear, "Crossing busy → wait until clear", "#087463"),
-        new(DrivingRule.Right, "Right on red → if allowed & clear", "#6550BC"),
+        new(DrivingRule.Clear, "Busy crossing → wait", "#087463"),
+        new(DrivingRule.Right, "Right on red → if safe & legal", "#6550BC"),
         new(DrivingRule.OneWay, "Obey one-way streets", "#265D98"),
-        new(DrivingRule.Barriers, "Don’t drive through barriers", "#A63F20"),
+        new(DrivingRule.Barriers, "Avoid barriers", "#A63F20"),
         new(DrivingRule.SpeedOnYellow, "Yellow light → speed up", "#966000"),
         new(DrivingRule.Music, "Driving → play silly music", "#99407E")
     ];
@@ -59,9 +59,11 @@ public sealed partial class MoralityViewModel : RoomViewModel
         Play(Cue.Blip);
     }
 
-    private void Prepare()
+    private void Prepare(bool starting = false)
     {
         Drive = new(Rules.Aggregate(DrivingRule.None, (flags, b) => flags | b.Rule));
+        if (starting) ClosePoll();
+        else Poll = new Ballot("Safe trip?", "Thumbs up", "Thumbs down");
         CanVote = _showMoral = false;
         Okay = NotOkay = 0;
         Prompt = Rules.Count == 0 ? "Can our robot get to school without squashing a banana?"
@@ -75,7 +77,7 @@ public sealed partial class MoralityViewModel : RoomViewModel
     private void RunRobot()
     {
         if (Running) return;
-        Prepare();
+        Prepare(starting: true);
         Running = true;
         _radioTicks = 0;
         Prompt = Drive.Message;

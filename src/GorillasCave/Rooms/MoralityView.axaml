@@ -18,14 +18,14 @@
     <Style Selector="TextBlock.code">
       <Setter Property="FontFamily" Value="Segoe UI"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="FontSize" Value="20"/>
+      <Setter Property="FontSize" Value="23"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
       <Setter Property="Foreground" Value="White"/>
     </Style>
   </UserControl.Styles>
   <Canvas>
     <c:Parchment Canvas.Left="88" Canvas.Top="93" Width="1104" Padding="14,8">
-      <TextBlock Classes="prompt" Text="{Binding Prompt}" FontSize="26"/>
+      <TextBlock Classes="prompt" Text="{Binding Prompt}" FontSize="29"/>
     </c:Parchment>
     <r:CityMap Canvas.Left="452" Canvas.Top="166" Width="784" Height="450" ClipToBounds="True"/>
     <Border Canvas.Left="40" Canvas.Top="166" Width="404" Height="450" Background="#19243B"

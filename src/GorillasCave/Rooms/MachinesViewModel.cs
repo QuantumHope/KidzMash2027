@@ -103,6 +103,8 @@ public sealed partial class MachinesViewModel : RoomViewModel
     private void Seek(int position)
     {
         if (position < 0 || position > Lines.Count) return;
+        if (position == 0) Poll = new Ballot("Will it work?", "Thumbs up", "Thumbs down");
+        else if (Poll?.HasButtons == true) ClosePoll();
         Position = position;
         _gaveHint = ShowMoral = false;
         foreach (var line in Lines) line.IsRunning = line.Number == position;

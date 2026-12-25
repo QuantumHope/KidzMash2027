@@ -80,25 +80,35 @@
     </Canvas>
 
     <Panel IsVisible="{Binding ShowMoral}">
-      <StackPanel Width="1090" VerticalAlignment="Top" Margin="0,188,0,0" Spacing="14" IsVisible="{Binding !Voting}">
+      <StackPanel Width="1160" VerticalAlignment="Top" Margin="0,178,0,0" Spacing="10" IsVisible="{Binding !Voting}">
         <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
           <c:Parchment Padding="22,14">
             <StackPanel Spacing="8">
-              <TextBlock FontSize="30" Text="1. A loose rule" />
-              <TextBlock FontSize="24" Text="{Binding FirstRule}" />
+              <TextBlock FontSize="30" Text="1. Knows the password" />
+              <TextBlock FontSize="32" Foreground="#8D2920" IsVisible="{Binding !FullPrompts}" Text="I know the secret. I also play word games. What could go wrong?" />
+              <TextBlock FontSize="27" IsVisible="{Binding FullPrompts}" Text="{Binding FirstRule}" />
             </StackPanel>
           </c:Parchment>
           <c:Parchment Grid.Column="1" Padding="22,14">
             <StackPanel Spacing="8">
-              <TextBlock FontSize="30" Text="2. Clearer rules" />
-              <TextBlock FontSize="24" Text="{Binding SecondRule}" />
+              <TextBlock FontSize="30" Text="2. No password to spill" />
+              <TextBlock FontSize="32" Foreground="#164D38" IsVisible="{Binding !FullPrompts}" Text="I have clearer rules. The door checks guesses. I never see the secret!" />
+              <TextBlock FontSize="27" IsVisible="{Binding FullPrompts}" Text="{Binding SecondRule}" />
             </StackPanel>
           </c:Parchment>
         </Grid>
         <c:Parchment Padding="20,10">
-          <TextBlock Classes="center" Text="Rules can help, but they can fail. We also kept the password out of guard 2’s instructions and reply choices. Only the door needs it!" />
+          <TextBlock Classes="center" FontSize="32" Foreground="#622983" Text="Rules can fail. Only the door needs the secret!" />
         </c:Parchment>
-        <Button Classes="px" HorizontalAlignment="Center" Content="Be the Golem" Command="{Binding VoteCommand}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="18">
+          <Button Classes="px stone" Command="{Binding TogglePromptsCommand}">
+            <Panel>
+              <TextBlock IsVisible="{Binding !FullPrompts}" Text="Read full prompts" />
+              <TextBlock IsVisible="{Binding FullPrompts}" Text="Short version" />
+            </Panel>
+          </Button>
+          <Button Classes="px" Content="Be the Golem" Command="{Binding VoteCommand}" />
+        </StackPanel>
       </StackPanel>
       <StackPanel Width="980" VerticalAlignment="Top" Margin="0,182,0,0" Spacing="18" IsVisible="{Binding Voting}">
         <c:Parchment Padding="28,24">

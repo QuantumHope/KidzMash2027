@@ -124,7 +124,7 @@ public sealed partial class EntranceViewModel : RoomViewModel
         GorillaTop = 455;
         foreach (var d in Dangers) d.IsRevealed = true;
         Headline = Dangers.Count == 0 ? "Twisty tunnels and tricky puzzles!" : "Yikes! That's a lot of danger.";
-        Detail = "Gorilla: Bet you can't get my Golden Banana!";
+        Detail = "Find three keys to open the Banana Vault!";
         Hint = "Press Next to enter the cave";
     }
 
@@ -135,7 +135,7 @@ public sealed partial class EntranceViewModel : RoomViewModel
         IsWalking = false;
         IsPeeking = false;
         Headline = "Welcome, adventurers!";
-        Detail = "Deep in this cave sits the Golden Banana. To reach it, we'll have to get past everything inside.";
+        Detail = "Three keys unlock the Banana Vault. Inside is the Golden Banana!";
         Hint = "Press Next to peek inside";
     }
 }

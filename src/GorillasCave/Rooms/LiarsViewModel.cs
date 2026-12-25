@@ -41,12 +41,13 @@ public sealed partial class LiarsViewModel : RoomViewModel
             else return false;
         }
         else if (opened) StartRound(round + 1);
-        else if (CanChoose) Open(Doors.Single(d => d.IsSafe));
+        else if (CanChoose) RevealDoor(Doors.Single(d => d.IsSafe));
         else
         {
             revealed++;
             ClueText = string.Join("    /    ", Clues[round].Take(revealed));
             CanChoose = revealed == Clues[round].Length;
+            if (CanChoose) Poll = new Ballot("Point to a door");
             ShowAction = !CanChoose;
             ActionText = $"Get clue {revealed + 1}";
             Prompt = CanChoose ? "Which door fits every clue? How do you know?" : "Which doors can we rule out now?";
@@ -63,6 +64,12 @@ public sealed partial class LiarsViewModel : RoomViewModel
     private void Open(ClueDoor door)
     {
         if (!CanChoose) return;
+        RevealDoor(door, Ballot.Result($"Door {door.Number}"));
+    }
+
+    private void RevealDoor(ClueDoor door, Ballot? result = null)
+    {
+        Poll = result;
         opened = true;
         CanChoose = false;
         door.Crossed = false;
@@ -106,6 +113,7 @@ public sealed partial class LiarsViewModel : RoomViewModel
 
     private void StartRound(int index)
     {
+        Poll = null;
         round = index;
         revealed = 0;
         opened = CanChoose = Solved = false;

@@ -420,9 +420,10 @@ public class EntranceAndTreasureTests
         {
             Assert.True(room.Advance());
             Assert.Equal(i, room.KeysFound);
+            if (i < 3) Assert.True(room.Advance());
             Assert.Equal(Cue.Idea, sound.Played[^1]);
         }
-        Assert.Equal("Tell an AI what you want, AND what you don't.", room.Headline);
+        Assert.Equal("Keep the secret with the door!", room.Headline);
         Assert.Equal("Open the chest!", room.ButtonText);
 
         Assert.True(room.Advance());
@@ -439,9 +440,9 @@ public class EntranceAndTreasureTests
     {
         var room = new TreasureViewModel();
         Assert.Equal(
-            ["Real programmers hunt bugs.", "Scientists test to settle arguments.", "Tell an AI what you want, AND what you don't."],
-            room.Keys.Select(k => k.Lesson));
-        Assert.Equal([LessonIdea.Debug, LessonIdea.Test, LessonIdea.Safety], room.Keys.Select(k => k.Idea));
+            ["Test it", "Hunt bugs", "Ask clearly"],
+            room.Keys.Select(k => k.Label));
+        Assert.Equal([LessonIdea.Test, LessonIdea.Debug, LessonIdea.Safety], room.Keys.Select(k => k.Idea));
     }
 
     [Fact]

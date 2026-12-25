@@ -23,7 +23,7 @@ public static class RoomCatalog
         ["golem"] = new("Password Golem", () => new GolemViewModel(), new("golem", "A golem with a secret", 3)),
         ["morality"] = new("Right and Wrong", () => new MoralityViewModel(), new("robot", "A robot that needs rules", 4)),
         ["bigask"] = new("The Big Ask", () => new BigAskViewModel(), new("spider", "A wish gone wrong", 6)),
-        ["treasure"] = new("Treasure Room", () => new TreasureViewModel(), null),
+        ["treasure"] = new("Banana Vault", () => new TreasureViewModel(), null),
     };
 
     /// <summary>The order used when rooms.json is missing. The Big Ask is the spare, so it starts switched off.</summary>
@@ -38,7 +38,7 @@ public static class RoomCatalog
         new("golem", "Password Golem", true),
         new("morality", "Right and Wrong", true),
         new("bigask", "The Big Ask", false),
-        new("treasure", "Treasure Room", true),
+        new("treasure", "Banana Vault", true),
     ];
 
     public static bool IsKnown(string? id) => id is not null && Rooms.ContainsKey(id);

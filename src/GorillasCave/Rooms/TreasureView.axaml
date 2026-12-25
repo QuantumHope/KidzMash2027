@@ -8,12 +8,12 @@
     <c:Parchment HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" Width="1100" Padding="28,14">
       <StackPanel Spacing="6">
         <TextBlock Classes="big center" Text="{Binding Headline}" />
-        <TextBlock Classes="center" FontSize="25" Text="{Binding Detail}" TextWrapping="Wrap" />
+        <TextBlock Classes="center" FontSize="29" Text="{Binding Detail}" TextWrapping="Wrap" />
       </StackPanel>
     </c:Parchment>
 
-    <!-- Three keys: dark outlines until each big idea is found. -->
-    <ItemsControl ItemsSource="{Binding Keys}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,230,0,0">
+    <!-- Gold keys travel from the map. Turning one reveals the lesson and a check mark. -->
+    <ItemsControl ItemsSource="{Binding Keys}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,248,0,0">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
           <StackPanel Orientation="Horizontal" Spacing="50" />
@@ -24,12 +24,14 @@
           <StackPanel Width="220" Spacing="6">
             <Panel Height="84">
               <r:LessonIllustration Idea="{Binding Idea}" IsVisible="{Binding IsFound}" />
-              <c:PixelImage Sprite="key" Scale="6" Recolor="y=#3A2A30" Opacity="0.7"
-                            HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsFound}" />
+              <Panel IsVisible="{Binding !IsFound}">
+                <c:PixelImage Sprite="key" Scale="7" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Token.Collected}" />
+                <c:PixelImage Sprite="key" Scale="7" Recolor="y=#908699" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Token.Collected}" />
+              </Panel>
             </Panel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" IsVisible="{Binding IsFound}">
-              <c:PixelImage Sprite="key" Scale="4" VerticalAlignment="Center" />
-              <TextBlock Classes="light center small" Text="{Binding Label}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+              <c:PixelImage Sprite="check" Scale="4" VerticalAlignment="Center" IsVisible="{Binding IsFound}" />
+              <TextBlock Classes="light center" Text="{Binding Label}" />
             </StackPanel>
           </StackPanel>
         </DataTemplate>
@@ -44,6 +46,10 @@
         <c:PixelImage Sprite="{Binding ChestSprite}" Scale="10" VerticalAlignment="Bottom" />
       </Panel>
 
+      <Button Classes="px parch" Canvas.Left="160" Canvas.Top="464" Width="330" Height="80" FontSize="34"
+              Content="{Binding Challenge.First, StringFormat='1   ·   {0}'}" Command="{Binding FirstCommand}" IsVisible="{Binding Asking}" />
+      <Button Classes="px parch" Canvas.Left="790" Canvas.Top="464" Width="330" Height="80" FontSize="34"
+              Content="{Binding Challenge.Second, StringFormat='2   ·   {0}'}" Command="{Binding SecondCommand}" IsVisible="{Binding Asking}" />
       <Button Classes="px" Content="{Binding ButtonText}" IsVisible="{Binding ShowButton}" Command="{Binding StepCommand}"
               Canvas.Left="880" Canvas.Top="470" />
     </Canvas>

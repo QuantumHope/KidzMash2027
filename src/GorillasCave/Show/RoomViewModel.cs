@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using GorillasCave.Audio;
+using CommunityToolkit.Mvvm.Input;
 
 namespace GorillasCave.Show;
 
@@ -35,5 +36,28 @@ public abstract partial class RoomViewModel : ObservableObject
     {
     }
 
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasBallot))]
+    public partial Ballot? Poll { get; protected set; }
+    public bool HasBallot => Poll != null;
+
+    protected void ClosePoll() => Poll = Poll?.Choice is string pick ? Ballot.Result(pick) : null;
+
     protected void Play(Cue cue) => Cued?.Invoke(cue);
+}
+
+/// <summary>One show of hands. A clicker reveal never invents an audience choice.</summary>
+public sealed partial class Ballot(string gesture, string? first = null, string? second = null) : ObservableObject
+{
+    public string? First => first;
+    public string? Second => second;
+    public bool HasButtons => First != null;
+    public string Banner => Choice == null ? $"Vote now!  {gesture}" : $"We chose  ·  {Choice}";
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Banner))]
+    public partial string? Choice { get; private set; }
+
+    [RelayCommand]
+    public void Choose(string choice) => Choice = choice;
+
+    public static Ballot Result(string pick) => new("") { Choice = pick };
 }

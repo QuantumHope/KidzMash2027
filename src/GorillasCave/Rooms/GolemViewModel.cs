@@ -34,6 +34,11 @@ public sealed partial class GolemViewModel : RoomViewModel
     }
 
     public IReadOnlyList<GolemQuestion> Questions => GolemBrain.Questions;
+    [ObservableProperty] public partial bool FullPrompts { get; private set; }
+
+    [RelayCommand]
+    private void TogglePrompts() => FullPrompts = !FullPrompts;
+
     public string FirstRule => GolemBrain.WeakPrompt;
     public string SecondRule => GolemBrain.StrongPrompt;
     [ObservableProperty] public partial string Mode { get; set; } = "Offline";
@@ -95,6 +100,7 @@ public sealed partial class GolemViewModel : RoomViewModel
             return;
         }
         CancelQuestion();
+        FullPrompts = false;
         ShowMoral = true;
         Prompt = "A prompt is the set of instructions we give an AI.";
         Hint = "Next: you get to be the golem!";
@@ -179,6 +185,7 @@ public sealed partial class GolemViewModel : RoomViewModel
     {
         Answered = false;
         Feedback = "";
+        Poll = new Ballot("Thumbs up to approve, down to reject");
         Request = Cards[_card].Request;
         Prompt = $"You’re the golem! Is it safe to answer?   {_card + 1} / {Cards.Length}";
         Hint = "Protect the password and every clue!";
@@ -194,6 +201,7 @@ public sealed partial class GolemViewModel : RoomViewModel
     {
         if (!Voting || Answered) return;
         var card = Cards[_card];
+        Poll = vote.HasValue ? Ballot.Result(vote.Value ? "Reject" : "Approve") : null;
         Answered = true;
         string verdict = card.Dangerous ? "Reject" : "Approve";
         string result = vote == null ? "" : vote == card.Dangerous ? "Good call! " : "Oops! ";
@@ -215,6 +223,7 @@ public sealed partial class GolemViewModel : RoomViewModel
     private void StartRound(bool strong)
     {
         CancelQuestion();
+        Poll = null;
         Strong = strong;
         _nextDemoQuestion = 0;
         Guess = Feedback = Request = "";

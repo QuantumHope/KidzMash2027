@@ -103,6 +103,7 @@ public sealed partial class DoorsViewModel : RoomViewModel
         else if (!HasSimulated) Simulate();
         else if (!ShowMoral)
         {
+            Poll = null;
             ShowMoral = true;
             Prompt = "Staying wins only when we pick gold first.";
             Hint = "What if we picked a rotten banana first?";
@@ -152,6 +153,7 @@ public sealed partial class DoorsViewModel : RoomViewModel
         }
         else if (IsChoosing)
         {
+            Poll?.Choose(door.IsPicked ? "Stay" : "Switch");
             IsChoosing = false;
             foreach (var d in Doors) d.IsPicked = d == door;
             Prompt = $"Let's see what's behind door {door.Label}!";
@@ -179,6 +181,7 @@ public sealed partial class DoorsViewModel : RoomViewModel
     private IEnumerable<int> FirstReveal(DoorSlot door)
     {
         foreach (var frame in Visit(door)) yield return frame;
+        Poll = new Ballot("Cross arms to stay, swap hands to switch");
         IsChoosing = true;
         Prompt = "The gorilla always shows us a rotten banana.";
         Hint = $"Vote! Stay with door {_game.Picked + 1} or switch to door {_game.SwitchDoor + 1}?";
@@ -309,6 +312,7 @@ public sealed partial class DoorsViewModel : RoomViewModel
         Laughing = FacingLeft = false;
         _game = new MontyHallGame(_random);
         foreach (var d in Doors) d.Close();
+        Poll = null;
         IsChoosing = IsRevealed = IsSimulating = HasSimulated = ShowMoral = ShowSwitchOdds = false;
         ShowSeven = ShowSevenOdds = false;
         foreach (var door in ExampleDoors) door.IsOpen = false;

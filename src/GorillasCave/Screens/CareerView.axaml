@@ -4,25 +4,25 @@
              xmlns:show="using:GorillasCave.Show"
              x:Class="GorillasCave.Screens.CareerView"
              x:DataType="show:CareerPage">
-  <StackPanel Margin="0,98,0,0" HorizontalAlignment="Center" Spacing="16">
+  <StackPanel Margin="0,98,0,0" HorizontalAlignment="Center" Spacing="8">
     <c:Parchment Padding="24,10">
       <StackPanel>
         <TextBlock Classes="big center" Text="{Binding Title}" />
         <TextBlock Classes="center" Text="{Binding Question}" />
       </StackPanel>
     </c:Parchment>
-    <ItemsControl Width="1130" ItemsSource="{Binding Jobs}">
+    <ItemsControl Width="1190" ItemsSource="{Binding Jobs}">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="show:Career">
           <c:Parchment Margin="7" Padding="14,12">
-            <Grid ColumnDefinitions="176,*">
+            <Grid ColumnDefinitions="178,*">
               <c:PixelImage Sprite="{Binding Sprite}" Scale="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
-                <TextBlock FontSize="28" Foreground="#622983" Text="{Binding Job}" />
-                <TextBlock FontSize="23" Text="{Binding Example}" />
+                <TextBlock FontSize="30" Foreground="#622983" Text="{Binding Job}" />
+                <TextBlock FontSize="25" Text="{Binding Example}" />
               </StackPanel>
             </Grid>
           </c:Parchment>

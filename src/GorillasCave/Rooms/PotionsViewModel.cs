@@ -34,6 +34,7 @@ public sealed partial class PotionsViewModel : RoomViewModel
 
     private void StartMission(int index)
     {
+        Poll = null;
         _index = index;
         var mission = Missions[index];
         MissionText = $"{index + 1} of {Missions.Length}   ·   {mission.Goal}";
@@ -41,9 +42,16 @@ public sealed partial class PotionsViewModel : RoomViewModel
             new PotionBag(0, mission.FirstBlue, _random, Play),
             new PotionBag(1, mission.SecondBlue, _random, Play)
         ];
+        foreach (var bag in Bags) bag.Drawn += OfferVote;
         Revealed = false;
         Summary = "";
         Hint = "Tap a bag to draw and put it back. Vote before you peek!";
+    }
+
+    private void OfferVote()
+    {
+        if (Poll == null && Bags.All(b => b.HasDraw))
+            Poll = new Ballot("1 or 2 fingers", "Bag 1", "Bag 2");
     }
 
     [RelayCommand]
@@ -54,6 +62,7 @@ public sealed partial class PotionsViewModel : RoomViewModel
         var ranked = Bags.OrderByDescending(b => b.BlueTotal).ToArray();
         int lead = ranked[0].BlueTotal - ranked[1].BlueTotal;
         Summary = $"{ranked[0].Name} wins!  It has {lead} more blue than {ranked[1].Name}.";
+        ClosePoll();
         Revealed = true;
         Hint = _index == Missions.Length - 1 ? "Next: Who uses samples?" : "Next: Try another mission!";
         Play(Cue.Idea);
@@ -144,10 +153,13 @@ public sealed partial class PotionBag : ObservableObject
         _play(LastColor == PotionsViewModel.Blue ? Cue.Cheer : Cue.Oops);
     }
 
+    internal event Action? Drawn;
+
     internal void Sample()
     {
         LastColor = Contents[_random.Next(Size)];
         if (LastColor == PotionsViewModel.Blue) BlueCount++;
         else RedCount++;
+        Drawn?.Invoke();
     }
 }

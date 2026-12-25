@@ -19,6 +19,19 @@ public sealed partial class TitleViewModel(ShowViewModel show) : ObservableObjec
     private void Start() => Show.Next();
 }
 
+public sealed partial class CaveKey(LessonIdea idea) : ObservableObject
+{
+    public LessonIdea Idea => idea;
+    public string Label => Idea switch
+    {
+        LessonIdea.Test => "Test it",
+        LessonIdea.Debug => "Hunt bugs",
+        LessonIdea.Safety => "Ask clearly",
+        _ => throw new ArgumentOutOfRangeException()
+    };
+    [ObservableProperty] public partial bool Collected { get; internal set; }
+}
+
 /// <summary>One stop on the dungeon map.</summary>
 public sealed record MapNode(int Index, int Number, string Name, bool IsDone, bool IsNext, double X, double Y)
 {
@@ -97,13 +110,27 @@ public sealed partial class WalkViewModel : ObservableObject
             "liars" => "Two clues. Still think you can beat me?",
             "deduction" => "Who gets paid to solve puzzles?",
             "machines" => "Can you spot my sneaky sandwich bug?",
-            "doors" => "Feeling lucky? Pick a door!",
+            "doors" => "I NEVER switch. Never ever!",
             "golem" => "My golem NEVER tells secrets!",
             "morality" => "Can your car dodge a banana?",
             "bigask" => "Careful what you wish for. Hee hee!",
-            "treasure" => "Three keys? Ha! That banana's mine!",
+            "treasure" => "Three keys... um, can you help?",
             _ => "Catch me if you can, treasure hunters!",
         };
+        var (sprite, name, line) = room.Id switch
+        {
+            "potions" => ("cap_a", "Max", "I brought a notebook. Let’s count the blues!"),
+            "liars" => ("puffs_a", "Ada", "One clue at a time. Which doors can we cross out?"),
+            "machines" => ("scarf_a", "Bo", "If the robot eats the peel, can I have its lunch?"),
+            "doors" => ("cap_a", "Max", "One lucky guess? Let’s try a hundred!"),
+            "golem" => ("puffs_a", "Ada", "Does the guard even need to know the secret?"),
+            "morality" => ("scarf_a", "Bo", "I call shotgun! Wait. Who taught it to drive?"),
+            "treasure" => ("scarf_a", "Bo", "You locked yourself out of your own vault?"),
+            "bigask" => ("puffs_a", "Ada", "What did we forget to tell the planner?"),
+            _ => ("cap_a", "Max", "Let’s find out!")
+        };
+        Kid = sprite;
+        Reply = $"{name}   ·   {line}";
         UpdatePositions();
 
         if (animate)
@@ -126,6 +153,8 @@ public sealed partial class WalkViewModel : ObservableObject
     public string LevelText { get; }
     public string RoomName { get; }
     public string Challenge { get; }
+    public string Kid { get; }
+    public string Reply { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDone))]
@@ -229,10 +258,33 @@ public sealed partial class RoomStageViewModel : ObservableObject
         // The standalone deduction room already covers careers after Two Guardians.
         if (Room.Id == "liars" && Show.Rooms.ElementAtOrDefault(Index + 1)?.Id == "deduction") return false;
         Careers = CareerPage.ForRoom(Room.Id);
+        var idea = Room switch
+        {
+            PotionsViewModel => LessonIdea.Test,
+            MachinesViewModel => LessonIdea.Debug,
+            GolemViewModel => LessonIdea.Safety,
+            _ => (LessonIdea?)null
+        };
+        if (Careers != null && idea is { } lesson)
+        {
+            var key = Show.Keys.Single(k => k.Idea == lesson);
+            if (!key.Collected)
+            {
+                key.Collected = true;
+                Award = $"Key earned!  {key.Label}";
+                OnCued(Cue.Cheer);
+            }
+        }
         return Careers != null;
     }
 
-    public void CloseCareers() => Careers = null;
+    [ObservableProperty] public partial string? Award { get; private set; }
+
+    public void CloseCareers()
+    {
+        Careers = null;
+        Award = null;
+    }
 
     public string ContinueText => Index + 1 >= Show.Rooms.Count ? "Escape the cave!"
         : Show.Rooms[Index + 1].Level == 0 ? "Introduction" : $"On to level {Show.Rooms[Index + 1].Level}";
@@ -266,7 +318,7 @@ public sealed partial class RoomStageViewModel : ObservableObject
         LiarsViewModel { Mystery: true } room => room.Case.Joke,
         LiarsViewModel => "Two clues?! I only have one brain!",
         MachinesViewModel => "You fixed lunch! Can you debug broccoli?",
-        DoorsViewModel { HasSimulated: true } => "100 rounds! My door arm is tired.",
+        DoorsViewModel { HasSimulated: true } => "Never switch? I may have been bananas.",
         DoorsViewModel => "Hey! That was my lunch!",
         GolemViewModel { Voting: true } => "Secret agent high five!",
         GolemViewModel { DoorOpen: true } => "Time to change my password...",

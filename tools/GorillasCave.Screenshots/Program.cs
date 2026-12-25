@@ -75,6 +75,8 @@ var potions = Room<PotionsViewModel>("potions");
 Shot("potions");
 for (int i = 0; i < 8; i++) potions.Advance();
 Shot("potions-picked");
+ClickRoomButton(potions.Poll!.ChooseCommand, potions.Poll.First);
+if (potions.Poll.Choice != "Bag 1") throw new InvalidOperationException("Vote failed.");
 potions.RevealCommand.Execute(null);
 Shot("potions-tested");
 for (int round = 2; round <= 3; round++)
@@ -86,6 +88,8 @@ for (int round = 2; round <= 3; round++)
 }
 show.Next();
 Shot("potions-careers", 10);
+show.OpenMap();
+Shot("map-one-key", 40);
 
 var liars = Room<LiarsViewModel>("liars");
 Shot("guardians");
@@ -192,6 +196,8 @@ golem.Advance();
 golem.Advance();
 Shot("golem-second", 36);
 golem.NextGuardCommand.Execute(null);
+Shot("golem-summary", 37);
+ClickRoomButton(golem.TogglePromptsCommand);
 Shot("golem-prompts", 37);
 golem.Advance();
 golem.SafeCommand.Execute(null);
@@ -224,12 +230,29 @@ var bigAsk = Room<BigAskViewModel>("bigask");
 bigAsk.Advance();
 Shot("big-ask-spiders");
 
+// Finish the two remaining key rooms before entering the vault.
+foreach (var id in new[] { "machines", "golem" })
+{
+    Room<RoomViewModel>(id);
+    var stage = (RoomStageViewModel)show.Current;
+    for (int i = 0; i < 60 && stage.ShowingRoom; i++) show.Next();
+    Shot($"{id}-careers", 38);
+}
+if (show.Keys.Any(k => !k.Collected)) throw new InvalidOperationException("Missing adventure key.");
 var treasure = Room<TreasureViewModel>("treasure");
 Shot("treasure");
-treasure.Advance();
+ClickRoomButton(treasure.FirstCommand);
+if (treasure.KeysFound != 0) throw new InvalidOperationException("Wrong door unlocked the vault.");
+Shot("vault-retry", 40);
+ClickRoomButton(treasure.SecondCommand);
+if (treasure.KeysFound != 1) throw new InvalidOperationException("Correct door stayed locked.");
 Shot("treasure-key-1");
 treasure.Advance();
+Shot("vault-robot", 40);
+treasure.Advance();
 Shot("treasure-key-2", 37);
+treasure.Advance();
+Shot("vault-note", 40);
 treasure.Advance();
 Shot("treasure-key-3");
 treasure.Advance();
@@ -248,7 +271,7 @@ Shot("finale");
 show.Next();
 Shot("learn-more", 38);
 
-foreach (var id in new[] { "machines", "doors", "golem", "morality", "bigask" })
+foreach (var id in new[] { "doors", "morality", "bigask" })
 {
     Room<RoomViewModel>(id);
     var stage = (RoomStageViewModel)show.Current;

@@ -9,6 +9,6 @@
     { "id": "golem",    "name": "Password Golem",  "on": true },
     { "id": "morality", "name": "Right and Wrong", "on": true },
     { "id": "bigask",   "name": "The Big Ask",     "on": false },
-    { "id": "treasure", "name": "Treasure Room",   "on": true }
+    { "id": "treasure", "name": "Banana Vault",   "on": true }
   ]
 }

@@ -35,5 +35,12 @@
                 IsVisible="{Binding IsDone}" Command="{Binding GoInCommand}" />
       </StackPanel>
     </c:Parchment>
+    <Border Background="#EC190F20" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24"
+            Padding="24,8" IsVisible="{Binding IsDone}">
+      <StackPanel Orientation="Horizontal" Spacing="20">
+        <Viewbox Height="76"><c:PixelImage Sprite="{Binding Kid}" /></Viewbox>
+        <TextBlock Classes="light" FontSize="30" Text="{Binding Reply}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
   </Panel>
 </UserControl>

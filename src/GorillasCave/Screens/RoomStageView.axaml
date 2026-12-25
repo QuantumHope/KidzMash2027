@@ -4,6 +4,16 @@
              xmlns:show="using:GorillasCave.Show"
              x:Class="GorillasCave.Screens.RoomStageView"
              x:DataType="show:RoomStageViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.vote[IsVisible=True]">
+      <Style.Animations>
+        <Animation Duration="0:0:0.32">
+          <KeyFrame Cue="0%"><Setter Property="TranslateTransform.Y" Value="10" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="TranslateTransform.Y" Value="0" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </UserControl.Styles>
   <Panel>
     <c:DungeonBackdrop FloorTop="560" Seed="{Binding Index}" />
     <Canvas>
@@ -28,15 +38,31 @@
 
     <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" VerticalAlignment="Bottom" Margin="32,0,32,0" Height="114">
       <Button Classes="px stone" Content="Map" Command="{Binding OpenMapCommand}" VerticalAlignment="Center" />
-      <StackPanel IsVisible="{Binding ShowingRoom}" Grid.Column="1" Margin="124,0,0,0" VerticalAlignment="Center" Spacing="3" IsHitTestVisible="False">
+      <StackPanel IsVisible="{Binding ShowingRoom}" Grid.Column="1" Margin="124,0,0,0" VerticalAlignment="Center" Spacing="3">
         <Grid ColumnDefinitions="16,*" IsVisible="{Binding Quip, Converter={x:Static ObjectConverters.IsNotNull}}">
           <Path Fill="#FFE794" VerticalAlignment="Center" Data="M0,8 H6 V4 H12 V0 H16 V20 H12 V16 H6 V12 H0 Z" />
           <Border Grid.Column="1" Background="#FFE794" BorderBrush="#B57431" BorderThickness="0,0,0,4" Padding="6,2">
             <TextBlock Classes="center" FontSize="25" FontWeight="Bold" Text="{Binding Quip}" />
           </Border>
         </Grid>
-        <TextBlock Classes="light center small" Text="{Binding Room.Hint}" />
+        <TextBlock Classes="light center small" Text="{Binding Room.Hint}" IsVisible="{Binding !Room.HasBallot}" />
+        <Border Classes="vote" RenderTransform="translateY(0px)" Background="#FF190F20" Padding="8,4" IsVisible="{Binding Room.HasBallot}">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Foreground="#FFE794" Classes="center" FontSize="24" VerticalAlignment="Center" Text="{Binding Room.Poll.Banner}" />
+            <Button Grid.Column="1" Classes="px" Padding="10,3" FontSize="23" IsVisible="{Binding Room.Poll.HasButtons}"
+                    Content="{Binding Room.Poll.First}" Command="{Binding Room.Poll.ChooseCommand}" CommandParameter="{Binding Room.Poll.First}" />
+            <Button Grid.Column="2" Classes="px" Padding="10,3" FontSize="23" IsVisible="{Binding Room.Poll.HasButtons}"
+                    Content="{Binding Room.Poll.Second}" Command="{Binding Room.Poll.ChooseCommand}" CommandParameter="{Binding Room.Poll.Second}" />
+          </Grid>
+        </Border>
       </StackPanel>
+      <Border Grid.Column="1" Margin="132,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"
+              Background="#FFDF83" Padding="12,6" IsVisible="{Binding Award, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <StackPanel Orientation="Horizontal" Spacing="14">
+          <c:PixelImage Sprite="key" Scale="5" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Award}" FontSize="30" />
+        </StackPanel>
+      </Border>
       <Button Grid.Column="2" VerticalAlignment="Center" Classes="px" Content="Next ▶" Command="{Binding Show.NextCommand}" />
       <Button Grid.Column="3" VerticalAlignment="Center" Classes="px stone" IsVisible="{Binding ShowContinue}" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" />
     </Grid>
