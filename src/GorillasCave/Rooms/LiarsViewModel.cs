@@ -9,8 +9,8 @@ public sealed partial class LiarsViewModel : RoomViewModel
 {
     private static readonly string[][] Clues =
     [
-        ["The safe door has a star.", "Bats guard both ends!"],
-        ["The safe door has a key.", "Its number is even.", "Bats guard both ends!"]
+        ["The safe door has a star.", "No gold behind doors 1 or 4."],
+        ["The safe door has a key.", "Its number is even.", "No gold behind doors 1 or 6."]
     ];
 
     private int round;
