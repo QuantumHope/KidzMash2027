@@ -45,6 +45,7 @@ public partial class MainWindow : Window
                 // Close the help or leave the text box. Never leaves full screen: clickers send Escape too.
                 if (show.IsHelpOpen) show.IsHelpOpen = false;
                 else if (show.Crowd != null) show.CloseCrowd();
+                else if (show.Current is WalkViewModel walk) walk.CancelRoute();
                 else if (typing) Focus();
                 break;
             case PresenterAction.ToggleHelp:
@@ -73,6 +74,9 @@ public partial class MainWindow : Window
             case PresenterAction.Notes: ToggleNotes(show); break;
             case PresenterAction.Music: show.ToggleMusic(); break;
             case PresenterAction.Timing: show.Timing(); break;
+            case PresenterAction.AreaRoute:
+                if (!show.IsHelpOpen && show.Crowd == null && show.Current is WalkViewModel area) area.ChooseRoute();
+                break;
             case PresenterAction.ChangePace: show.CyclePace(); break;
             case PresenterAction.Vault: show.JumpToVault(); break;
             case PresenterAction.Crowd: show.CrowdMoment(); break;

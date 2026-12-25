@@ -36,7 +36,13 @@ A key rises above the pedestal after the last puzzle in each act. Let the celebr
 
 ## Choosing a route
 
-Press **P** to cycle routes before or during the show. These are planning estimates. The presenter controls every transition.
+On the walk into each area, click **Choose route** or press **A**. Tap a room to switch between Play and Skip. Keep at least one room, then use **Change pace** to choose how deep to go. **Take this route** or Next confirms. Escape or Back discards edits. The usual clicker path works without opening the picker.
+
+![Choosing a route through the Halls of Logic](docs/screens/43-area-route.png)
+
+For a debugging-heavy show, try Short with Poison Potions, Extended with Broken Machine and Bug Patrol, then Standard with Robot Rescue and Password Golem. Each area ends at its campfire. You can revise the remaining stops on any lesson walk. The map labels skipped doors and keeps their original numbers for detours. Restart clears local choices.
+
+Press **P** to set the pace across the whole show, keeping room selections. The clock uses this whole-show budget. These are planning estimates. The presenter controls every transition.
 
 | Pace | Approximate time | What the clicker covers |
 | --- | --- | --- |
@@ -122,7 +128,8 @@ The stage is a fixed 1280×720 picture scaled to fit the window, so it looks the
 | S | Sound off and on |
 | U | Toggle background music |
 | C | Start or close the crowd game |
-| P | Change pace |
+| A | Choose rooms and pace on a lesson walk |
+| P | Change pace for the whole show |
 | T | Project elapsed time and remaining budget |
 | F2 | Toggle notes on a second display |
 | V | Jump to the vault |

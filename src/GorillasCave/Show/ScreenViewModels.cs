@@ -62,7 +62,9 @@ public sealed partial class MapViewModel : ObservableObject
         GorillaX = focus.X - 48;
         GorillaY = focus.Y - 124;
         int completed = show.CompletedCount;
-        Subtitle = next == count ? "Every level done. Time to escape!"
+        int remaining = Nodes.Count(n => n.Number > 0 && !n.IsDone && !show.IsSkipped(n.Index));
+        Subtitle = Nodes.Any(n => show.IsSkipped(n.Index)) ? $"{completed} down, {remaining} to go on your route."
+            : next == count ? "Every level done. Time to escape!"
             : show.LevelCount == 0 ? "Start at the glowing door."
             : completed == 0 ? $"{NumberWord(show.LevelCount)} {(show.LevelCount == 1 ? "level" : "levels")}. Start at the glowing door."
             : $"{completed} down, {show.LevelCount - completed} to go. Head for the glowing door.";
@@ -269,7 +271,7 @@ public sealed partial class RoomStageViewModel : ObservableObject
         if (Careers != null) return false;
         if (Room.Advance()) return true;
         // A custom room list can omit or rearrange puzzles. Camp only after the last one in each act.
-        if (Room is DeductionViewModel || Show.Rooms.Skip(Index + 1).Any(r => r.Chapter == Room.Chapter)) return false;
+        if (Room is DeductionViewModel || Show.RouteFrom(Index + 1).Any(i => Show.Rooms[i].Chapter == Room.Chapter)) return false;
         Careers = CareerPage.Camp(Room.Chapter);
         if (Careers != null)
         {
@@ -293,8 +295,12 @@ public sealed partial class RoomStageViewModel : ObservableObject
         Award = null;
     }
 
-    public string ContinueText => Index + 1 >= Show.Rooms.Count ? "Escape the cave!"
-        : Show.Rooms[Index + 1].Level == 0 ? "Introduction" : $"On to level {Show.Rooms[Index + 1].Level}";
+    public string ContinueText => Show.Rooms.ElementAtOrDefault(Show.After(Index))?.Level switch
+    {
+        null => "Escape the cave!",
+        0 => "Introduction",
+        var level => $"On to level {level}"
+    };
 
     [ObservableProperty] public partial GorillaMood Mood { get; private set; }
 

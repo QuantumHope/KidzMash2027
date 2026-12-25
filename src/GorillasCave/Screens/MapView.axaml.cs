@@ -74,7 +74,7 @@ public partial class MapView : UserControl
                 Content = new PixelImage { Sprite = node.IsDone ? "door_open" : "door", Scale = 4 },
                 Command = map.OpenCommand,
                 CommandParameter = node,
-                Opacity = node.IsLocked ? 0.6 : 1,
+                Opacity = map.Show.IsSkipped(node.Index) ? 0.25 : node.IsLocked ? 0.6 : 1,
             };
             ToolTip.SetTip(door, node.Name);
             Canvas.SetLeft(door, node.X - 40);
@@ -96,7 +96,7 @@ public partial class MapView : UserControl
                 IsHitTestVisible = false,
                 Children =
                 {
-                    new BlockText { Text = node.NumberText, PixelSize = 4, HorizontalAlignment = HorizontalAlignment.Center },
+                    new BlockText { Text = map.Show.IsSkipped(node.Index) ? "SKIP" : node.NumberText, PixelSize = 4, HorizontalAlignment = HorizontalAlignment.Center },
                     new TextBlock { Text = node.Name, Background = new SolidColorBrush(Palette.Parchment), FontSize = 20, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center },
                 },
             };

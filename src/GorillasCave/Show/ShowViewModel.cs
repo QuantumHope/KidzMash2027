@@ -63,7 +63,7 @@ public sealed partial class ShowViewModel : ObservableObject
     private static int WalkPosition(int room) => 2 + room * 2;
     private static int RoomPosition(int room) => 3 + room * 2;
 
-    public int NextRoomIndex => Enumerable.Range(0, Rooms.Count).FirstOrDefault(i => !_done.Contains(i), Rooms.Count);
+    public int NextRoomIndex => RouteFrom(0).FirstOrDefault(i => !_done.Contains(i), Rooms.Count);
 
     public IReadOnlyList<CaveKey> Keys { get; } =
     [
@@ -98,6 +98,9 @@ public sealed partial class ShowViewModel : ObservableObject
             case RoomStageViewModel:
                 LeaveRoom();
                 return;
+            case WalkViewModel { EditingRoute: true } picker:
+                picker.Apply();
+                return;
             case WalkViewModel walk when !walk.IsDone:
                 walk.Finish();
                 return;
@@ -123,13 +126,14 @@ public sealed partial class ShowViewModel : ObservableObject
                 stage.CloseCareers();
                 break;
             case RoomStageViewModel stage:
-                GoTo(stage.Index == 0 ? 1 : RoomPosition(stage.Index - 1));
+                BackBefore(stage.Index);
                 break;
             case WalkViewModel walk:
-                GoTo(walk.Index == 0 ? 1 : RoomPosition(walk.Index - 1));
+                if (walk.EditingRoute) walk.CancelRoute();
+                else BackBefore(walk.Index);
                 break;
             case FinaleViewModel:
-                GoTo(Rooms.Count > 0 ? RoomPosition(Rooms.Count - 1) : 1);
+                BackBefore(Rooms.Count);
                 break;
             case MapViewModel:
                 GoTo(0);
@@ -142,7 +146,7 @@ public sealed partial class ShowViewModel : ObservableObject
     {
         if (Current is not RoomStageViewModel stage) return;
         _done.Add(stage.Index);
-        GoTo(stage.Index + 1 < Rooms.Count ? WalkPosition(stage.Index + 1) : FinalePosition);
+        WalkTo(After(stage.Index));
     }
 
     [RelayCommand]
@@ -230,6 +234,8 @@ public sealed partial class ShowViewModel : ObservableObject
         foreach (var key in Keys) key.Collected = false;
         _clock.Reset();
         _done.Clear();
+        _skipped.Clear();
+        SetPace(Speed);
         GoTo(0);
     }
 

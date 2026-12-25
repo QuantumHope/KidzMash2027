@@ -16,13 +16,17 @@ public sealed partial class ShowViewModel
 
     public void SetPace(Pace pace)
     {
+        if (Current is WalkViewModel walk) walk.CancelRoute();
         Speed = pace;
         foreach (var room in Rooms) room.Pace = pace;
     }
 
+    internal static Pace NextPace(Pace pace) =>
+        pace switch { Pace.Standard => Pace.Extended, Pace.Extended => Pace.Short, _ => Pace.Standard };
+
     public void CyclePace()
     {
-        SetPace(Speed switch { Pace.Standard => Pace.Extended, Pace.Extended => Pace.Short, _ => Pace.Standard });
+        SetPace(NextPace(Speed));
         Timing();
     }
 

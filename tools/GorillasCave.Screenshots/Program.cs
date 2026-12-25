@@ -71,6 +71,13 @@ foreach (var id in new[] { "liars", "golem", "treasure" })
 {
     show.WalkTo(rooms.FindIndex(r => r.Id == id));
     Shot($"walk-{id}", 41);
+    if (id == "liars" && show.Current is WalkViewModel walk)
+    {
+        walk.ChooseRoute();
+        walk.Stops[0].Toggle();
+        Shot("area-route", 43);
+        walk.CancelRoute();
+    }
 }
 
 var entrance = Room<EntranceViewModel>("entrance");

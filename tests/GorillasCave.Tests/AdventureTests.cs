@@ -10,6 +10,93 @@ public class AdventureTests
     private static ShowViewModel Show() =>
         new(RoomCatalog.DefaultRooms.Where(r => r.Enabled).ToList()) { AnimateWalks = false };
 
+    [Fact]
+    public void Custom_routes_keep_the_camps_keys_and_independent_paces()
+    {
+        var show = Show();
+        List<int> camps = [];
+        List<int> walks = [];
+        int bugs = 0;
+        for (int i = 0; i < 200 && show.Current is not FinaleViewModel; i++)
+        {
+            if (show.Current is WalkViewModel walk)
+            {
+                walks.Add(walk.Index);
+                if (walk.Index is 1 or 3 or 6)
+                {
+                    walk.ChooseRoute();
+                    if (walk.Index != 6) walk.ChangeAreaPace();
+                    if (walk.Index == 1) walk.ChangeAreaPace();
+                    foreach (var stop in walk.Stops.Where(s => s.Index is not (1 or 5 or 7))) stop.Toggle();
+                    show.Next();
+                    Assert.IsType<WalkViewModel>(show.Current);
+                }
+            }
+            if (show.Current is RoomStageViewModel stage)
+            {
+                if (!stage.ShowingRoom) camps.Add(stage.Index);
+                else if (stage.Room is BlocksViewModel { Solved: true }) bugs++;
+            }
+            show.Next();
+        }
+        Assert.IsType<FinaleViewModel>(show.Current);
+        Assert.Equal([1, 3, 6, 9], walks);
+        Assert.Equal([1, 5, 7], camps);
+        Assert.Equal(3, bugs);
+        Assert.Equal(Pace.Short, show.Rooms[1].Pace);
+        Assert.Equal(Pace.Extended, show.Rooms[5].Pace);
+        Assert.Equal(Pace.Standard, show.Rooms[7].Pace);
+        Assert.All(show.Keys, key => Assert.True(key.Collected));
+        Assert.True(Assert.IsType<TreasureViewModel>(show.Rooms[^1]).IsOpen);
+        Assert.Equal(4, show.CompletedCount);
+        Assert.Equal(show.Rooms.Count, show.NextRoomIndex);
+        Assert.False(show.IsDone(2));
+        Assert.Equal("On to level 5", show.Stage(1).ContinueText);
+        show.JumpToLevel(5);
+        show.Back();
+        Assert.Same(show.Stage(1), show.Current);
+        show.Restart();
+        Assert.All(show.Rooms, room => Assert.Equal(Pace.Standard, room.Pace));
+        Assert.Equal("On to level 2", show.Stage(1).ContinueText);
+    }
+
+    [Fact]
+    public void Reopening_a_shortened_area_can_restore_its_first_room()
+    {
+        var show = Show();
+        show.WalkTo(3);
+        var first = Assert.IsType<WalkViewModel>(show.Current);
+        first.ChooseRoute();
+        first.Stops[0].Toggle();
+        first.Apply();
+        var second = Assert.IsType<WalkViewModel>(show.Current);
+        Assert.Equal(4, second.Index);
+        second.ChooseRoute();
+        Assert.False(second.Stops[0].Included);
+        second.Stops[0].Toggle();
+        second.Apply();
+        Assert.Equal(3, Assert.IsType<WalkViewModel>(show.Current).Index);
+    }
+
+    [Fact]
+    public void Empty_route_stays_in_editor_and_back_discards_the_draft()
+    {
+        var show = Show();
+        show.WalkTo(3);
+        var walk = Assert.IsType<WalkViewModel>(show.Current);
+        walk.ChooseRoute();
+        walk.ChangeAreaPace();
+        foreach (var stop in walk.Stops) stop.Toggle();
+        show.Next();
+        Assert.True(walk.EditingRoute);
+        show.Back();
+        Assert.False(walk.EditingRoute);
+        Assert.Same(walk, show.Current);
+        walk.ChooseRoute();
+        Assert.All(walk.Stops, stop => Assert.True(stop.Included));
+        Assert.Equal(Pace.Standard, walk.AreaPace);
+    }
+
     [Theory]
     [InlineData(Pace.Short, 1, 2)]
     [InlineData(Pace.Standard, 2, 4)]
