@@ -88,22 +88,22 @@ public sealed partial class LiarsViewModel : RoomViewModel
     private void CheckCase()
     {
         if (!Mystery || Solved) return;
-        if (Case.Cells.All(c => c.Match == (c.Mark == "O")))
+        if (Case.Cells.All(c => c.Match == (c.Mark == GridCell.Yes)))
         {
             Solve();
             return;
         }
 
-        Hint = Case.Cells.Any(c => c.Match && c.Mark == "X" || !c.Match && c.Mark == "O")
+        Hint = Case.Cells.Any(c => c.Match && c.Mark == "X" || !c.Match && c.Mark == GridCell.Yes)
             ? "Check your marks against the clues"
-            : "One O per row and column";
+            : "One check per row and column";
         Play(Cue.Oops);
     }
 
     private void Solve()
     {
         Solved = true;
-        foreach (var cell in Case.Cells) cell.Mark = cell.Match ? "O" : "X";
+        foreach (var cell in Case.Cells) cell.Mark = cell.Match ? GridCell.Yes : "X";
         Prompt = Case.Answer;
         Hint = Case.Hint;
         Play(Cue.Cheer);
@@ -120,11 +120,11 @@ public sealed partial class LiarsViewModel : RoomViewModel
         Mystery = index >= Clues.Length;
         Case = cases[Mystery ? index - Clues.Length : 0];
         foreach (var door in Doors) door.IsOpen = door.Crossed = door.ShowMatches = false;
-        foreach (var cell in Case.Cells) cell.Mark = "";
+        foreach (var cell in Case.Cells) cell.Mark = Mystery ? cell.InitialMark : "";
         if (Mystery)
         {
             Prompt = Case.Question;
-            Hint = "Click a square: X, O, then blank";
+            Hint = "Clues filled in! Click for X, check, then blank";
             return;
         }
 

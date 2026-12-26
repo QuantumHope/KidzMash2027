@@ -71,14 +71,19 @@
                     <c:PixelImage Sprite="{Binding Suspect.Sprite}" Scale="4" VerticalAlignment="Center" HorizontalAlignment="Center" />
                     <TextBlock Grid.Column="1" Text="{Binding Suspect.Name}" Classes="prompt" VerticalAlignment="Center" />
                     <c:BlockText Grid.Column="2" Text="X" IsVisible="{Binding !Match}" PixelSize="5" Color="#B63227" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                    <c:BlockText Grid.Column="2" Text="O" IsVisible="{Binding Match}" PixelSize="5" Color="#226732" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    <c:BlockText Grid.Column="2" Text="✓" IsVisible="{Binding Match}" PixelSize="5" Color="#226732" VerticalAlignment="Center" HorizontalAlignment="Center" />
                     <c:PixelImage Grid.Column="3" Sprite="{Binding Item}" Scale="5" VerticalAlignment="Center" HorizontalAlignment="Center" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </Panel>
-          <TextBlock Classes="center" Text="X = no     O = yes" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+            <c:BlockText Text="X" PixelSize="3" Color="#B63227" VerticalAlignment="Center" />
+            <TextBlock Text="= no" Margin="0,0,24,0" />
+            <c:BlockText Text="✓" PixelSize="3" Color="#14602A" VerticalAlignment="Center" />
+            <TextBlock Text="= yes" />
+          </StackPanel>
         </StackPanel>
       </c:Parchment>
       <c:Parchment Padding="20,12">
@@ -113,15 +118,16 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="r:GridCell">
                 <Button Classes="px" Width="138" Height="70" Padding="0" Background="{Binding Fill}"
+                        IsHitTestVisible="{Binding Editable}" Focusable="{Binding Editable}"
                         AutomationProperties.Name="{Binding Label}" Command="{Binding CycleCommand}">
-                  <c:BlockText Text="{Binding Mark}" PixelSize="5" Color="#2B1D12" />
+                  <c:BlockText Text="{Binding Mark}" PixelSize="5" Color="{Binding Ink}" />
                 </Button>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center"
                       VerticalAlignment="Center" Spacing="22" IsVisible="{Binding !Solved}">
-            <TextBlock Text="One O per row and column" VerticalAlignment="Center" />
+            <TextBlock Text="One check per row and column" VerticalAlignment="Center" />
             <Button Classes="px" Padding="24,4" Content="Check grid" Command="{Binding CheckCaseCommand}" />
           </StackPanel>
           <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="prompt" VerticalAlignment="Center"

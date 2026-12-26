@@ -38,7 +38,8 @@ public sealed class MonkeyCase
         Items = items;
         Monkeys = [new("Pip", "pip", pip), new("Coco", "coco", coco), new("Zig", "zig", zig)];
         Clues = clues(Monkeys[0], Monkeys[1], Monkeys[2]);
-        Cells = Monkeys.SelectMany(m => Items.Select(item => new GridCell(m, item))).ToArray();
+        Cells = Monkeys.SelectMany(m => Items.Select(item => new GridCell(m, item,
+            Clues.SingleOrDefault(c => c.Suspect == m && c.Item == item)))).ToArray();
     }
 
     public static MonkeyCase[] CreateCases() =>
@@ -63,15 +64,22 @@ public sealed class MonkeyCase
     ];
 }
 
-public sealed partial class GridCell(Monkey monkey, string item) : ObservableObject
+public sealed partial class GridCell(Monkey monkey, string item, PictureClue? clue) : ObservableObject
 {
-    public string Label => $"{monkey.Name} / {item}";
+    public const string Yes = "✓";
+    public string InitialMark => clue is null ? "" : clue.Match ? Yes : "X";
+    public bool Editable => clue is null;
+    public string Label => clue?.Label ?? $"{monkey.Name} / {item}";
+    public Avalonia.Media.Color Ink => Avalonia.Media.Color.Parse(Mark == Yes ? "#14602A" : "#862219");
     public bool Match => monkey.Item == item;
-    public string Fill => Mark switch { "O" => "#97E1A8", "X" => "#FFA899", _ => "#FFF6DC" };
+    public string Fill => Mark switch { Yes => "#97E1A8", "X" => "#FFA899", _ => "#FFF6DC" };
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(Fill))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Fill), nameof(Ink))]
     public partial string Mark { get; set; } = "";
 
     [RelayCommand]
-    private void Cycle() => Mark = Mark switch { "" => "X", "X" => "O", _ => "" };
+    private void Cycle()
+    {
+        if (Editable) Mark = Mark switch { "" => "X", "X" => Yes, _ => "" };
+    }
 }

@@ -65,7 +65,7 @@ Press **C** at a break for a crowd game. Next moves through the instructions. C,
 
 ### Act II
 
-- **Two Guardians** — Cross out doors as clues appear, then click the door that fits. In the fruit grid, tap a square for X, again for O and again to clear. Only Zig can have the apple. Pip gets grapes and Coco gets bananas. Check grid checks the circles. Next reveals the answer. In Extended, try the key and pet grids too.
+- **Two Guardians** — Cross out doors as clues appear, then click the door that fits. The grid starts with the picture clues filled in. Tap a blank square for X, again for a green check and again to clear. Pip ruled out both apples and bananas, so Pip gets grapes. Only Zig can have the apple, leaving bananas for Coco. Use **Check grid** when each row and column has one check. Next reveals the answer. In Extended, try the key and pet grids too.
 - **Broken Machine** — Clap when the robot should peel. Drag Peel above Drop or select the block and click Up. Each edit rewinds the robot.
 - **Bug Patrol** — Ask the kids to predict the last tile. Use **Run** for animated moves or **Step** to follow one move at a time. Tap a gold value to edit and rewind. Change Repeat from 3 to 4 to reach tile 4. In the second program the robot reaches its banana but tests *off target*. Switch it to *on target*. For the bonus round, three jumps of two reach tile 6. After a failed run, Next demonstrates a repair. Run again to check it.
 

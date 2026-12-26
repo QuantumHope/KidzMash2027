@@ -127,7 +127,7 @@ void PlayMystery(string name, string solution)
 {
     window.MouseMove(new Point(20, 20));
     Shot($"guardians-{name}", 36);
-    foreach (var cell in liars.Case.Cells.Where(c => c.Match))
+    foreach (var cell in liars.Case.Cells.Where(c => c.Match && c.Editable))
     {
         ClickRoomButton(cell.CycleCommand);
         if (cell.Mark != "X") throw new InvalidOperationException("Grid did not mark an exclusion.");

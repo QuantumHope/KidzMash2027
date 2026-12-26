@@ -50,16 +50,33 @@ public class GuardianTests
     }
 
     [Fact]
+    public void Banana_grid_starts_with_all_three_exclusions_and_can_be_completed_by_row()
+    {
+        var room = BananaRound();
+        var cells = room.Case.Cells;
+        Assert.Equal(new[] { "X", "X", "", "X", "", "", "", "", "" }, cells.Select(c => c.Mark));
+        foreach (int i in new[] { 2, 4, 6 })
+        {
+            cells[i].CycleCommand.Execute(null);
+            cells[i].CycleCommand.Execute(null);
+            Assert.Equal("✓", cells[i].Mark);
+        }
+        room.CheckCaseCommand.Execute(null);
+        Assert.True(room.Solved);
+        Assert.Equal(new[] { "X", "X", "✓", "X", "✓", "X", "✓", "X", "X" }, cells.Select(c => c.Mark));
+    }
+
+    [Fact]
     public void Grid_allows_corrections_and_requires_all_three_matches()
     {
         var room = BananaRound();
         room.CheckCaseCommand.Execute(null);
         Assert.False(room.Solved);
-        var wrong = room.Case.Cells[0];
+        var wrong = room.Case.Cells[5];
         wrong.CycleCommand.Execute(null);
         Assert.Equal("X", wrong.Mark);
         wrong.CycleCommand.Execute(null);
-        Assert.Equal("O", wrong.Mark);
+        Assert.Equal(GridCell.Yes, wrong.Mark);
         foreach (var cell in room.Case.Cells.Where(c => c.Match))
         {
             cell.CycleCommand.Execute(null);
@@ -87,10 +104,19 @@ public class GuardianTests
         {
             Assert.Contains(target, room.Prompt);
             Assert.False(room.Solved);
-            Assert.All(room.Case.Cells, cell => Assert.Empty(cell.Mark));
+            Assert.Equal(room.Case.Clues.Count, room.Case.Cells.Count(c => !c.Editable));
+            foreach (var cell in room.Case.Cells)
+            {
+                if (cell.Editable) Assert.Empty(cell.Mark);
+                else
+                {
+                    cell.CycleCommand.Execute(null);
+                    Assert.Equal(cell.Match ? GridCell.Yes : "X", cell.Mark);
+                }
+            }
             Assert.True(room.Advance());
             Assert.True(room.Solved);
-            Assert.All(room.Case.Cells, cell => Assert.Equal(cell.Match ? "O" : "X", cell.Mark));
+            Assert.All(room.Case.Cells, cell => Assert.Equal(cell.Match ? GridCell.Yes : "X", cell.Mark));
             Assert.Equal(target != "bat", room.Advance());
         }
     }
